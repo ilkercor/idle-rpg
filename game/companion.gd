@@ -121,6 +121,9 @@ static func donkey(c: CanvasItem, feet: Vector2, px: float, t: float, walking: b
 		pixels(c,SADDLE,ASH,at,px,side==1)
 
 static func portrait(c: CanvasItem,kind: String, feet: Vector2, px: float, t: float, lift: float=0.0) -> void:
+	if kind in Progress.TRADERS:
+		trader(c,kind,feet,px,t)
+		return
 	if kind==Progress.DONKEY:
 		donkey(c,feet,px,t)
 		return
@@ -192,6 +195,10 @@ func _init() -> void:
 		delivery_length += DELIVERY_PATH[i-1].distance_to(DELIVERY_PATH[i])
 
 func pet_at(point: Vector2) -> int:
+	for kind in Progress.TRADERS:
+		var index := state.worker(kind)
+		if index>=0 and point.distance_to(market_point(state.nest.pets[index])-Vector2(0,24))<=32:
+			return index
 	var courier := state.worker(Progress.DONKEY)
 	if courier>=0 and point.distance_to(delivery_point(state.nest.pets[courier])-Vector2(0,24))<=34:
 		return courier
@@ -201,6 +208,7 @@ func pet_at(point: Vector2) -> int:
 	return -1
 
 func _process(delta: float) -> void:
+	sale_time = maxf(0,sale_time-delta)
 	for n in range(effects.size()-1,-1,-1):
 		effects[n].age += delta
 		if effects[n].age>=1.1 or not visible or state.awake_worker(effects[n].kind)<0:
@@ -210,6 +218,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	draw_market()
 	draw_rect(Rect2(CHEST.position+Vector2(0,46),Vector2(72,9)),Color("321c3466"))
 	pixels(self,BOX,WOOD,CHEST.position+Vector2(4,3),4)
 	var glint := Vector2(379,353)
@@ -314,7 +323,7 @@ const CHEEK := [
 	"#LL#LL#LLL#LL#LM#","#LLL##LLLLL##LLM#","#LPPPLWWWLLPPPLM#",
 	".#LLLWW#WWWLLLMM#",".#MMLWWWWWWLLMM#.","..##MMMMMMMMM##..",
 	"....#########...."]
-const NAP_COLORS := {"dewbun_egg":PALETTE[0],"cindercub_egg":PALETTE[1],
+const NAP_COLORS := {Progress.ROCCO:RACCOON,Progress.NIBBY:SQUIRREL,"dewbun_egg":PALETTE[0],"cindercub_egg":PALETTE[1],
 	Progress.ELEPHANT:LILAC,Progress.MONKEY:TOFFEE,Progress.DONKEY:ASH}
 const PAW := [".####.","#LWWM#",".####."]
 
@@ -323,7 +332,9 @@ static func rest_pose(c: CanvasItem, kind: String, feet: Vector2, px: float, t: 
 	var head := (feet-Vector2(13,13)*px).round()
 	var back := head+Vector2(12,2)*px
 	var breath := roundf((1+sin(t*2.8))*px*0.4)
-	if kind==Progress.MONKEY:
+	if kind==Progress.ROCCO:
+		pixels(c,TAIL,ink,back+Vector2(9,-5)*px,px)
+	elif kind in [Progress.MONKEY,Progress.NIBBY]:
 		pixels(c,CURL,ink,back+Vector2(8,-6)*px,px,true)
 	elif kind=="cindercub_egg":
 		pixels(c,FIRE,ink,back+Vector2(12,-2)*px,px)
@@ -345,6 +356,10 @@ static func rest_pose(c: CanvasItem, kind: String, feet: Vector2, px: float, t: 
 			pixels(c,EAR,ink,head+Vector2(10,0)*px,px)
 			if kind==Progress.MONKEY:
 				pixels(c,SPROUT,ink,head+Vector2(2,-4)*px,px)
+	if kind==Progress.NIBBY:
+		pixels(c,PACK,ink,back+Vector2(5,0)*px,px)
+	elif kind==Progress.ROCCO:
+		pixels(c,["RRR","RRR","RYR","RRR","RRR"],ink,back+Vector2(4,6)*px,px)
 	pixels(c,CHEEK,ink,head,px)
 	pixels(c,PAW,ink,head+Vector2(9,10)*px,px)
 	match kind:
@@ -364,3 +379,103 @@ static func pet_pose(c: CanvasItem, pet: Dictionary, feet: Vector2, px: float, t
 		return
 	rest_pose(c,pet.kind,feet,px,t,not pet.bag.is_empty())
 	zzz(c,feet+Vector2(-9,-13)*px,t)
+
+const MARKET := Paths.MARKET
+const MARKET_INK := {"#":"422438","D":"813d32","M":"bb6736","L":"f4ad54","H":"ffda87",
+	"R":"d4363d","r":"912139","P":"ff7353","W":"fff4cc","w":"e5b474",
+	"G":"87ce43","g":"327038","Y":"ffd434","B":"694289","b":"be89e9"}
+const CRATE := ["..g...Gg..",".gGg.Yg.g.","#RPYRRYPG#","#RRRPYRYR#",
+	"#LHHHHHHL#","#MDMMMMDM#","#LMMMMMML#","#DDDDDDDD#","##########"]
+const SACK := ["..#WwW#..","...#D#...","..#WWw#..",".#WWWWw#.","#WWggGww#","#WWgGwww#","#WwwgwwD#",".#wwwwD#.","..#####.."]
+
+static func stall(c: CanvasItem) -> void:
+	var at := MARKET.position
+	var ink := MARKET_INK
+	c.draw_rect(Rect2(at+Vector2(8,132),Vector2(178,20)),Color("42223866"))
+	c.draw_rect(Rect2(at+Vector2(28,48),Vector2(124,58)),Color("683735"))
+	for x in [5,36]:
+		pixels(c,["####","#LM#","#LM#","#MD#","#LD#","#LM#","#MD#","#LM#","#LM#","#MD#","#LD#","#LM#","#MD#","#LM#","#MD#","#DD#"],ink,at+Vector2(x,12)*4,4)
+	for i in 3:
+		pixels(c,["##################################","#LHHHHLLLLLLLLHHHLLLLLLHHHHHLLLLL#","#MMMDMMMMMMDMMMMMMMDMMMMMMMMMDMMM#","#DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD#"],ink,at+Vector2(5,23+i*4)*4,4)
+	for x in [5,35]:
+		pixels(c,["#####","#LMM#","#LMD#","#LMM#","#LMD#","#LMM#","#LMD#","#LDD#","#####"],ink,at+Vector2(x,26)*4,4)
+	for i in 3:
+		var produce := ink
+		if i==1:
+			produce = ink.merged({"R":"724aa2","P":"cd90ee","Y":"a369cd"},true)
+		elif i==2:
+			produce = ink.merged({"R":"609830","P":"b7e657","Y":"a5cf39"},true)
+		pixels(c,CRATE,produce,at+Vector2(7+10*i,16)*4,4)
+	pixels(c,["#######################################","#HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH#","#LMMMMMMMMLLLLLMMMMMMMMMMLLLLMMMMMMMML#","#######################################"],ink,at+Vector2(3,24)*4,4)
+	for i in 7:
+		var stripe := [".######.",".#PPPP#.",".#PRRR#.",".#PRRR#.","#PRRPRR#","#PRRRRR#","#PRRRRR#","#PRRRRR#","#PPPPPP#","#rrrrrr#","#PRRRRR#","#PRRRRR#",".#RRRr#.","..####.."]
+		var cloth := ink if i%2==0 else ink.merged({"P":"fffbee","R":"fff0bc","r":"d7a064"},true)
+		pixels(c,stripe,cloth,at+Vector2(1+6*i,1)*4,4)
+	pixels(c,["##########################################","#LHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHL#","#DMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMD#"],ink,at+Vector2(8,0),4)
+	pixels(c,SACK,ink,at+Vector2(0,28)*4,4)
+	pixels(c,CRATE,ink,at+Vector2(28,29)*4,4)
+	pixels(c,["..#######..",".#LHHHHHL#.","#LMMYYYMMM#","#LMYHYRYMM#","#LMYYYYYMM#","#LMMYYYMMM#",".#DDDDDDD#.","..#######..","....#LM#...","....#MD#...","....#MD#...","....####..."],ink,at+Vector2(37,23)*4,4)
+
+const RACCOON := {"#":"332536","L":"ada5aa","M":"767084","D":"443849","W":"fff0cf","P":"f6908d","R":"cf3042","Y":"ffcd54"}
+const SQUIRREL := {"#":"502739","L":"efa454","M":"bd5d32","D":"80382d","W":"fff0c4","P":"fa8881","G":"8ccf52","g":"37885c","Y":"ffdc60"}
+const TAIL := ["..#####..",".#LLWLL#.","#LWWWWLM#","#LWWWWLM#","#LMMMMMM#","#MMMMMMM#",".#WWWWW#.",".#WWWWW#.","..#MMM#..","..#MMM#..","..#WWWW#.","...#WWW#.","....#MM##",".....####"]
+const PLUME := ["...######...",".##WWWWLL#..","#WWWLLLMLL#.","#WLLMMMMLL#.","#WLM#..#ML#.","#LLM#.##ML#.","#LLM##LLLM#.","#LLLMLLLM#..","#MLLLMMM#...",".#MLLLLM#...",".#MLLLLLM#..","..#MLLLLLM#.","...#MMLLLLM#","....##MMMMM#","......#####."]
+const PACK := ["..#####..",".#ggGgg#.","#########","#GGGGGGg#","#gGGYGGg#","#gg###gg#","#GGGGGGg#","#ggggggg#",".#######."]
+const MASK := ["..MMMM....MMMM..",".MDDDDM..MDDDDM.","MDD##DDWWDD##DDM","MDDW#DDWWDDW#DDM","MDD##DDWWDD##DDM",".PDDDDWWWWDDDDP."]
+
+static func trader(c: CanvasItem,kind: String,feet: Vector2,px: float,t: float) -> void:
+	var seller := kind==Progress.ROCCO
+	var ink := RACCOON if seller else SQUIRREL
+	var at := (feet-Vector2(10,20)*px).round()
+	var blink := fmod(t,3.2)>3.04
+	pixels(c,TAIL if seller else PLUME,ink,at+Vector2(-5 if seller else -8,3+roundf(sin(t*4)))*px,px)
+	for side in 2:
+		pixels(c,EAR,ink,at+Vector2(side*12,-2)*px,px)
+		pixels(c,PAW,ink,at+Vector2(3+8*side,17)*px,px)
+	pixels(c,BODY,ink,at,px,false,blink)
+	if seller:
+		pixels(c,MASK,ink,at+Vector2(2,4)*px,px,false,blink)
+		if blink:
+			pixels(c,["DDDDDD..DDDDDD","D####D..D####D","DDDDDD..DDDDDD"],ink,at+Vector2(3,6)*px,px)
+		pixels(c,["#RRRRRRRRRRRR#",".#RRRRRRYRRR#.","..######RR##..","........#RR#..",".........##..."],ink,at+Vector2(3,13)*px,px)
+	else:
+		pixels(c,PACK,ink,at+Vector2(14,10)*px,px)
+		pixels(c,[".Y..Y.","YWWWWY",".Y..Y."],ink,at+Vector2(7,10)*px,px)
+
+const ROUTES := {
+	Progress.ROCCO:[Vector2(339,478),Vector2(375,542),Vector2(358,609),Vector2(342,677),Vector2(341,743),Vector2(294,786),Vector2(227,795),MARKET.position+Vector2(55,202)],
+	Progress.NIBBY:[Vector2(1074,646),Vector2(985,742),Vector2(752,746),Vector2(540,767),Vector2(379,790),MARKET.position+Vector2(166,196)]}
+var sale_time := 0.0
+
+func market_point(pet: Dictionary) -> Vector2:
+	var route: Array = ROUTES[pet.kind]
+	var step := float(pet.get("travel",0))*(route.size()-1)
+	var i := mini(floori(step),route.size()-2)
+	return route[i].lerp(route[i+1],step-i)
+
+func draw_market_pet(pet: Dictionary) -> void:
+	var at := market_point(pet)
+	var travel := float(pet.get("travel",0))
+	var walking := travel>0 and travel<1 and state.fed(pet)
+	var bounce := roundf(absf(sin(clock*(11 if walking else 3)))*(6 if walking else 2))
+	draw_rect(Rect2(at-Vector2(22,5),Vector2(44,8)),Color("321c3466"))
+	pet_pose(self,pet,at-Vector2(0,bounce if state.fed(pet) else 0),2.2,clock,not state.fed(pet))
+	if pet.kind==Progress.ROCCO:
+		var cart := at+Vector2(18,-22)
+		if not pet.bag.is_empty():
+			pixels(self,CRATE,MARKET_INK,cart+Vector2(6,-14),3)
+		pixels(self,["###############","#LHHHHHHHHHHHL#",".#MMDMMMMMDMM#.",".#LLLLLLLLLLL#.","..#DDDDDDDDD#..","...#########...","....#MMLM#.....","....#LDHL#.....","....#MMLM#.....",".....####......"],MARKET_INK,cart,3)
+	elif not pet.bag.is_empty():
+		pixels(self,SACK,MARKET_INK,at+Vector2(12,-39),2.6)
+
+func draw_market() -> void:
+	stall(self)
+	for kind in Progress.TRADERS:
+		var index := state.worker(kind)
+		if index>=0:
+			draw_market_pet(state.nest.pets[index])
+	if sale_time>0:
+		for i in 3:
+			var phase := 1-sale_time
+			var at := MARKET.position+Vector2(64+(i-1)*phase*68,153-90*sin(phase*PI)-phase*25)
+			pixels(self,[".###.","#YYY#","#YHY#","#YYD#",".###."],MARKET_INK,at,3)

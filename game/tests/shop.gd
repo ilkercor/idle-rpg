@@ -70,7 +70,7 @@ func run() -> void:
 	check(s.gold()==146 and s.counts.berrybean==0,"Sell all")
 	tap(h.shop_tab(1).get_center())
 	await process_frame
-	check(h.food_tab and h.quantities==[1,1,1,1,1],"Food separate")
+	check(h.shop_page==h.ShopPage.FOOD and h.quantities==[1,1,1,1,1],"Food separate")
 	check(h.shop_items()==[4] and h.GOODS[4]==Progress.FOOD,"No eggs listed")
 	for egg in Progress.EGGS:
 		check(s.trade(egg,1)=="Unknown item" and s.gold()==146,"Cannot trade basic eggs")
@@ -80,7 +80,7 @@ func run() -> void:
 	tap(h.close_button().get_center())
 	check(not h.shop_open and f.is_physics_processing(),"Close")
 	tap(h.shop_button().get_center())
-	check(not h.food_tab and h.quantities==[1,1,1,1,1] and h.confirming=="","Fresh farm view")
+	check(h.shop_page==h.ShopPage.FARM and h.quantities==[1,1,1,1,1] and h.confirming=="","Fresh farm view")
 	for size in [Vector2i(1280,720),Vector2i(1600,720)]:
 		root.size=size
 		await process_frame
@@ -90,10 +90,23 @@ func run() -> void:
 				check(h.market_card(i).encloses(btn) and not btn.intersects(h.market_button(i)),"Quantity fits")
 		for i in h.GOODS.size():
 			check(h.gear_area().encloses(h.market_card(i)) and h.market_card(i).encloses(h.market_button(i)),"Shop hit targets")
+	tap(h.shop_tab(2).get_center())
+	await process_frame
+	check(h.shop_page==h.ShopPage.FIELDS and h.gear_area().encloses(h.field_button()),"Fields page")
+	tap(h.field_button().get_center())
+	check(h.confirming==Economy.FIELD and s.gold()==134,"Preview field price")
+	tap(h.shop_tab(0).get_center())
+	tap(h.shop_tab(2).get_center())
+	check(h.confirming=="","Changing tabs cancels purchase")
+	tap(h.field_button().get_center())
+	tap(h.field_button().get_center())
+	check(s.gold()==74 and s.levels.field==2 and s.spending.field==60,"Buy shared field upgrade")
+	tap(h.field_button().get_center())
+	check(s.gold()==74 and s.levels.field==2 and h.feedback=="Not enough Gold","No overdraft")
 	f.free()
 	var loaded := Progress.new(path)
 	loaded.restore()
-	check(loaded.gold()==134 and loaded.counts==s.counts and loaded.slots==s.slots,"Restore")
+	check(loaded.gold()==74 and loaded.levels.field==2 and loaded.counts==s.counts and loaded.slots==s.slots,"Restore")
 	var reborn := Progress.new(path)
 	reborn.counts.sunroot_seed=0
 	reborn.counts.berrybean_seed=0

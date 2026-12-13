@@ -52,7 +52,7 @@ func _ready() -> void:
 	stations.visible = false
 	add_child(stations)
 	add_child(hand)
-	hand.z_index = 1
+	hand.z_index = hero.z_index + 1
 	hud.inventory = state
 	hud.pet_opened.connect(cancel)
 	hud.traded.connect(refresh)
@@ -177,6 +177,10 @@ func walk_to(screen_point: Vector2) -> void:
 	var world := get_canvas_transform().affine_inverse() * screen_point
 	if not state.indoors:
 		var index := stations.pet_at(world)
+		if index<0 and Companion.MARKET.has_point(world):
+			cancel()
+			hud.show_shop(true)
+			return
 		if index>=0 or Companion.CHEST.has_point(world):
 			hud.management.open("bag" if index>=0 else "chest",index)
 			return
@@ -217,6 +221,7 @@ func tend(i: int) -> void:
 	var now := Time.get_unix_time_from_system()
 	var crop := state.crops[i]
 	var held := state.held()
+	var stock := int(state.counts.get(crop,0))
 	var result := state.tend(i, now)
 	if result == "Planted":
 		crop = state.crops[i]
@@ -231,7 +236,7 @@ func tend(i: int) -> void:
 					tell(title + " planted")
 				"Harvested":
 					hand.play_action(crop,Paths.BEDS[i]-hero.position)
-					tell("+%d %s  ·  Sell in Shop" % [Economy.HARVEST_CROP,title])
+					tell("+%d %s  ·  Sell in Shop" % [state.counts[crop]-stock,title])
 				"Tilled":
 					hand.play_action(Progress.HOE,Paths.BEDS[i]-hero.position)
 					if state.is_seed():
@@ -431,6 +436,13 @@ func _process(delta: float) -> void:
 	update_time(now)
 	if state.advance_delivery(delta):
 		refresh()
+	for kind in Progress.TRADERS:
+		if state.advance_market(kind,delta,hud.management.editing(kind)):
+			if kind==Progress.ROCCO and state.nest.pets[state.pet_index(kind)].bag.is_empty():
+				stations.sale_time = 1.0
+			if state.new_reward>0:
+				tell(state.reward_notice())
+			refresh()
 	harvest_delay -= delta
 	if harvest_delay<=0:
 		harvest_delay = 0.5

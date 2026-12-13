@@ -168,6 +168,38 @@ func run() -> void:
 	var again := Progress.new(path)
 	again.restore()
 	check(again.levels.shield==2 and again.spending.shield==30 and again.defense()==before+1,"Restore shield")
+	var fields := Progress.new(path)
+	fields.income.sunroot=1310
+	check(fields.levels.field==1 and Economy.harvest_amount(1,0)==1,"Base yield")
+	fields.path=path+"/bad"
+	check(not fields.upgrade(Economy.FIELD) and fields.levels.field==1 and fields.gold()==1310 and not fields.spending.has(Economy.FIELD),"Bad save rolls back field and Gold")
+	fields.path=path
+	seed(7301)
+	for tier in range(2,6):
+		check(fields.upgrade(Economy.FIELD) and fields.levels.field==tier,"Shared field level %d" % tier)
+		var yields := []
+		var multiple := 0
+		for roll in 100:
+			var amount := Economy.harvest_amount(tier,roll)
+			yields.append(amount)
+			multiple += int(amount>1)
+		check(multiple==10*(tier-1) and yields.min()==1 and yields.max()==tier,"Yield odds and limits %d" % tier)
+	check(fields.gold()==0 and fields.at_limit(Economy.FIELD) and fields.price(Economy.FIELD)==0,"Field cost curve")
+	fields.income.sunroot+=1000
+	check(not fields.upgrade(Economy.FIELD) and fields.gold()==1000,"Cap blocks purchases")
+	fields.nest_action("start",Progress.MONKEY)
+	var manual := 0
+	var auto := 0
+	for i in 100:
+		var bed := i%4
+		fields.crops[bed]=Progress.BERRY
+		fields.harvest(bed)
+		manual=fields.counts.berrybean
+		fields.crops[bed]=Progress.ROOT
+		fields.harvest(bed,0)
+		auto=fields.nest.pets[0].bag.sunroot
+	check(manual>100 and manual<=500 and fields.counts.sunroot==0,"Multiple manual crops in chest")
+	check(auto>100 and auto<=500 and not fields.nest.pets[0].bag.has(Progress.BERRY),"Multiple automatic crops stay in Figgy's bag")
 	for filename in [path,path+".backup",save,save+".backup"]:
 		DirAccess.remove_absolute(filename)
 	print("ECONOMY TESTS: %d checks, %d failures" % [totals,failures])

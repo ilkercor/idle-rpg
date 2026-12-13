@@ -15,6 +15,9 @@ var index := -1
 var search := LineEdit.new()
 var offset := 0
 var notice := ""
+var rename := LineEdit.new()
+var confirming := ""
+var settings_open := false
 var heart_until := 0.0
 
 func setup(owner) -> void:
@@ -25,32 +28,51 @@ func setup(owner) -> void:
 	search.add_theme_font_size_override("font_size",21)
 	search.text_changed.connect(func(_value): offset = 0)
 	hud.add_child(search)
+	rename.hide()
+	rename.max_length = 14
+	rename.add_theme_font_size_override("font_size",20)
+	rename.text_submitted.connect(func(_text): save_name())
+	hud.add_child(rename)
 
 func layout() -> void:
 	var r := rect(370,87,568,54)
 	search.position = r.position
 	search.size = r.size
+	rename.position = rect(177,14,286,52).position
+	rename.size = Vector2(286,52)
 
 func rect(x: int,y: int,w: int,h: int) -> Rect2:
 	return hud.nest_rect(x,y,w,h)
 
 func button() -> Rect2:
-	return Rect2(hud.inset+Vector2(0,141),Vector2(198,58))
+	return Rect2(hud.inset+Vector2(0,73),Vector2(198,58))
 
 func draw_button() -> void:
 	hud.panel(button(),Color("275c54"))
 	Pet.portrait(hud,Progress.EGGS[0],button().position+Vector2(34,45),1.5,hud.nest_time)
-	hud.label("Pets",button().get_center()+Vector2(16,0),22)
+	var center := button().get_center()+Vector2(8,0)
+	var incubating: bool = hud.inventory.nest.egg!=""
+	hud.label("Pets",center-Vector2(0,10 if incubating else 0),21)
+	if incubating:
+		hud.label("Egg ready!" if hud.last_timer<=0 else "Egg  ·  %ds" % hud.last_timer,center+Vector2(0,13),15,hud.GOLD)
+	var hungry: int = hud.inventory.hungry().size()
+	if hungry>0:
+		var badge := button().end-Vector2(20,42)
+		hud.draw_circle(badge,16,Color("bd3841"))
+		hud.label(str(hungry),badge,18,Color.WHITE)
 
 func open(target: String, pet_index: int=-1) -> void:
 	state = hud.inventory
+	confirming = ""
+	rename.hide()
+	settings_open = pet_index>=0 and state.nest.pets[pet_index].kind in Progress.TRADERS
 	page = target
 	heart_until = 0.0
 	index = pet_index
 	offset = 0
 	notice = ""
 	search.clear()
-	search.visible = page!="farm"
+	search.visible = page!="pets" and not settings_open
 	layout()
 	hud.pet_opened.emit()
 	hud.reset_inputs()
@@ -59,12 +81,14 @@ func open(target: String, pet_index: int=-1) -> void:
 
 func close() -> void:
 	page = ""
+	index = -1
+	rename.hide()
 	search.hide()
 	hud.get_parent().get_parent().set_physics_process(true)
 	hud.queue_redraw()
 
 func items() -> Array:
-	var tags: Array = Progress.ACCEPTS[state.nest.pets[index].kind] if index>=0 else []
+	var tags: Array = Progress.ACCEPTS.get(state.nest.pets[index].kind,[]) if index>=0 else []
 	return state.inventory_items(search.text,tags)
 
 func row(i: int) -> Rect2:
@@ -74,13 +98,91 @@ func cargo(i: int) -> Rect2:
 	return rect(36,288+i*67,291,58)
 
 func job_card(j: int) -> Rect2:
-	return rect(28+j*184,81,176,401)
+	return rect(22+(j%4)*233,93+floori(j/4.0)*194,222,183)
 
-func action_box(j: int) -> Rect2:
-	return Rect2(job_card(j).position+Vector2(8,322),Vector2(160,62))
+func feed_all_button() -> Rect2:
+	return rect(456,13,420,60)
 
-func portrait_box(j: int) -> Rect2:
-	return Rect2(job_card(j).position+Vector2(4,84),Vector2(168,222))
+func name_button() -> Rect2:
+	return rect(480,14,142,52)
+
+func pause_button() -> Rect2:
+	return rect(172,14,140,52)
+
+func train_button() -> Rect2:
+	return rect(635,14,240,52)
+
+func feed_button() -> Rect2:
+	return rect(146,426,182,64)
+
+func editing(kind: String) -> bool:
+	return page=="bag" and state.nest.pets[index].kind==kind
+
+func feed() -> void:
+	var now := Time.get_unix_time_from_system()
+	var meals := state.hungry(now).size() if index<0 else int(not state.fed(state.nest.pets[index],now))
+	if meals==0:
+		return
+	var missing := maxi(0,meals-state.counts[Progress.FOOD])
+	var cost: int = missing*Progress.Economy.BUY[Progress.FOOD]
+	if cost>0 and confirming!="feed%d" % cost:
+		confirming = "feed%d" % cost
+		notice = "Buy %d Pet Food for %d Gold and feed now?" % [missing,cost]
+		return
+	confirming = ""
+	notice = state.nest_action("feed_all" if index<0 else "feed","",now,index,cost)
+	if notice=="":
+		notice = state.reward_notice() if state.new_reward>0 else "Fed for today!"
+		hud.traded.emit()
+
+func save_name() -> void:
+	notice = state.nest_action("rename",rename.text,Time.get_unix_time_from_system(),index)
+	if notice=="":
+		rename.hide()
+
+func detail_press(pos: Vector2) -> bool:
+	var pet: Dictionary = state.nest.pets[index]
+	if rename.visible:
+		if name_button().has_point(pos):
+			save_name()
+		elif not rename.get_rect().has_point(pos):
+			rename.hide()
+		return true
+	if feed_button().has_point(pos):
+		feed()
+		return true
+	if train_button().has_point(pos) and state.training_cost(pet)>0:
+		if confirming=="upgrade":
+			confirming = ""
+			notice = state.nest_action("upgrade","",Time.get_unix_time_from_system(),index)
+			if notice=="":
+				notice = state.skill_text(pet)
+				hud.traded.emit()
+		else:
+			confirming = "upgrade"
+			var next := pet.duplicate()
+			next.training += 1
+			notice = "Next level  ·  "+state.skill_text(next)
+		return true
+	confirming = ""
+	notice = ""
+	if name_button().has_point(pos):
+		rename.text = pet.name
+		rename.show()
+		rename.grab_focus()
+		rename.select_all()
+	elif pause_button().has_point(pos):
+		change(index,"toggle")
+	elif pet.kind in Progress.TRADERS and rect(320,14,150,52).has_point(pos):
+		settings_open = not settings_open
+		search.visible = not settings_open
+	elif rect(36,426,101,64).has_point(pos):
+		heart_until = hud.nest_time+1.2
+	elif settings_open:
+		market_controls(pos)
+	else:
+		return false
+	return true
 
 func change(i: int, action: String, item: String="") -> void:
 	if not state.pet_action(i,action,item):
@@ -101,29 +203,33 @@ func press(pos: Vector2) -> void:
 	if hud.close_button().has_point(pos) or not hud.gear_area().has_point(pos):
 		close()
 		return
-	if page=="farm":
-		for j in Progress.FARM_PETS.size():
-			var i := state.pet_index(Progress.FARM_PETS[j])
-			if action_box(j).has_point(pos):
-				if i<0:
-					close()
-					hud.show_nest(true)
-				else:
-					change(i,"assign")
-				return
-			if i<0:
+	if page=="pets":
+		if feed_all_button().has_point(pos):
+			feed()
+			return
+		confirming = ""
+		notice = ""
+		for j in Progress.PET_ORDER.size()+1:
+			if not job_card(j).has_point(pos):
 				continue
-			if portrait_box(j).has_point(pos):
+			var kind: String = Progress.PET_ORDER[j] if j<Progress.PET_ORDER.size() else ""
+			var i := state.pet_index(kind)
+			if i>=0:
 				open("bag",i)
-				return
+			else:
+				close()
+				hud.show_nest(true,kind)
+			return
 		return
-	if search.get_rect().has_point(pos):
+	if rect(24,14,138,52).has_point(pos):
+		open("pets")
+		return
+	if index>=0 and detail_press(pos):
+		return
+	if search.visible and search.get_rect().has_point(pos):
 		search.grab_focus()
 		return
 	search.release_focus()
-	if rect(24,14,138,52).has_point(pos):
-		open("farm")
-		return
 	var list := items()
 	for j in mini(ROWS,list.size()-offset):
 		if row(j).has_point(pos):
@@ -135,18 +241,9 @@ func press(pos: Vector2) -> void:
 				change(index,"give",item)
 			return
 	if index>=0:
-		if rect(36,426,101,64).has_point(pos):
-			heart_until = hud.nest_time+1.2
-			return
-		if rect(146,426,182,64).has_point(pos):
-			notice = state.nest_action("feed","",Time.get_unix_time_from_system(),index)
-			if notice=="":
-				notice = "Fed for today!"
-				hud.traded.emit()
-			return
 		var bag: Dictionary = state.nest.pets[index].bag
 		for j in bag.size():
-			if state.nest.pets[index].kind!=Progress.DONKEY and cargo(j).has_point(pos):
+			if state.nest.pets[index].kind not in [Progress.DONKEY,Progress.ROCCO,Progress.NIBBY] and cargo(j).has_point(pos):
 				change(index,"take",bag.keys()[j])
 				return
 	if offset>0 and rect(370,466,90,51).has_point(pos):
@@ -159,14 +256,22 @@ func draw() -> void:
 	hud.panel(hud.gear_area())
 	hud.shop_choice(hud.close_button(),"×",false)
 	var top: Vector2 = hud.gear_area().position
-	if page=="farm":
-		hud.label("Pets   /   Farm",top+Vector2(484,41),30,hud.GOLD)
-		for j in Progress.FARM_PETS.size():
-			draw_job(j,Vector2(job_card(j).get_center().x,top.y))
-		hud.label(notice if notice!="" else "Tap a pet to open its inventory. Feed and rename pets in the Nest.",top+Vector2(484,504),18,MUTED)
+	if page=="pets":
+		draw_pets(top)
 		return
 	hud.shop_choice(rect(24,14,138,52),"Pets",false)
-	hud.label("Global Inventory",top+Vector2(484,40),28,hud.GOLD)
+	if index<0:
+		hud.label("Global Inventory",top+Vector2(484,40),28,hud.GOLD)
+	else:
+		var current: Dictionary = state.nest.pets[index]
+		hud.shop_choice(name_button(),"Save" if rename.visible else "Rename",rename.visible)
+		if not rename.visible:
+			hud.shop_choice(pause_button(),"Active" if current.working else "Paused",current.working)
+			if current.kind in Progress.TRADERS:
+				hud.shop_choice(rect(320,14,150,52),"Inventory" if settings_open else "Settings",false)
+		var price := state.training_cost(current)
+		var caption := "Max level" if price==0 else ("Confirm" if confirming=="upgrade" else "Upgrade")+"  ·  %d G" % price
+		hud.shop_choice(train_button(),caption,price>0 and state.gold()>=price)
 	hud.panel(rect(22,87,320,429),CARD,EDGE)
 	if index<0:
 		Pet.pixels(hud,Pet.BOX,Pet.WOOD,top+Vector2(118,134),8)
@@ -190,17 +295,18 @@ func draw() -> void:
 			hud.label("Empty",top+Vector2(182,334),22,MUTED)
 		hud.shop_choice(rect(36,426,101,64),"Pet",false)
 		var full := state.fed(pet)
-		hud.shop_choice(rect(146,426,182,64),"Fed today" if full else "Feed  ·  %d left" % state.counts[Progress.FOOD],not full)
+		var meal := "Feed  ·  %d left" % state.counts[Progress.FOOD] if state.counts[Progress.FOOD]>0 else "Feed  ·  %d G" % Progress.Economy.BUY[Progress.FOOD]
+		if confirming.begins_with("feed"):
+			meal = "Buy & feed"
+		hud.shop_choice(feed_button(),"Fed today" if full else meal,not full)
 		if heart_until>hud.nest_time:
 			var at := top+Vector2(222,115+30*(heart_until-hud.nest_time))
 			Pet.pixels(hud,[".##.##.","#######","#######",".#####.","..###..","...#..."],{"#":"ff7798"},at,4)
-		var hint := "No supplies needed"
-		match pet.kind:
-			Progress.ELEPHANT: hint = "Seeds only  ·  Tap a stack to return 1"
-			Progress.MONKEY: hint = "Tap a crop to collect 1"
-			Progress.CUB: hint = state.skill_text(pet)
-			Progress.DONKEY: hint = "%d / %d  ·  %s" % [state.cargo_size(pet),state.load_limit(pet),delivery_status(pet)]
-		hud.label(hint,top+Vector2(182,273),15,MUTED)
+		hud.label(state.skill_text(pet),top+Vector2(182,273),15,MUTED)
+		if settings_open:
+			market_controls()
+			hud.label(notice,top+Vector2(654,491),17,hud.GOLD)
+			return
 	var list := items()
 	if offset>=list.size():
 		offset = maxi(0,offset-ROWS)
@@ -236,33 +342,109 @@ func delivery_status(pet: Dictionary) -> String:
 		return "Picking up"
 	return "Returning" if pet.get("travel",0)>0 else "Waiting for crops"
 
-func draw_job(j: int,center: Vector2) -> void:
-	var kind: String = Progress.FARM_PETS[j]
-	var i := state.pet_index(kind)
-	hud.panel(job_card(j),CARD,EDGE)
-	hud.label(Progress.JOBS[kind],center+Vector2(0,114),22,hud.GOLD)
-	if i<0:
-		Pet.portrait(hud,kind,center+Vector2(0,273),4.5,hud.nest_time)
-		hud.label(Progress.SPECIES[kind]+"  ·  %d G" % Progress.Economy.UNLOCK[kind],center+Vector2(0,347),16)
-		hud.shop_choice(action_box(j),"Open Nest",true)
-		return
-	var pet: Dictionary = state.nest.pets[i]
-	var status := "Working" if pet.working else "Available"
-	if kind==Progress.CUB and pet.working:
-		status = "Warming egg" if state.hatch_left(Time.get_unix_time_from_system())>0 else "Keeping warm"
-	if kind==Progress.DONKEY and pet.working:
-		status = delivery_status(pet)
+func draw_pets(top: Vector2) -> void:
+	hud.label("Pets",top+Vector2(83,42),30,hud.GOLD)
+	Art.icon(hud,Progress.FOOD,top+Vector2(170,42),2.6)
+	hud.label("×%d" % state.counts[Progress.FOOD],top+Vector2(225,42),19)
+	hud.label("%d Gold" % state.gold(),top+Vector2(350,42),20,hud.GOLD)
+	var count := state.hungry().size()
+	var title := "No pets yet" if state.nest.pets.is_empty() else "All Pets Fed"
+	if count>0:
+		title = "Feed All  ·  %d hungry" % count
+		if confirming.begins_with("feed"):
+			title = "Confirm & feed  ·  %s Gold" % confirming.trim_prefix("feed")
+	hud.shop_choice(feed_all_button(),title,count>0)
+	for j in Progress.PET_ORDER.size():
+		var kind: String = Progress.PET_ORDER[j]
+		var i := state.pet_index(kind)
+		var box := job_card(j)
+		var center := box.get_center()
+		hud.panel(box,CARD if i>=0 else hud.DARK,EDGE)
+		var title_text: String = Progress.SPECIES[kind]
+		var status := "Unlock  ·  %d G" % Progress.Economy.UNLOCK[kind]
+		var ink: Color = hud.GOLD
+		if i>=0:
+			var pet: Dictionary = state.nest.pets[i]
+			title_text = "%s  ·  Lv. %d" % [pet.name,state.pet_level(pet)]
+			Pet.pet_pose(hud,pet,center+Vector2(0,15),2.8,hud.nest_time,not state.fed(pet))
+			status = job_status(pet)
+			ink = hud.GREEN if status=="Working" else hud.GOLD
+		else:
+			Art.icon(hud,kind,center-Vector2(0,22),4.5)
+			if kind==state.nest.egg:
+				status = "Hatch now" if hud.last_timer==0 else "Hatching  ·  %ds" % hud.last_timer
+		var font := ThemeDB.fallback_font
+		var px := 19
+		while px>11 and font.get_string_size(title_text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>204:
+			px -= 1
+		hud.label(title_text,center+Vector2(0,38),px)
+		hud.label(Progress.JOBS[kind],center-Vector2(0,71),17,MUTED)
+		hud.label(status,center+Vector2(0,68),17,ink)
+	var nest := job_card(Progress.PET_ORDER.size())
+	hud.panel(nest,Color("22594f"),hud.GREEN)
+	Art.icon(hud,state.nest.egg if state.nest.egg!="" else Progress.EGGS[0],nest.get_center()-Vector2(0,22),5)
+	hud.label("Open Nest",nest.get_center()+Vector2(0,39),21,hud.GOLD)
+	hud.label("Hatch eggs",nest.get_center()+Vector2(0,67),16,MUTED)
+	hud.label(notice if notice!="" else "Tap a pet to manage it. Meals reset at 6 AM.",top+Vector2(484,502),18,hud.GOLD if notice else MUTED)
+
+func job_status(pet: Dictionary) -> String:
 	if not state.fed(pet):
-		status = "Tap to feed"
-	hud.label(status,center+Vector2(0,151),16,hud.GREEN if state.fed(pet) else hud.GOLD)
-	Pet.pet_pose(hud,pet,center+Vector2(0,295),3.6,hud.nest_time,not state.fed(pet))
-	hud.label("%s   ·   Lv. %d" % [pet.name,state.pet_level(pet)],center+Vector2(0,324),12 if pet.name.length()>10 else 15)
-	var supply := "All beds" if kind!=Progress.ELEPHANT else "%d seeds" % (pet.bag.get(Progress.ROOT_SEED,0)+pet.bag.get(Progress.BERRY_SEED,0))
-	if kind==Progress.CUB:
-		supply = "+%d%% heat" % state.heat_percent(pet)
-	elif kind==Progress.MONKEY:
-		supply = "%d crops" % state.cargo_size(pet)
-	elif kind==Progress.DONKEY:
-		supply = "Load %d/%d" % [state.cargo_size(pet),state.load_limit(pet)]
-	hud.label(supply,center+Vector2(0,365),14,MUTED)
-	hud.shop_choice(action_box(j),"Unassign" if pet.working else "Assign",not pet.working)
+		return "Hungry" if pet.working else "Paused · Hungry"
+	if not pet.working:
+		return "Paused"
+	match pet.kind:
+		Progress.ELEPHANT:
+			if pet.bag.is_empty(): return "No seeds"
+		Progress.DONKEY: return delivery_status(pet)
+		Progress.CUB: return "Warming egg" if hud.last_timer>0 else "Keeping warm"
+		Progress.ROCCO:
+			if not pet.bag.is_empty(): return "To market"
+			if pet.get("travel",0)>0: return "Returning"
+			if pet.get(Progress.ROOT,-1)<0 and pet.get(Progress.BERRY,-1)<0: return "Sales off"
+			return "Waiting for crops"
+		Progress.NIBBY:
+			if not pet.bag.is_empty(): return "To Pippo"
+			if state.awake_worker(Progress.ELEPHANT)<0: return "Needs Pippo"
+			return "Restocking" if state.seed_order(pet)>0 else "Waiting"
+	return "Working"
+
+func market_controls(pos: Variant=null) -> bool:
+	var top: Vector2 = hud.gear_area().position
+	var pet: Dictionary = state.nest.pets[index]
+	var seller: bool = pet.kind==Progress.ROCCO
+	if pos==null:
+		hud.panel(rect(370,87,568,371),CARD,EDGE)
+		hud.label("Auto-sell" if seller else "Supply Pippo",top+Vector2(654,128),24,hud.GOLD)
+		hud.label("Keep this many in the chest" if seller else "Use stored seeds before spending Gold",top+Vector2(654,164),18,MUTED)
+		hud.label("Off disables sales. 0 sells all." if seller else "New orders start when you leave this pet.",top+Vector2(654,421),17,MUTED)
+	for n in ([0,1] if seller else [2,3,4]):
+		var key: String = ["sunroot","berrybean","seed","minimum","reserve"][n]
+		var y: int = [218,296,196,266,336][n]
+		var defaults := Progress.SALES if n<2 else Progress.SUPPLY
+		var value = pet.get(key,defaults[key])
+		if n==2:
+			for j in 2:
+				var seed: String = Progress.SEEDS.keys()[j]
+				var box := rect(420+j*254,y,246,48)
+				if pos==null:
+					hud.shop_choice(box,Progress.NAMES[seed],value==seed)
+				elif box.has_point(pos):
+					return set_option(pet.kind,key,seed)
+			continue
+		var step := 5 if n==4 else 1
+		var low := -1 if n<2 else 1 if n==3 else 0
+		var title: String = [Progress.NAMES[Progress.ROOT],Progress.NAMES[Progress.BERRY],"","Restock below","Keep Gold"][n]
+		if pos==null:
+			hud.journal_line(title,top+Vector2(424,y+31),hud.CREAM,18)
+			hud.label("Off" if value<0 else str(int(value)),top+Vector2(766,y+24),20,hud.GOLD)
+		for j in 2:
+			var button_rect := rect(620+j*218,y,84,48)
+			if pos==null:
+				hud.shop_choice(button_rect,"−" if j==0 else "+",false)
+			elif button_rect.has_point(pos):
+				return set_option(pet.kind,key,clampi(int(value)+(step if j else -step),low,9999))
+	return false
+
+func set_option(kind: String,key: String,value: Variant) -> bool:
+	notice = "" if state.configure_trade(kind,key,value) else "Could not save settings"
+	return true

@@ -11,12 +11,14 @@
 | Pippo | 35 Gold | Çantasındaki tohumlarla ekim yapar. |
 | Figgy | 50 Gold | Olgun ürünü kendi çantasında tutar. |
 | Miso | 60 Gold | Figgy’den tek seferde en fazla dört ürün alıp ev önündeki sandığa taşır. |
+| Rocco | 100 Gold | Sandıktaki fazla ürünleri el arabasıyla tezgâha götürür ve satar. |
+| Nibby | 150 Gold | Seçilen tohumu stoktan ve mağazadan Pippo’ya taşır. |
 
-**Pets → Farm** ekranında yavru ve yetişkinler çalışabilir. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy atanmadıysa oyuncu hasat eder. Atandıysa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Atama, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Atamayı kaldırmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
+**Pets** ekranında yedi tür birlikte görünür. Her yeni pet ilk öğününden sonra kendiliğinden çalışır. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy çalışmıyorsa oyuncu hasat eder. Çalışıyorsa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Çalışma durumu, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Duraklatmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
 
-**Delivery** için Miso atandığında sandıkta bekler. Figgy ürün topladığında yola çıkar. Tek yön dört saniyedir. Heybe dolmasa da ürünü teslim eder. Figgy görevden alınsa bile yüklü Miso teslimatı tamamlar. Oyuncu Figgy’nin çantasından elle de ürün alabilir.
+**Delivery** için Miso aktifken sandıkta bekler. Figgy ürün topladığında yola çıkar. Tek yön dört saniyedir. Heybe dolmasa da ürünü teslim eder. Figgy duraklatılsa bile yüklü Miso teslimatı tamamlar. Oyuncu Figgy’nin çantasından elle de ürün alabilir.
 
-Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da petler uyur. Feed bir Pet Food harcar ve yavruyu ilk öğününde büyütür. Feed All yalnızca aç petleri besler. Yetersiz mama varsa tek tek besleme yapılabilir. Yetişkin bonusu görevden ve yuvadaki seçimden bağımsızdır, aynı türden bir kez uygulanır.
+Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da petler uyur. Feed bir Pet Food harcar ve yavruyu ilk öğününde büyütür. Feed All yalnızca aç petleri besler. Eksik mama onayla satın alınabilir. Duraklatılan petin iş bonusu da durur.
 
 ## İlerisi için taslak
 
@@ -24,8 +26,8 @@ Aşağıdaki ek görevler, savaş ve evrim fikirleri henüz oyuna eklenmedi.
 
 ## Yumurtadan yetişkinliğe
 
-1. **Yumurta.** İlk beş tür bellidir. Yumurtanın deseninden yavrunun özelliği anlaşılır. Temel türler Nest ekranında açılır. Han müşterileri özel yumurtalar getirir.
-2. **Yavru.** Çatlayınca isim verilir. Yavru atandığı tarhların yanında görünür. Acıkınca uyur. İlk besleme kısa bir büyüme animasyonunu tetikler.
+1. **Yumurta.** İlk yedi tür bellidir. Yumurtanın deseninden yavrunun özelliği anlaşılır. Temel türler Nest ekranında açılır. Han müşterileri özel yumurtalar getirir.
+2. **Yavru.** Yavru görev yerinde görünür. Adı Pets ekranından değiştirilebilir. Acıkınca uyur. İlk besleme kısa bir büyüme animasyonunu tetikler.
 3. **Yetişkin.** Tek dokunuşla görev seçilir. Görevi değiştirirken satın alınan yükseltmeler korunur. Bir yaratık aynı anda tek yerde çalışır.
 4. **Evrim.** İlk örnekte yetişkin Dewbun 5. seviyeye ulaşınca ve yol açılınca evrim önizlemesi belirir. Oyuncu onayladığında aynı isim ve kulak deseni korunur. Önceden bir tarhı sularken artık yan yana iki tarhı sulayabilir. Daha büyük sayı yanında sahnede görünür bir yenilik kazanır.
 

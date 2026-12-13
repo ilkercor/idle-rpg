@@ -1,6 +1,6 @@
 # Geliştirme ve üretim standartları
 
-**13 Aralık 2026 · Çiftlik v0.14.1.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
+**14 Aralık 2026 · Çiftlik v0.18.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
 
 ## Motor karşılaştırması · 12 Aralık 2026
 
@@ -18,10 +18,10 @@
 - **Sahne** — game/farm.tscn ile game/farm.gd karakteri, kamera sınırlarını ve etkileşimleri yönetir. Yatay 1280 × 720 referans görünüm geniş ekranlara uyarlanır. Henüz ekran başına ayrı bir mobil arayüz ölçeği seçilmedi.
 - **Harita** — game/paths.gd içinde 16 piksel hücrelerle AStarGrid2D kullanılır. Tarhların ve kuyunun çevresi iki kontrol modunda aynı kurallarla kapalıdır. Ev, han ve kuyu ilk denemede sabit bir zeminin parçası. Düzenlenebilir araziye geçişte bunları ayrı sahnelere ayır.
 - **Kontrol** — game/hud.gd dokunma, fare ve sanal çubuğu yönetir. Yürüyüş sırasında mod değişince hedef iptal edilir. Ekim ancak erişim mesafesinde yapılır.
-- **Tarım** — game/beds.gd dört tarhta Sunroot ve Berrybean için farklı büyüme evreleri çizer. game/progress.gd yeni oyunda sırasıyla 6 ve 3 tohum verir. Hasat sonrası ilk etkileşim toprağı hazırlar. Tohum yalnızca ekim sırasında harcanır. Boş yuva ve hasat ürünü ekime izin vermez. İki türün de temel süresi 30 saniyedir. Hasat yalnızca bir ürün verir. Büyüme yerel zaman damgasından hesaplanır. Çapalama ve sulama etkisi hasatta sıfırlanır.
+- **Tarım** — game/beds.gd dört tarhta Sunroot ve Berrybean için farklı büyüme evreleri çizer. game/progress.gd yeni oyunda sırasıyla 6 ve 3 tohum verir. Hasat sonrası ilk etkileşim toprağı hazırlar. Tohum yalnızca ekim sırasında harcanır. Boş yuva ve hasat ürünü ekime izin vermez. İki türün de temel süresi 30 saniyedir. Tarla seviyesi her tarhta çoklu ürün olasılığını ve adet sınırını belirler. Büyüme yerel zaman damgasından hesaplanır. Çapalama ve sulama etkisi hasatta sıfırlanır.
 - **Envanter** — counts tüm stoğu, slots dokuz kısayolu tutar. game/management.gd ortak arama ve aktarım ekranını çizer. ITEM_TAGS eşya sınıfını, ACCEPTS petin kabul ettiği sınıfları tanımlar. Son tohum harcandığında yuva boşalır. Yuva değişiminde seçim taşınan eşyayı izler. game/item_art.gd içindeki 16 × 16 piksel simgeler doğrudan GDScript ile üretildi. game/hand.gd aynı simgeleri karakterde gösterir. Normal yürüyüşte arkaya dönük karakterin elindeki eşya gizlenir. Eylem sırasında araç her yönde görünür.
 - **Eylemler** — game/hand.gd içinde `play_action` eldeki görüntüyü geçici olarak değiştirir. Çapa sapından döner, sulama kabı eğilir ve damla bırakır. Ekimde paket, hasatta ürün gösterilir. Yeni eylem önceki gösterimi devralır. Bitince son seçili yuvaya dönülür. Eylem envanteri değiştirmez. Kılıç için aynı gösterim yolu hazırdır. Savaş henüz uygulanmadı.
-- **Görevler** — Quests her açılışta etkin görevi seçer. Menü oyun açıldığında kapalıdır. Gear Up, First Steps ödendiğinde açılır. TARGETS eşikleri kayıt yüklenirken ve seviye değişirken kontrol edilir. Ödül ve son yükseltme aynı kayda yazılır. First Steps dört bağımsız hedefi gösterir. İki ekim, Berrybean seçimi ve her iki türün hasadı ayrı ayrı izlenir. Aynı türü iki kere toplamak son görevi bitirmez. Panel ve çubuk üzerindeki dokunuşlar dünyaya hareket komutu göndermez.
+- **Görevler** — Quests her açılışta etkin görevi seçer. Menü oyun açıldığında kapalıdır. First Helper ve Gear Up, First Steps ödendiğinde birlikte açılır. Pippo’nun ilk ekimi pippo_planted olarak kaydedilir. TARGETS eşikleri kayıt yüklenirken ve seviye değişirken kontrol edilir. Ödül ve son yükseltme aynı kayda yazılır. First Steps dört bağımsız hedefi gösterir. İki ekim, Berrybean seçimi ve her iki türün hasadı ayrı ayrı izlenir. Aynı türü iki kere toplamak son görevi bitirmez. Panel ve çubuk üzerindeki dokunuşlar dünyaya hareket komutu göndermez.
 - **Ekonomi** — [game/economy.gd](game/economy.gd) etkin tutarları ve güç artışlarını tanımlar. [Ekonomi belgesi](04-Han-ve-Ekonomi.md) gelir ve gider kaynaklarını açıklar. Görev grubuna verilen sabit kimlik aynı zamanda ödeme anahtarıdır. Görevlerin sırasını değiştirmek ödeme anahtarını değiştirmez. Yeni gruplar eski grubun koşullarını genişletmemelidir.
 - **Ekipman** — Oyuncu bir ekipmanın tek örneğine sahiptir. Gear yükseltilebilen yedi eşyayı gösterir. Çapanın etkisi sabittir ve Gear listesi dışındadır. Kask, göğüslük, eldiven ve bot sürekli kuşanılır. Savunma, kalkan ve dört zırh parçasının katkılarından hesaplanır. Onaydan sonra bakiye ve seviye birlikte yazılır. Kayıt başarısızsa yükseltme geri alınır.
 - **Yuva** — game/progress.gd içindeki nest_action açma, büyüme, günlük beslenme ve eğitim işlemlerini stok ve Gold ile birlikte kaydeder. fed_day oyun gününü tutar. worker atamayı, awake_worker o gün çalışan peti bulur. Çanta ve konum uyurken korunur. game/companion.gd karakterleri, görev efektlerini ve uyku animasyonunu çizer.
@@ -33,6 +33,16 @@
 Ev çizimi game/art/cabin.png dosyasında tutulur. Çizim değişirse cabin.gd içindeki yatak ve paspas alanlarını, cabin.gdshader içindeki pencere ve ışık konumlarını birlikte güncelle.
 
 ### Test kaydı
+
+14 Aralık 2026 · v0.18.0. 593 kontrol geçti. Pet görevi, paralel ekipman görevi, önceki ekim, ödülün tek sefer ödenmesi ve kayıt hatası kontrol edildi.
+
+14 Aralık 2026 · v0.17.0. Tek pet ekranı, otomatik çalışma, duraklatma, mama alım onayı ve başarısız kayıtta geri alma dahil 572 kontrol geçti.
+
+14 Aralık 2026 · v0.16.0. Godot 4.8 ile 560 kontrol geçti. Tarla yükseltme onayı, maliyet, kayıt, verim sınırları, elle hasat ve Figgy kontrol edildi.
+
+14 Aralık 2026 · Pazar sol sınıra taşındı. Karakter ve elindeki alet petlerin önünde çizilir. İki ticaret rotası ve çizim sırası dahil 539 kontrol geçti.
+
+13 Aralık 2026 · v0.15.0. Godot 4.8 penceresiz çalışmada 536 kontrol geçti. Pazar için 39 kontrol arasında satış sınırı, bütçe, kayıt hatası, uyku, teslimat ve ekimden satışa tam döngü var.
 
 13 Aralık 2026 · v0.14.1. Pet seviyesi yalnızca Gold ile alınan yükseltmelere bağlı. Figgy’nin ek ürün hesabı seviyeyi değiştirmez.
 

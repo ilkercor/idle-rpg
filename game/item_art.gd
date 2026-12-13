@@ -126,6 +126,8 @@ static func icon(canvas: CanvasItem, item: String, center: Vector2, pixels: floa
 		match item:
 			"dewbun_egg": palette = STEEL
 			Progress.ELEPHANT: palette = {"H":Color("dacafa"),"a":Color("a48de2"),"b":Color("7865ad")}
+			Progress.ROCCO: palette = {"H":Color("ffb89b"),"a":Color("ed6959"),"b":Color("683e55")}
+			Progress.NIBBY: palette = {"H":Color("ffec9b"),"a":Color("dfa151"),"b":Color("995138")}
 			Progress.DONKEY: palette = {"H":Color("ffe3ac"),"a":Color("ac9590"),"b":Color("65556a")}
 			Progress.MONKEY: palette = {"H":Color("e6f693"),"a":Color("7dc065"),"b":Color("408257")}
 	if GEAR_ART.has(item):

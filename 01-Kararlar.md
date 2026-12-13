@@ -42,6 +42,8 @@
 | K34 | Cindercub yuvanın bahçesinde kuluçkayı %25 hızlandırır. Her yükseltme 5 yüzde puan ekler. | 13 Aralık 2026 · K30 ve K32 güncellendi. Bonus yalnızca görevde ve tokken işler. |
 | K35 | Petler yalnızca Gold ile 1. seviyeden 5. seviyeye yükselir. | 13 Aralık 2026 · Görevler seviye kazandırmaz. |
 | K36 | Gold kazan, üretime ve otomasyona yatır, net geliri artır. | 13 Aralık 2026 · Tekrarlanan işler kademeli olarak otomatikleştirilebilir olmalı. Oyuncu yatırımları seçer. |
+| K37 | Rocco otomatik satış, Nibby tohum tedariki yapar. | 13 Aralık 2026 · Tezgâh kütüğün altında. Çit, tezgâhın önündeki geçidin güneyinde. Shop kısayolu korunur. |
+| K38 | Pets tüm türleri, beslemeyi ve pet ayarlarını tek yerde toplar. Yeni petler otomatik aktiftir. | 14 Aralık 2026 · Nest yumurta ve kuluçka içindir. Eksik mama onayla alınır. |
 
 K07 ile çiftlikteki kontrol seçimi kesinleşti. [Oynanış](03-Yaratiklar-ve-Oynanis.md) ve [mobil arayüz](06-Gorsel-Tasarim.md) belgelerinde iki modun ayrıntıları yer alıyor. Varsayılan mod hâlâ açık.
 

@@ -3,9 +3,11 @@ extends RefCounted
 # Feet and interaction anchors are in world pixels. All input modes share this grid.
 const STEP := 16
 const BEDS := [Vector2(840,456), Vector2(968,456), Vector2(840,568), Vector2(968,568)]
+const MARKET := Rect2(106,610,192,152)
 const OBSTACLES := [
+	Rect2(MARKET.position + Vector2(0,58), Vector2(192,94)),
 	Rect2(569,395,147,119), Rect2(1107,367,410,149),
-	Rect2(194,514,126,80), Rect2(99,684,267,94), Rect2(313,804,175,90),
+	Rect2(194,514,126,80), Rect2(313,804,175,90),
 	Rect2(1296,790,138,98), Rect2(1460,639,166,96), Rect2(1484,515,116,62),
 	Rect2(44,334,142,29), Rect2(295,324,163,35), Rect2(531,312,165,34)
 ]

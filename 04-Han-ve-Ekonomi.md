@@ -8,21 +8,38 @@ Yatırımları aynı süre içinde kazanılan net Gold ve oyuncunun elle yaptı�
 
 Figgy’nin ilk yükseltmesi 20 Gold tutar. On hasatta bir ek ürün verdiği için yalnızca Sunroot ekilirse 50, yalnızca Berrybean ekilirse 30 hasatta maliyetini karşılar. Miso ise ilk seviyede dört tarhın ürününü tek seferde taşıyabilir. Çantada ürün birikmiyorsa kapasite artışı geliri artırmaz.
 
-### Pazar tezgâhı ve ticaret petleri · plan
+### Pazar tezgâhı ve ticaret petleri · v0.15.0
 
-Tezgâhı haritanın sol altında, evin önündeki sandıktan güneye inince kütüğün altında kalan çitlerin yanına yerleştir. Kuyu ile yumurta yuvası arasındaki tarhları koru. Ahşap tezgâhta kırmızı-beyaz tente, sebze kasaları, tohum çuvalları ve küçük bir tabela olsun. Tezgâha dokununca mevcut Shop açılsın. Hızlı erişim için Shop düğmesi kalsın.
+Tezgâh kütüğün altında. Çit, tezgâhın önündeki geçidin güneyinde. Shop düğmesiyle aynı ekranı açar. Rocco ve Nibby için otomasyon ayarları **Pets** ekranında kendi kartlarında bulunur. Her yolculuk tek yönde 4 saniye sürer.
 
-- **Rocco** kırmızı fularlı, el arabalı küçük bir rakun. Sandıktan satışa ayrılan ürünleri alıp tezgâha götürür. Gold satış anında eklenir. Kısa bir altın animasyonunun ardından boş arabayla sandığa döner.
-- **Nibby** yeşil sırt çantalı küçük bir sincap. Pippo’nun tohumu azaldığında tezgâhtan tohum satın alır ve tarlada Pippo’ya teslim eder. İleride mama da alabilir.
+| Seviye | Rocco kapasitesi | Satış bonusu | Nibby kapasitesi |
+| --- | ---: | ---: | ---: |
+| 1 | 5 | %0 | 5 |
+| 2 | 10 | %2 | 10 |
+| 3 | 15 | %5 | 20 |
+| 4 | 25 | %8 | 35 |
+| 5 | 40 | %12 | 50 |
+
+Rocco yalnızca izin verilen ürünlerin sandıktaki fazlasını yükler. Satışta küsurat bir sonraki ödemeye devreder. Nibby seçilen tohumu önce stoktan alır. Bütçe çantayı doldurmaya yetmezse karşılayabildiği kadar satın alır. Başlangıçta satışlar kapalı, tohum Sunroot, tedarik eşiği 4 ve rezerv 20 Gold. Ürün ve Gold ayarları yeni yükler için geçerlidir.
 
 ### Sıradaki otomasyonlar · taslak
 
-1. **Otomatik satış.** Oyuncu ürün bazında sandıkta kalacak miktarı belirler. Sınırı aşan ürünler mevcut Shop fiyatıyla satılır. Figgy ve Miso’nun çantalarındaki ürünler teslimatı bekler.
-2. **Tohum tedariki.** Pippo seçilen tohumu önce ortak stoktan alır. Stok yetmezse oyuncunun belirlediği Gold rezervini koruyarak eksik miktarı satın alabilir.
-3. **Günlük besleme.** Oyuncunun seçtiği petler gün başında stoktan birer mama tüketir. Mama biterse mevcut uyku davranışı korunur. Otomatik mama alışında da aynı Gold rezervi geçerlidir.
-4. **Yeni yatırımlar.** Üretim arttıkça tarh genişletme ve han mutfağı yeni harcama alanları açabilir. Her otomasyon ayrı açılıp kapatılabilmeli. Fiyatlar oyun testleriyle belirlenecek.
+1. **Günlük besleme.** Oyuncunun seçtiği petler gün başında stoktan birer mama tüketir. Mama biterse mevcut uyku davranışı korunur. Otomatik mama alışında da aynı Gold rezervi geçerlidir.
+2. **Yeni yatırımlar.** Üretim arttıkça tarh genişletme ve han mutfağı yeni harcama alanları açabilir. Her otomasyon ayrı açılıp kapatılabilmeli. Fiyatlar oyun testleriyle belirlenecek.
 
-## Çalışan ekonomi · v0.13.0
+## Tarla yükseltmeleri
+
+**Shop → Fields** tüm tarhları birlikte geliştirir. Seviye hasat anında okunur. Elle hasat ve Figgy aynı olasılıkları kullanır. Çoklu hasatta aralıktaki her sayı eşit olasılıkla seçilir. Diğer hasatlarda tek ürün çıkar. Figgy’nin eğitim bonusu bu hesaptan sonra eklenir.
+
+| Seviye | Bu seviyeye geçiş | Çoklu hasat | Çoklu hasatta toplam | Ortalama ürün |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | Başlangıç | %0 | — | 1 |
+| 2 | 60 Gold | %10 | 2 | 1,10 |
+| 3 | 150 Gold | %20 | 2–3 | 1,30 |
+| 4 | 350 Gold | %30 | 2–4 | 1,60 |
+| 5 | 750 Gold | %40 | 2–5 | 2,00 |
+
+## Çalışan ekonomi · v0.16.0
 
 **Dengeyi değiştirmek için [game/economy.gd](game/economy.gd) dosyasını düzenle.** Aşağıdaki tablolar 13 Aralık 2026 ayarlarını açıklar. Oyun tutarları doğrudan bu dosyadan okur. Yeni bir gelir veya gider eklerken o dosyaya ayrı bir kimlik, buraya da koşul ve sıklık ekle. Kayıt dosyasında kaynak başına kazanılan ve ekipman başına harcanan toplamlar bulunur. Bakiye bu iki toplamın farkıdır. Tutarları değiştirmek geçmiş işlemleri yeniden fiyatlandırmaz.
 
@@ -30,6 +47,7 @@ Tezgâhı haritanın sol altında, evin önündeki sandıktan güneye inince kü
 | --- | ---: | --- | --- |
 | Yeni çiftlik | 0 Gold | Henüz ödül ve harcama yok | Boş hesap |
 | First steps | +100 Gold | Dört tarım görevi birlikte bitince kayıt başına bir kez | `REWARDS.first_steps` |
+| First Helper | +50 Gold | First Steps sonrası Pippo’nun ilk otomatik ekimi için bir kez | `REWARDS.first_helper` |
 | Gear Up | +100 Gold | First Steps sonrası sulama kabı ≥ 3, göğüslük ve kask ≥ 2 olunca bir kez | `REWARDS.gear_up` |
 | Sulama kabı | −30 × mevcut seviye | Onaylanan her yükseltme | `UPGRADE_BASE.watering_can` |
 | Kılıç | −30 × mevcut seviye | Onaylanan her yükseltme | `UPGRADE_BASE.sword` |
@@ -46,7 +64,7 @@ Tezgâhı haritanın sol altında, evin önündeki sandıktan güneye inince kü
 | Kaynak | Giriş | Çıkış | Ayar |
 | --- | --- | --- | --- |
 | Sunroot ve Berrybean tohumu | Başlangıçta sırasıyla 6 ve 3, ardından Shop | Ekimde 1 | `START_SEEDS`, `BUY`, `SEED_COST` |
-| Ürün | Hasatta ilgili türden 1 | Shop satışı | `HARVEST_CROP` |
+| Ürün | Tarla seviyesine göre 1–5, ayrıca Figgy bonusu | Shop satışı | `FIELD_COST`, `EXTRA_CHANCE_PER_LEVEL` |
 | Ekipman | Başlangıçta tür başına bir kalıcı parça, seviye 1 | Tüketilmez ve yenisiyle değiştirilmez | `START_LEVEL` |
 
 ### Farm Shop
@@ -57,7 +75,7 @@ Tezgâhı haritanın sol altında, evin önündeki sandıktan güneye inince kü
 | Berrybean | 4 | 7 | 3 |
 | Pet Food | 2 | — | — |
 
-Temel yumurtalar Nest ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Cindercub için 25 Gold. Beş çalışan petin günlük mama gideri 10 Gold. Beş Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
+Temel yumurtalar Nest ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Cindercub için 25, Rocco için 100 ve Nibby için 150 Gold. Yedi petin günlük mama gideri 14 Gold. Yedi Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
 
 `TRAINING` kademeleri 20, 40, 60 ve 80 Gold. Her kademe Dewbun için +2 sulama puanı, Pippo için 1 saniye büyüme indirimi, Figgy için 10 hasatta 1 ek ürün, Miso için 1 ek taşıma kapasitesi ve Cindercub için kuluçka hızına 5 yüzde puan sağlar.
 
@@ -70,7 +88,7 @@ Fiyatlar `BUY` ve `SELL` tablolarından okunur. Hasat tohum vermez. Her satış 
 - **Örnek** İlk ekimde 30 saniye sulamayla 28,5 saniyeye iner. Sonraki ekimlerde çapa süreyi 27 saniyeye düşürür. Seviye 1 sulama 1,35 saniye daha kazandırır ve ürün 25,65 saniyede olgunlaşır. Geç sulamada süre dolarsa ürün hemen hasada hazır olur. İkinci sulama, aracı yükseltme veya oyuna yeniden girme aynı ürünün bonusunu artırmaz.
 - **Dewbun** ilk Pet Food ile büyür. O gün beslenmiş bir yetişkin sulamaya `DEWBUN_POINTS` kadar katkı verir. İlk seviyede %5 + 5 puan = %10. Toplam sınır `WATER_TOTAL_CAP` ile %60.
 - **Cindercub** diğer petlerle aynı mamayı yer. İlk yumurta anında açılır. Sonraki kuluçkalar normalde 30 saniye sürer. Tok ve görevdeki Cindercub kuluçka hızını başlangıçta %25, son kademede %45 artırır. Yeni petin çalışabilmesi için mama gerekir.
-- **Pippo** tarh başına bir tohum harcar. **Figgy** her olgun tarhtan bir ürün toplar. Ürünler Figgy’nin çantasından elle alındığında veya Miso sandığa teslim ettiğinde satışa açılır. Taşıma kapasitesi LOAD_LIMIT, tek yön süresi TRIP_SECONDS değerinden gelir.
+- **Pippo** tarh başına bir tohum harcar. **Figgy** olgun tarhlardaki tüm ürünleri toplar. Ürünler Figgy’nin çantasından elle alındığında veya Miso sandığa teslim ettiğinde satışa açılır. Taşıma kapasitesi LOAD_LIMIT, tek yön süresi TRIP_SECONDS değerinden gelir.
 - **Kılıç** saldırı, **kalkan, kask, göğüslük, eldiven ve bot** savunma sağlar. Her parça için `STAT_PER_LEVEL` seviye başına 1 puan verir. Toplam savunma başlangıçta 5, kalkan dahil beş parça da seviye 2 olduğunda 10 olur. Aynı kılıç seviye 1000 olduğunda örneğin 1000 saldırı gösterir. 1000 bir üst sınır değildir. Savaş ve gerçek hasar hesabı sonraki aşamada ele alınacak.
 - Gold ile yükseltme ve maliyet eğrisi deneme amaçlıdır. Pet seviyesi yalnızca Gold ile yükselir.
 

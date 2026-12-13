@@ -46,13 +46,14 @@ func run() -> void:
 	f.request_target(Vector2(800,450))
 	tap(ui.button().get_center())
 	await process_frame
-	check(ui.page=="farm" and f.route.is_empty() and not f.is_physics_processing(),"Open farm")
-	tap(ui.action_box(0).get_center())
-	check(s.worker(bun)==0,"Assign watering")
-	tap(ui.portrait_box(1).get_center())
+	check(ui.page=="pets" and f.route.is_empty() and not f.is_physics_processing(),"Open farm")
+	check(s.worker(bun)==0,"Automatic watering")
+	tap(ui.job_card(1).get_center())
 	await process_frame
 	check(ui.page=="bag" and ui.index==1 and ui.search.visible,"Open planter bag")
 	check(ui.items()[0]==Progress.ROOT_SEED and ui.items()[1]==Progress.BERRY_SEED,"Seeds first")
+	tap(ui.pause_button().get_center())
+	check(s.worker(elephant)==-1,"Pause before loading")
 	ui.search.text="RoOt"
 	check(ui.items().size()==2,"Search insensitive")
 	tap(ui.row(1).get_center())
@@ -63,8 +64,8 @@ func run() -> void:
 	check(s.counts.sunroot_seed==0 and not s.slots.has(Progress.ROOT_SEED),"Transfer last seed")
 	tap(ui.cargo(0).get_center())
 	check(s.counts.sunroot_seed==1 and s.nest.pets[1].bag.sunroot_seed==5,"Return seed")
+	tap(ui.pause_button().get_center())
 	tap(ui.rect(24,14,138,52).get_center())
-	tap(ui.action_box(1).get_center())
 	await process_frame
 	check(s.crops.count(Progress.ROOT)==4 and s.nest.pets[1].bag.sunroot_seed==1,"Plant all")
 	check(s.watered.count(3.0)==4,"Water all")
@@ -108,14 +109,13 @@ func run() -> void:
 	saved.path = path+"/missing"
 	check(not saved.pet_action(1,"give",Progress.ROOT_SEED) and saved.counts.sunroot_seed==1 and saved.nest.pets[1].bag.is_empty(),"Rollback seed")
 	check(saved.inventory_items("",["crop"])[0]==Progress.ROOT,"Context sorts crops first")
-	check(not saved.pet_action(1,"assign") and saved.worker(elephant)==1,"Rollback assignment")
+	check(not saved.pet_action(1,"toggle") and saved.worker(elephant)==1,"Rollback assignment")
 	s.nest_action("start",Progress.MONKEY,100)
 	s.nest_action("hatch","",131)
 	s.nest_action("feed")
 	tap(ui.button().get_center())
-	tap(ui.action_box(2).get_center())
 	tap(h.close_button().get_center())
-	check(s.worker(Progress.MONKEY)==2,"Assign Figgy from third card")
+	check(s.worker(Progress.MONKEY)==2,"Automatic harvest")
 	f._process(0.1)
 	f.stations._process(2)
 	s.planted[1]=Time.get_unix_time_from_system()-60
@@ -126,7 +126,8 @@ func run() -> void:
 	await process_frame
 	f.stations._process(2)
 	check(f.stations.effects.is_empty(),"Effects expire")
-	tap(h.nest_button().get_center())
+	tap(h.management.button().get_center())
+	tap(h.management.job_card(Progress.PET_ORDER.size()).get_center())
 	tap(h.egg_button(4).get_center())
 	tap(h.egg_button(4).get_center())
 	check(s.nest.egg==Progress.DONKEY,"Fifth starter egg")
@@ -134,9 +135,8 @@ func run() -> void:
 	s.nest_action("feed")
 	tap(h.close_button().get_center())
 	tap(ui.button().get_center())
-	tap(ui.action_box(3).get_center())
 	tap(h.close_button().get_center())
-	check(s.worker(Progress.DONKEY)==3,"Assign delivery from fourth card")
+	check(s.worker(Progress.DONKEY)==3,"Automatic delivery")
 	f._process(2)
 	var pos := Vector2(f.stations.delivery_point(s.nest.pets[3]))
 	check(pos.x>425 and pos.x<843 and f.stations.pet_at(pos-Vector2(0,24))==3,"Tap moving courier")
@@ -145,10 +145,39 @@ func run() -> void:
 	await process_frame
 	check(s.worker(bun)==0 and s.awake_worker(bun)==-1,"Sleeping remains assigned")
 	s._add(Progress.FOOD,4)
-	tap(h.nest_button().get_center())
+	tap(ui.button().get_center())
 	await process_frame
-	tap(h.feed_all_button().get_center())
+	tap(ui.feed_all_button().get_center())
 	check(s.hungry().is_empty() and s.counts.pet_food==0,"Feed All UI")
+	s.dawn -= Progress.DAY_SECONDS
+	s._add(Progress.FOOD,2)
+	var wallet := s.gold()
+	tap(ui.feed_all_button().get_center())
+	check(s.hungry().size()==4 and s.gold()==wallet and ui.notice.contains("4 Gold"),"Preview only missing food")
+	tap(h.close_button().get_center())
+	tap(ui.button().get_center())
+	check(ui.confirming=="" and s.counts.pet_food==2,"Closing cancels purchase")
+	s.path=path+"/bad"
+	for i in 2:
+		tap(ui.feed_all_button().get_center())
+	check(s.gold()==wallet and s.counts.pet_food==2 and s.hungry().size()==4,"Rollback food purchase and meals together")
+	s.path=path
+	tap(ui.feed_all_button().get_center())
+	s._add(Progress.FOOD,1)
+	tap(ui.feed_all_button().get_center())
+	check(s.gold()==wallet and ui.notice.contains("2 Gold"),"New amount requires new quote")
+	tap(ui.feed_all_button().get_center())
+	tap(ui.feed_all_button().get_center())
+	check(s.hungry().is_empty() and s.gold()==wallet-2 and s.counts.pet_food==0,"Buy only missing meal once")
+	var fed_save := Progress.new(path)
+	fed_save.restore()
+	check(fed_save.gold()==wallet-2 and fed_save.hungry().is_empty(),"Persist paid meals")
+	s.dawn -= Progress.DAY_SECONDS
+	s.income.clear()
+	s.spending.clear()
+	for i in 2:
+		tap(ui.feed_all_button().get_center())
+	check(s.gold()==0 and s.hungry().size()==4 and ui.notice=="Not enough Gold","No partial feed on insufficient funds")
 	tap(h.close_button().get_center())
 	f.free()
 	var farm := Progress.new(path)
@@ -160,11 +189,11 @@ func run() -> void:
 		if farm.nest.egg!="":
 			farm.nest_action("hatch","",131)
 		farm.nest_action("feed")
+	farm.pet_action(0,"toggle")
 	for i in 5:
 		farm.pet_action(0,"give",Progress.ROOT_SEED)
 	check(farm.field_events.is_empty(),"No spray on deposit while idle")
-	for i in 3:
-		farm.pet_action(i,"assign")
+	farm.pet_action(0,"toggle")
 	check(farm.field_events.size()==4 and farm.field_events[3].bed==3,"One burst per actual planting")
 	farm.field_events.clear()
 	var start := farm.planted[0]
@@ -187,7 +216,7 @@ func run() -> void:
 	loaded.nest_action("hatch","",531)
 	loaded.nest_action("feed")
 	loaded.nest.pets[1].bag.berrybean=3
-	check(loaded.pet_action(3,"assign"),"Assign Miso")
+	check(loaded.worker(Progress.DONKEY)==3,"Miso starts automatically")
 	var leg := Economy.TRIP_SECONDS
 	check(not loaded.advance_delivery(leg/2) and loaded.cargo_size(loaded.nest.pets[1])==6,"Walk before pickup")
 	check(loaded.advance_delivery(leg/2) and loaded.cargo_size(loaded.nest.pets[3])==4 and loaded.cargo_size(loaded.nest.pets[1])==2,"Mixed load capped at four")
@@ -197,20 +226,20 @@ func run() -> void:
 	var transit := Progress.new(path)
 	transit.restore()
 	check(transit.nest.pets[3].travel==0.5 and transit.cargo_size(transit.nest.pets[3])==4,"Restore exact load and position")
-	check(transit.pet_action(3,"assign") and not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5,"Off duty holds cargo")
-	transit.pet_action(3,"assign")
+	check(transit.pet_action(3,"toggle") and not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5,"Off duty holds cargo")
+	transit.pet_action(3,"toggle")
 	transit.path=path+"/missing"
 	check(not transit.advance_delivery(leg/2) and transit.counts.sunroot==1 and transit.cargo_size(transit.nest.pets[3])==4,"Failed delivery restores cargo")
 	transit.path=path
 	check(transit.advance_delivery(0.1) and transit.counts.sunroot==4 and transit.counts.berrybean==1,"Deposit once")
 	check(transit.advance_delivery(leg) and transit.cargo_size(transit.nest.pets[3])==2,"Take partial load")
-	check(transit.pet_action(1,"assign") and not transit.collect_ready(start+100),"Unassigned monkey stops")
+	check(transit.pet_action(1,"toggle") and not transit.collect_ready(start+100),"Unassigned monkey stops")
 	check(transit.advance_delivery(leg) and transit.counts.berrybean==3 and transit.pet_level(transit.nest.pets[3])==1,"Deliver even if Figgy leaves")
 	check(not transit.advance_delivery(leg) and transit.counts.berrybean==3 and transit.pet_level(transit.nest.pets[3])==1,"No empty delivery")
 	# Mid-trip hunger must preserve both position and cargo.
 	transit.nest.pets[3].travel=0.5
 	transit.nest.pets[3].bag={Progress.ROOT:2}
-	transit.pet_action(1,"assign")
+	transit.pet_action(1,"toggle")
 	transit.dawn -= Progress.DAY_SECONDS
 	check(transit.hungry().size()==4 and transit.worker(Progress.DONKEY)==3 and transit.awake_worker(Progress.DONKEY)<0,"Dawn sleeps assigned pets")
 	check(not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5 and transit.nest.pets[3].bag.sunroot==2,"Sleep with cargo in place")

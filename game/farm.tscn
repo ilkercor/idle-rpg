@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://farm.gd" id="1_farm"]
 [ext_resource type="Texture2D" path="res://art/meadow.png" id="2_bg"]
 [ext_resource type="Texture2D" path="res://art/ranger.png" id="3_hero"]
 [ext_resource type="Script" path="res://hud.gd" id="4_hud"]
+
+[ext_resource type="Script" path="res://market_path.gd" id="5_path"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1_farm")
@@ -13,7 +15,23 @@ z_index = -1
 texture = ExtResource("2_bg")
 centered = false
 
+[node name="MarketGrass" type="Polygon2D" parent="Meadow"]
+texture = ExtResource("2_bg")
+polygon = PackedVector2Array(106, 672, 205, 666, 253, 691, 353, 683, 368, 744, 346, 777, 244, 795, 166, 778, 109, 749)
+uv = PackedVector2Array(386, 642, 485, 636, 533, 661, 633, 653, 648, 714, 626, 747, 524, 765, 446, 748, 389, 719)
+
+[node name="SouthFence" type="Polygon2D" parent="Meadow"]
+position = Vector2(27, 304)
+scale = Vector2(0.78, 0.78)
+texture = ExtResource("2_bg")
+polygon = PackedVector2Array(115, 724, 124, 683, 184, 677, 190, 691, 221, 689, 242, 714, 282, 717, 316, 709, 318, 696, 343, 694, 350, 758, 326, 766, 266, 781, 210, 784, 173, 759, 115, 742)
+uv = PackedVector2Array(115, 724, 124, 683, 184, 677, 190, 691, 221, 689, 242, 714, 282, 717, 316, 709, 318, 696, 343, 694, 350, 758, 326, 766, 266, 781, 210, 784, 173, 759, 115, 742)
+
+[node name="MarketPath" type="Node2D" parent="Meadow"]
+script = ExtResource("5_path")
+
 [node name="Ranger" type="Sprite2D" parent="."]
+z_index = 1
 position = Vector2(264,392)
 texture = ExtResource("3_hero")
 scale = Vector2(0.36,0.36)

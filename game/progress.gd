@@ -25,20 +25,24 @@ const ELEPHANT := "pippo_egg"
 const MONKEY := "figgy_egg"
 const DONKEY := "miso_egg"
 const CUB := "cindercub_egg"
-const FARM_PETS := ["dewbun_egg",ELEPHANT,MONKEY,DONKEY,CUB]
-const SPECIES := {"dewbun_egg":"Dewbun",CUB:"Cindercub",ELEPHANT:"Pippo",MONKEY:"Figgy",DONKEY:"Miso"}
+const ROCCO := "rocco_egg"
+const NIBBY := "nibby_egg"
+const TRADERS := [ROCCO,NIBBY]
+const PET_ORDER := ["dewbun_egg",ELEPHANT,MONKEY,DONKEY,CUB,ROCCO,NIBBY]
+const SPECIES := {"dewbun_egg":"Dewbun",CUB:"Cindercub",ELEPHANT:"Pippo",MONKEY:"Figgy",DONKEY:"Miso",ROCCO:"Rocco",NIBBY:"Nibby"}
 const FOOD := "pet_food"
-const EGGS := ["dewbun_egg",CUB,ELEPHANT,MONKEY,DONKEY]
+const EGGS := ["dewbun_egg",CUB,ELEPHANT,MONKEY,DONKEY,ROCCO,NIBBY]
 const NAMES := {
-	FOOD:"Pet Food",
+	FOOD:"Pet Food", ROCCO:"Rocco Egg", NIBBY:"Nibby Egg",
 	"dewbun_egg":"Dewbun Egg", CUB:"Cindercub Egg", ELEPHANT:"Pippo Egg", MONKEY:"Figgy Egg", DONKEY:"Miso Egg",
 	ROOT_SEED: "Sunroot seeds", BERRY_SEED: "Berrybean seeds",
 	ROOT: "Sunroot", BERRY: "Berrybean", "": "Empty slot",
 	SHIELD: "Shield", CAN: "Watering Can", SWORD: "Sword", HELMET: "Helmet",
 	CHEST: "Chestplate", GLOVES: "Gloves", BOOTS: "Boots"
 }
-const QUEST_NAMES := {"first_steps":"First Steps", "gear_up":"Gear Up"}
+const QUEST_NAMES := {"first_steps":"First Steps", "first_helper":"First Helper", "gear_up":"Gear Up"}
 const TARGETS := {CAN:3,CHEST:2,HELMET:2}
+const HELPER_TASKS := ["Hatch Pippo in the Nest", "Feed Pippo in Pets", "Let Pippo plant a seed"]
 const TASKS := ["Plant Sunroot", "Equip Berrybean seeds", "Plant Berrybean", "Harvest both crops"]
 const GOALS := ["plant_sunroot", "equip_berrybean", "plant_berrybean", "harvest_sunroot", "harvest_berrybean"]
 
@@ -50,7 +54,7 @@ var planted: Array[float] = [0, 0, 0, 0]
 var crops: Array[String] = ["","","",""]
 var slots: Array[String] = [ROOT_SEED, BERRY_SEED, "", "", "", "", "", "", ""]
 var counts := {FOOD:0,ROOT_SEED: Economy.START_SEEDS[ROOT_SEED], BERRY_SEED: Economy.START_SEEDS[BERRY_SEED], ROOT: 0, BERRY: 0}
-var levels := {}
+var levels := {Economy.FIELD:Economy.START_LEVEL}
 # Store actual payouts and outlays. Price edits never revalue earlier transactions.
 var income := {}
 var spending := {}
@@ -58,7 +62,13 @@ var tilled: Array[int] = [0,0,0,0]
 var needs_till: Array[bool] = [false,false,false,false]
 # Keep the watering bonus applied at planting time.
 var watered: Array[float] = [0,0,0,0]
-var new_reward := 0
+var pending_quests: Array[String] = []
+var new_reward: int:
+	get:
+		var total := 0
+		for key in pending_quests:
+			total += income[key]
+		return total
 var selected := 0
 var tasks_open := false
 var goals: Array[String] = []
@@ -78,10 +88,22 @@ func gold() -> int:
 		balance -= int(amount)
 	return balance
 
+func available_quest(key: String) -> bool:
+	return key=="first_steps" or income.has("first_steps")
+
 func active_quest() -> String:
-	if not income.has("first_steps"):
-		return "first_steps"
-	return "" if income.has("gear_up") else "gear_up"
+	for key in QUEST_NAMES:
+		if available_quest(key) and not income.has(key):
+			return key
+	return ""
+
+func helper_progress() -> int:
+	var i := pet_index(ELEPHANT)
+	if i<0:
+		return 0
+	if goals.has("pippo_planted"):
+		return 3
+	return 2 if nest.pets[i].grown else 1
 
 func gear_progress() -> int:
 	var total := 0
@@ -90,19 +112,23 @@ func gear_progress() -> int:
 	return total
 
 func settle_tasks() -> void:
-	if not income.has("first_steps") and done_count() == TASKS.size():
-		income["first_steps"] = Economy.REWARDS["first_steps"]
-		new_reward += income["first_steps"]
-	if active_quest()=="gear_up" and gear_progress()==TARGETS.size():
-		income["gear_up"] = Economy.REWARDS["gear_up"]
-		new_reward += income["gear_up"]
+	for key in QUEST_NAMES:
+		if income.has(key) or not available_quest(key):
+			continue
+		match key:
+			"first_steps":
+				if done_count()!=TASKS.size(): continue
+			"first_helper":
+				if helper_progress()!=HELPER_TASKS.size(): continue
+			"gear_up":
+				if gear_progress()!=TARGETS.size(): continue
+		income[key] = Economy.REWARDS[key]
+		pending_quests.append(key)
 
 func reward_notice() -> String:
-	var title := "Gear Up" if income.has("gear_up") else "First Steps"
-	if new_reward > income.get("gear_up",new_reward):
-		title = "Both quests"
+	var title: String = QUEST_NAMES[pending_quests[0]] if pending_quests.size()==1 else "Quests"
 	var message := "%s complete!  +%d Gold" % [title,new_reward]
-	new_reward = 0
+	pending_quests.clear()
 	return message
 
 func defense() -> int:
@@ -115,13 +141,15 @@ func power(item: String) -> int:
 	return Economy.power(item,levels.get(item,0))
 
 func at_limit(item: String) -> bool:
+	if item==Economy.FIELD:
+		return levels[item]>=Economy.FIELD_MAX
 	return power(item) == Economy.power(item,levels[item]+1)
 
 func price(item: String) -> int:
 	return Economy.cost(item,levels.get(item,0))
 
 func upgrade(item: String) -> bool:
-	if item not in GEAR or at_limit(item):
+	if item not in levels or at_limit(item):
 		return false
 	var amount := price(item)
 	if amount <= 0 or gold() < amount:
@@ -130,12 +158,12 @@ func upgrade(item: String) -> bool:
 	spending[item] = previous + amount
 	levels[item] += 1
 	var old_income := income.duplicate()
-	var pending_reward := new_reward
+	var pending_reward := pending_quests.duplicate()
 	settle_tasks()
 	if save():
 		return true
 	income = old_income
-	new_reward = pending_reward
+	pending_quests = pending_reward
 	levels[item] -= 1
 	if previous == 0:
 		spending.erase(item)
@@ -211,9 +239,7 @@ func trade(item: String, qty: int, free: bool = false) -> String:
 	var old_slots := slots.duplicate()
 	var stock := int(counts[item])
 	if selling:
-		counts[item] -= qty
-		if counts[item] == 0 and slots.has(item):
-			slots[slots.find(item)] = ""
+		remove_stock(item,qty)
 	else:
 		_add(item,qty)
 	if total > 0:
@@ -273,15 +299,16 @@ func _manual_tend(i: int, now: float) -> String:
 
 func harvest(i: int, collector: int=-1) -> void:
 	var crop := crops[i]
+	var amount := Economy.harvest_amount(levels.field,randi_range(0,99))
 	if collector<0:
-		_add(crop,Economy.HARVEST_CROP)
+		_add(crop,amount)
 	else:
 		var bag: Dictionary = nest.pets[collector].bag
 		var figgy: Dictionary = nest.pets[collector]
 		var tenths := int(figgy.get("crop_remainder",0)) + int(figgy.training)
 		figgy.crop_remainder = tenths % 10
 		var bonus := int(tenths>=10)
-		bag[crop] = bag.get(crop,0)+Economy.HARVEST_CROP+bonus
+		bag[crop] = bag.get(crop,0)+amount+bonus
 	mark("harvest_" + crop)
 	crops[i] = ""
 	planted[i] = 0
@@ -332,6 +359,7 @@ func _load_data(data: Dictionary) -> bool:
 		counts[item] = int(data.counts[item])
 	for item in GEAR:
 		levels[item] = int(data.levels[item])
+	levels.field = int(data.levels.get(Economy.FIELD,Economy.START_LEVEL))
 	income = integer_counts(data.income)
 	spending = integer_counts(data.spending)
 	nest = data.nest.duplicate(true)
@@ -364,7 +392,7 @@ func _valid_inventory(data: Dictionary, times: Array) -> bool:
 		if not _number(n) or data.slots.count(item)>int(n>0):
 			return false
 	for goal in data.goals:
-		if not GOALS.has(goal):
+		if goal!="pippo_planted" and not GOALS.has(goal):
 			return false
 	for i in 4:
 		if times[i] == 0 and data.crops[i] != "":
@@ -391,13 +419,16 @@ func _valid_economy(data: Dictionary,times: Array) -> bool:
 	for item in GEAR:
 		if not _number(data.levels.get(item)) or data.levels[item]<1:
 			return false
+	var field_level = data.levels.get(Economy.FIELD,Economy.START_LEVEL)
+	if not _number(field_level) or field_level<1 or field_level>Economy.FIELD_MAX:
+		return false
 	var balance := 0
 	for key in data.income:
 		if (not Economy.REWARDS.has(key) and not Economy.SELL.has(key)) or not _number(data.income[key]):
 			return false
 		balance += int(data.income[key])
 	for key in data.spending:
-		if (key not in GEAR and key not in EGGS and key!="pet_training" and not Economy.BUY.has(key)) or not _number(data.spending[key]):
+		if (key not in levels and key not in EGGS and key!="pet_training" and not Economy.BUY.has(key)) or not _number(data.spending[key]):
 			return false
 		balance -= int(data.spending[key])
 	return balance >= 0
@@ -446,13 +477,15 @@ func valid_nest(data: Variant) -> bool:
 			return false
 		if not _number(pet.get("crop_remainder",0)) or pet.get("crop_remainder",0)>=10:
 			return false
-		if pet.kind==data.egg or pet.kind in kinds or (pet.working and pet.kind not in FARM_PETS):
+		if pet.kind==data.egg or pet.kind in kinds or (pet.working and pet.kind not in JOBS):
 			return false
 		kinds.append(pet.kind)
 		for item in pet.bag:
 			if not can_store(pet.kind,item) or not _number(pet.bag[item]) or pet.bag[item]<1:
 				return false
-		if pet.kind==DONKEY:
+		if pet.kind in TRADERS and not valid_trade_settings(pet):
+			return false
+		if pet.kind==DONKEY or pet.kind in TRADERS:
 			if not _positive_or_zero(pet.get("travel",0)) or pet.get("travel",0)>1 or cargo_size(pet)>load_limit(pet):
 				return false
 		if not pet.get("name") is String or pet.name.is_empty() or pet.name.length()>14:
@@ -478,15 +511,18 @@ func awake_worker(kind: String, now: float=Time.get_unix_time_from_system()) -> 
 func watering_percent(now: float=Time.get_unix_time_from_system()) -> int:
 	var bonus := 0
 	for pet in nest.pets:
-		if pet.kind==EGGS[0] and pet.grown and fed(pet,now):
+		if pet.kind==EGGS[0] and pet.working and pet.grown and fed(pet,now):
 			bonus = maxi(bonus,Economy.DEWBUN_POINTS+2*pet.training)
 	return Economy.water_percent(levels[CAN],bonus)
 
 func load_limit(pet: Dictionary) -> int:
+	match pet.kind:
+		ROCCO: return Economy.CART[int(pet.training)]
+		NIBBY: return Economy.SEED_LOAD[int(pet.training)]
 	return Economy.LOAD_LIMIT+int(pet.training)
 
 func training_cost(pet: Dictionary) -> int:
-	if pet.kind not in FARM_PETS or pet.training>=Economy.TRAINING.size():
+	if pet.kind not in JOBS or pet.training>=Economy.TRAINING.size():
 		return 0
 	return Economy.TRAINING[pet.training]
 
@@ -496,6 +532,8 @@ func skill_text(pet: Dictionary) -> String:
 		ELEPHANT: return "Growth time  −%ds" % pet.training
 		MONKEY: return "%d extra crops per 10 harvests" % pet.training
 		CUB: return "+%d%% incubation speed" % heat_percent(pet)
+		ROCCO: return "%d crops  ·  +%d%% sale price" % [load_limit(pet),Economy.MARKUP[pet.training]]
+		NIBBY: return "Carries %d seeds" % load_limit(pet)
 		DONKEY: return "Carries %d crops" % load_limit(pet)
 	return "No farm job"
 
@@ -526,13 +564,13 @@ func retime_egg(now: float, old_heat: int) -> void:
 func hatch_left(now: float) -> int:
 	return maxi(0,ceili(nest.ready-now))
 
-func remove_one(item: String) -> void:
-	counts[item] -= 1
+func remove_stock(item: String, amount: int=1) -> void:
+	counts[item] -= amount
 	if counts[item]==0 and slots.has(item):
 		slots[slots.find(item)] = ""
 
 # Nest, inventory and companion selection commit together.
-func nest_action(action: String, value: String = "", now: float = Time.get_unix_time_from_system(), index: int = -1) -> String:
+func nest_action(action: String, value: String = "", now: float = Time.get_unix_time_from_system(), index: int = -1, approved_cost: int = 0) -> String:
 	var before := field_snapshot()
 	var old_heat := nest_heat(now)
 	if index>=nest.pets.size():
@@ -563,10 +601,17 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 				meals = [pet]
 			if meals.is_empty():
 				return "All pets fed today"
-			if counts[FOOD]<meals.size():
-				return "Need %d Pet Food  ·  Buy more in the Shop" % meals.size()
+			var missing := maxi(0,meals.size()-counts[FOOD])
+			var cost: int = missing*Economy.BUY[FOOD]
+			if cost!=approved_cost:
+				return "Check the Pet Food cost first"
+			if cost>gold():
+				return "Not enough Gold"
+			if missing>0:
+				spending[FOOD] = spending.get(FOOD,0)+cost
+				counts[FOOD] += missing
 			for target in meals:
-				remove_one(FOOD)
+				remove_stock(FOOD)
 				target.fed_day = day_number(now)
 				target.grown = true
 			work_fields(now)
@@ -583,10 +628,6 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 			if pet.is_empty() or clean.is_empty() or clean.length()>14:
 				return "Use a name with 1–14 characters"
 			pet.name = clean
-		"next","prev":
-			if nest.pets.size()<2:
-				return "Hatch another friend first"
-			nest.active = posmod(nest.active + (1 if action=="next" else -1),nest.pets.size())
 		_:
 			return "Unknown action"
 	retime_egg(now,old_heat)
@@ -595,7 +636,7 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 func hatch() -> void:
 	var kind: String = nest.egg
 	nest.active = nest.pets.size()
-	nest.pets.append({"kind":kind,"name":SPECIES[kind],"grown":false,"fed_day":0,"training":0,"working":false,"bag":{}})
+	nest.pets.append({"kind":kind,"name":SPECIES[kind],"grown":false,"fed_day":0,"training":0,"working":true,"bag":{}})
 	nest.egg = ""
 	nest.ready = 0
 
@@ -629,14 +670,14 @@ func sleep_to_dawn(now: float) -> bool:
 const ITEM_TAGS := {ROOT_SEED:"seed", BERRY_SEED:"seed", ROOT:"crop", BERRY:"crop",
 	FOOD:"food"}
 const ACCEPTS := {"dewbun_egg":[], CUB:[], ELEPHANT:["seed"], MONKEY:[], DONKEY:[]}
-const JOBS := {"dewbun_egg":"Watering", CUB:"Incubation", ELEPHANT:"Planting", MONKEY:"Harvesting", DONKEY:"Delivery"}
+const JOBS := {"dewbun_egg":"Watering", CUB:"Incubation", ELEPHANT:"Planting", MONKEY:"Harvesting", DONKEY:"Delivery", ROCCO:"Selling", NIBBY:"Supply"}
 
 func accepts(kind: String, item: String) -> bool:
 	return counts.has(item) and ITEM_TAGS.get(item,"") in ACCEPTS.get(kind,[])
 
 # Harvest and delivery bags receive crops from work, never from the Give button.
 func can_store(kind: String, item: String) -> bool:
-	return accepts(kind,item) or (kind in [MONKEY,DONKEY] and item in [ROOT,BERRY])
+	return accepts(kind,item) or (kind==NIBBY and item in SEEDS) or (kind in [MONKEY,DONKEY,ROCCO] and item in [ROOT,BERRY])
 
 func inventory_items(query: String="", allowed: Array=[]) -> Array:
 	query = query.strip_edges()
@@ -697,6 +738,7 @@ func work_fields(now: float) -> void:
 					tilled[i] = Economy.HOE_SECONDS
 				tilled[i] += pet.training
 				plant(i,seed,now)
+				mark("pippo_planted")
 				field_events.append({"kind":ELEPHANT,"bed":i,"crop":crops[i]})
 				pet.bag[seed] -= Economy.SEED_COST
 				if pet.bag[seed]==0:
@@ -709,9 +751,9 @@ func pet_action(index: int, action: String, item: String="", now: float=Time.get
 	if index<0 or index>=nest.pets.size():
 		return false
 	var pet: Dictionary = nest.pets[index]
-	if pet.kind not in FARM_PETS or action not in ["assign","give","take"]:
+	if pet.kind not in JOBS or action not in ["toggle","give","take"]:
 		return false
-	if action=="take" and (pet.kind==DONKEY or not can_store(pet.kind,item)):
+	if action=="take" and (pet.kind==DONKEY or pet.kind in TRADERS or not can_store(pet.kind,item)):
 		return false
 	if action=="give" and not accepts(pet.kind,item):
 		return false
@@ -719,12 +761,12 @@ func pet_action(index: int, action: String, item: String="", now: float=Time.get
 		return false
 	var before := field_snapshot()
 	match action:
-		"assign":
+		"toggle":
 			var old_heat := nest_heat(now)
 			pet.working = not pet.working
 			retime_egg(now,old_heat)
 		"give":
-			remove_one(item)
+			remove_stock(item)
 			pet.bag[item] = pet.bag.get(item,0)+1
 		"take":
 			_add(item,1)
@@ -749,7 +791,7 @@ func collect_ready(now: float) -> bool:
 
 func field_snapshot() -> Dictionary:
 	var before := {}
-	for key in ["nest","counts","slots","crops","planted","tilled","needs_till","watered","goals","income","spending","new_reward","field_events"]:
+	for key in ["nest","counts","slots","crops","planted","tilled","needs_till","watered","goals","income","spending","pending_quests","field_events"]:
 		var value: Variant = get(key)
 		before[key] = value.duplicate(true) if value is Array or value is Dictionary else value
 	return before
@@ -763,7 +805,10 @@ func commit_fields(before: Dictionary) -> bool:
 
 func cargo_size(pet: Dictionary) -> int:
 	var bag: Dictionary = pet.bag
-	return int(bag.get(ROOT,0))+int(bag.get(BERRY,0))
+	var total := 0
+	for amount in bag.values():
+		total += int(amount)
+	return total
 
 # Travel is the fraction of the path from the chest to Figgy. A loaded
 # courier always heads home, even when the collector is taken off duty.
@@ -795,4 +840,112 @@ func advance_delivery(delta: float) -> bool:
 		for crop in pet.bag:
 			_add(crop,pet.bag[crop])
 		pet.bag.clear()
+	return commit_fields(before)
+
+# A negative reserve disables sales for that crop. Settings affect the next load.
+const SALES := {"sunroot":-1,"berrybean":-1}
+const SUPPLY := {"seed":ROOT_SEED,"minimum":4,"reserve":20}
+
+func valid_trade_settings(pet: Dictionary) -> bool:
+	var defaults := SALES if pet.kind==ROCCO else SUPPLY
+	for key in defaults:
+		var value = pet.get(key,defaults[key])
+		if key=="seed":
+			if value not in SEEDS:
+				return false
+		elif not (pet.kind==ROCCO and value==-1) and (not _number(value) or value>9999):
+			return false
+	return pet.get("minimum",1)>0 and _number(pet.get("change",0)) and pet.get("change",0)<100
+
+func configure_trade(kind: String, key: String, value: Variant) -> bool:
+	var index := pet_index(kind)
+	if index<0 or kind not in TRADERS or key not in (SALES if kind==ROCCO else SUPPLY):
+		return false
+	var pet: Dictionary = nest.pets[index]
+	var updated := pet.duplicate()
+	updated[key] = value
+	if not valid_trade_settings(updated):
+		return false
+	nest.pets[index] = updated
+	if save():
+		return true
+	nest.pets[index] = pet
+	return false
+
+func sale_load(pet: Dictionary) -> Dictionary:
+	var load_items := {}
+	var space := load_limit(pet)
+	for crop in SALES:
+		var keep := int(pet.get(crop,-1))
+		if keep>=0 and counts[crop]>keep:
+			var amount := mini(space,counts[crop]-keep)
+			load_items[crop] = amount
+			space -= amount
+			if space==0:
+				break
+	return load_items
+
+func seed_order(pet: Dictionary) -> int:
+	var planter := awake_worker(ELEPHANT)
+	if planter<0:
+		return 0
+	var seed: String = pet.get("seed",SUPPLY.seed)
+	if nest.pets[planter].bag.get(seed,0)>=pet.get("minimum",SUPPLY.minimum):
+		return 0
+	var budget := maxi(0,gold()-int(pet.get("reserve",SUPPLY.reserve)))
+	return mini(load_limit(pet),counts[seed]+floori(float(budget)/Economy.BUY[seed]))
+
+# Travel runs from 0 (chest or field) to 1 (stall). Finish paid trips
+# while settings are open, but never take new stock or spend Gold.
+func advance_market(kind: String, delta: float, editing: bool=false) -> bool:
+	var index := awake_worker(kind)
+	if index<0:
+		return false
+	var pet: Dictionary = nest.pets[index]
+	var loaded: bool = not pet.bag.is_empty()
+	var selling := kind==ROCCO
+	var travel := float(pet.get("travel",0))
+	if editing and not loaded:
+		return false
+	var order := seed_order(pet) if not selling and not loaded else 0
+	var destination := 1.0 if (selling and loaded) or order>0 else 0.0
+	pet.travel = move_toward(travel,destination,delta/Economy.TRIP_SECONDS)
+	if pet.travel!=destination:
+		return false
+	if selling and not loaded:
+		var goods := sale_load(pet)
+		if goods.is_empty():
+			return false
+		var before := field_snapshot()
+		pet.bag = goods
+		for crop in goods:
+			remove_stock(crop,goods[crop])
+		return commit_fields(before)
+	if not selling and not loaded and destination==0:
+		return false
+	var before := field_snapshot()
+	if selling:
+		for crop in pet.bag:
+			var base := int(pet.bag[crop])*int(Economy.SELL[crop])
+			var cents := int(pet.get("change",0))+base*(100+int(Economy.MARKUP[pet.training]))
+			income[crop] = income.get(crop,0)+floori(cents/100.0)
+			pet.change = cents%100
+		pet.bag.clear()
+	elif not loaded:
+		var seed: String = pet.get("seed",SUPPLY.seed)
+		var stock := mini(order,counts[seed])
+		if stock>0:
+			remove_stock(seed,stock)
+		if order>stock:
+			spending[seed] = spending.get(seed,0)+(order-stock)*Economy.BUY[seed]
+		pet.bag[seed] = order
+	else:
+		var planter := pet_index(ELEPHANT)
+		if planter<0:
+			return false
+		var bag: Dictionary = nest.pets[planter].bag
+		for seed in pet.bag:
+			bag[seed] = bag.get(seed,0)+pet.bag[seed]
+		pet.bag.clear()
+		work_fields(Time.get_unix_time_from_system())
 	return commit_fields(before)
