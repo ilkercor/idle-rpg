@@ -33,13 +33,16 @@ func run() -> void:
 	var h = f.hud
 	var bun := "dewbun_egg"
 	var cub := "cindercub_egg"
-	check(s.egg_stock(bun)==1 and s.egg_stock(cub)==1 and s.gold()==0,"Free pair")
+	check(s.nest_action("start",bun)=="Not enough Gold","Locked at start")
+	s.income.first_steps=100
 	tap(h.nest_button().get_center())
 	await process_frame
 	check(h.nest_open and not f.is_physics_processing(),"Nest shortcut")
 	tap(h.egg_button(0).get_center())
+	check(s.gold()==100 and s.nest.pets.is_empty(),"Confirm unlock")
+	tap(h.egg_button(0).get_center())
 	await process_frame
-	check(s.companion().kind==bun and s.nest.egg=="" and s.egg_stock(bun)==0,"Immediate hatch")
+	check(s.companion().kind==bun and s.nest.egg=="" and s.gold()==70,"Immediate hatch")
 	check(s.nest_action("start",bun)!="" and s.nest.pets.size()==1,"No duplicate")
 	tap(h.name_button().get_center())
 	check(h.rename_box.visible,"Name editor")
@@ -49,23 +52,23 @@ func run() -> void:
 	check(s.nest_action("rename","  ")!="" and s.companion().name=="Drop","No empty name")
 	tap(h.feed_button().get_center())
 	check(not s.companion().grown,"Needs food")
-	s._add("sunroot",1)
+	s.trade(Progress.FOOD,2)
 	tap(h.feed_button().get_center())
-	check(s.companion().grown and s.counts.sunroot==0 and not s.slots.has("sunroot"),"Feed and grow")
+	check(s.companion().grown and s.counts.pet_food==1 and s.fed(s.companion()),"Feed and grow")
 	check(s.nest_action("feed")!="" and s.watering_percent()==10,"No duplicate growth")
 	s.tend(0,100)
 	s.tend(0,101)
 	check(s.watered[0]==3,"Watering bonus")
 	tap(h.close_button().get_center())
 	f._physics_process(0.05)
-	check(f.friend.visible and f.is_physics_processing(),"Follower")
-	var from: Vector2 = f.friend.position
+	check(s.worker(bun)<0 and f.is_physics_processing(),"Unassigned at hatch")
+	var from: Vector2 = f.hero.position
 	f.request_target(Vector2(1220,420))
 	for i in 600:
 		f._physics_process(1.0/60)
 		if h.nest_open:
 			break
-	check(h.nest_open and from.distance_to(f.friend.position)>100,"Walk to nest with companion")
+	check(h.nest_open and from.distance_to(f.hero.position)>100,"Walk to nest")
 	tap(h.close_button().get_center())
 	f.toggle_mode()
 	f.hero.position=Vector2(1224,552)
@@ -73,14 +76,11 @@ func run() -> void:
 	tap(h.use_pos())
 	check(h.nest_open and h.action=="Nest","Joystick nest")
 	tap(h.shop_link().get_center())
-	check(h.shop_open and h.egg_tab and not h.nest_open,"Egg shop link")
+	check(h.shop_open and h.food_tab and not h.nest_open,"Food shop link")
 	tap(h.nest_rect(342,429,284,54).get_center())
 	check(h.nest_open and not h.shop_open,"Return from shop")
 	tap(h.close_button().get_center())
-	s.income.first_steps=100
-	s.trade(cub,1)
-	check(s.egg_stock(cub)==2 and s.gold()==40,"Bought and free egg")
-	check(s.nest_action("start",cub,300)=="" and s.counts[cub]==1,"Use free first")
+	check(s.nest_action("start",cub,300)=="" and s.gold()==41,"Unlock second egg")
 	check(s.hatch_left(301)==29 and s.nest_action("start",cub,301)!="","Single nest")
 	check(s.nest_action("hatch","",329.99)!="","No early hatch")
 	f.free()
@@ -89,27 +89,95 @@ func run() -> void:
 	check(r.nest.egg==cub and r.companion().name=="Drop" and r.companion().grown,"Persist nest")
 	check(r.hatch_left(330)==0 and r.nest_action("hatch","",330)=="","Offline hatch")
 	check(r.nest_action("hatch","",331)!="" and r.nest.pets.size()==2,"Only one cub")
-	check(r.companion().kind==cub and r.watering_percent()==5,"Only active bonus")
-	r._add("berrybean",1)
-	check(r.nest_action("feed")=="" and r.incubation_time()==24,"Warmth")
-	check(r.nest_action("start",cub,400)=="" and r.nest.ready==424 and r.counts[cub]==0,"Use paid egg")
-	check(r.nest_action("prev")=="" and r.companion().name=="Drop" and r.nest.ready==424,"Switch preserves timer")
-	check(r.nest_action("hatch","",424)=="" and r.nest.pets.size()==3,"Independent duplicate pets")
+	check(r.companion().kind==cub and r.watering_percent()==10,"Browsing keeps adult bonus")
+	check(r.nest_action("feed")=="" and r.incubation_time()==30,"All species use food")
+	check(r.nest_action("start",cub,400)!="" and r.gold()==41,"No repeat purchases")
+	check(r.nest_action("prev")=="" and r.companion().name=="Drop","Browse owned pets")
+	check(r.nest_action("upgrade")=="" and r.gold()==21 and r.watering_percent()==12 and r.pet_level(r.companion())==2,"Paid training")
+	check(r.nest_action("upgrade")!="" and r.gold()==21 and r.companion().training==1,"No overdraft")
 	var bad := Progress.new(path+"/missing")
-	check(bad.nest_action("start",cub)!="" and bad.nest.pets.is_empty() and bad.egg_stock(cub)==1,"Rollback")
+	bad.income.first_steps=100
+	check(bad.nest_action("start",cub)!="" and bad.nest.pets.is_empty() and bad.gold()==100,"Rollback")
 	var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var invalid := data.duplicate(true)
+	invalid.version = Progress.SAVE_VERSION-1
+	check(not bad._load_data(invalid),"Only current format accepted")
+	invalid = data.duplicate(true)
+	invalid.nest.pets.append(invalid.nest.pets.front())
+	check(not bad._load_data(invalid),"Reject duplicate species")
 	data.nest.active=77
 	check(not bad._load_data(data),"Reject bad companion")
-	data.version=6
-	data.erase("nest")
-	data.counts[cub]=2
-	data.slots[data.slots.find("")]=cub
-	var old := Progress.new(path)
-	check(old._load_data(data) and old.egg_stock(cub)==3 and old.gold()==40,"Legacy paid eggs")
-	check(old.nest_action("start",cub)=="" and old.companion().kind==cub and old.counts[cub]==2,"Cub first")
 	var again := Progress.new(path)
 	again.restore()
-	check(again.egg_stock(cub)==2 and again.nest.pets.size()==1,"No repeated gift")
+	check(again.gold()==21 and again.nest.pets.size()==2 and again.companion().training==1,"Restore pets and training")
+	var ui_farm = Scene.instantiate()
+	ui_farm.state=again
+	root.add_child(ui_farm)
+	await process_frame
+	again.income.gear_up=100
+	var menu = ui_farm.hud
+	tap(menu.nest_button().get_center())
+	tap(menu.train_button().get_center())
+	await process_frame
+	check(again.gold()==121 and menu.confirming=="upgrade","Training preview does not spend")
+	tap(menu.train_button().get_center())
+	check(again.gold()==81 and again.companion().training==2,"UI confirms once")
+	again.income.sunroot=500
+	for i in 2:
+		check(again.nest_action("upgrade")=="","Paid tier")
+	var limit := again.gold()
+	check(again.pet_level(again.companion())==5 and again.training_cost(again.companion())==0 and again.nest_action("upgrade")!="" and again.gold()==limit,"Training cap")
+	var meal_day := again.day_number(Time.get_unix_time_from_system())
+	check(again.fed(again.companion(),again.dawn+meal_day*720-0.01) and not again.fed(again.companion(),again.dawn+meal_day*720),"Exact 06:00 reset")
+	tap(menu.close_button().get_center())
+	var ui = menu.management
+	tap(ui.button().get_center())
+	await process_frame
+	for i in Progress.FARM_PETS.size():
+		check(menu.gear_area().encloses(ui.job_card(i)) and ui.job_card(i).encloses(ui.action_box(i)),"Job card fits")
+	tap(ui.action_box(4).get_center())
+	tap(menu.close_button().get_center())
+	var garden: Vector2 = ui_farm.stations.POSTS[cub]
+	ui_farm.hero.position=Vector2(1260,540)
+	ui_farm.frame_camera()
+	await process_frame
+	check(again.worker(cub)==1 and again.incubation_time()==24,"Incubation assignment")
+	tap(ui_farm.get_canvas_transform()*(garden-Vector2(0,24)))
+	check(ui.page=="bag" and ui.index==1,"Garden pet takes priority over Nest")
+	tap(menu.close_button().get_center())
+	ui_farm.free()
+
+	var heat := Progress.new(path)
+	heat.dawn = 1000
+	heat.income.first_steps=100
+	heat.income.gear_up=100
+	heat._add(Progress.FOOD,3)
+	heat.nest_action("start",cub,1000)
+	heat.pet_action(0,"assign","",1000)
+	check(heat.incubation_time(1000)==30,"Sleeping cub has no effect")
+	heat.nest_action("start",bun,1000)
+	heat.nest_action("feed","",1010)
+	check(heat.hatch_left(1010)==16,"Waking boosts remaining work only")
+	heat.pet_action(0,"assign","",1014)
+	check(heat.hatch_left(1014)==15,"Unassign retains four heated seconds")
+	heat.pet_action(0,"assign","",1014)
+	check(heat.hatch_left(1014)==12,"Reassign cannot stack bonuses")
+	var resume := Progress.new(path)
+	resume.restore()
+	check(resume.hatch_left(1025)==1 and resume.nest_action("hatch","",1026)=="","Heated timer persists offline")
+	check(resume.pet_level(resume.nest.pets[0])==1,"Heating never levels up the cub")
+	resume.nest_action("start",Progress.ELEPHANT,1712)
+	check(resume.hatch_left(1712)==28 and resume.hatch_left(1720)==20,"Heat ends at dawn")
+	resume.nest_action("feed","",1720,0)
+	check(resume.hatch_left(1720)==16,"Feeding resumes heat")
+	resume.nest_action("upgrade","",1720,0)
+	check(resume.nest_heat(1720)==30 and is_equal_approx(resume.nest.ready,1720+20.0/1.3),"Training affects current incubation")
+	var due := float(resume.nest.ready)
+	resume.path=path+"/missing"
+	check(not resume.pet_action(0,"assign","",1721) and resume.nest.ready==due and resume.worker(cub)==0,"Rollback ETA and assignment")
+	resume.path=path
+	resume.indoors=true
+	check(resume.sleep_to_dawn(1722) and resume.hatch_left(1722)==0 and resume.nest_heat(1722)==0,"Sleep skips time and stops heat")
 	for file in [path,path+".backup"]:
 		DirAccess.remove_absolute(file)
 	print("NEST TESTS: %d checks, %d failures" % [totals,failures])

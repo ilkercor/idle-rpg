@@ -33,6 +33,15 @@
 | K25 | Her yavru ayrı kaydedilir. Tek aktif dost oyuncuyu izler ve büyüdüğünde kendi bonusunu verir. | 13 Aralık 2026 · [Besinler ve büyüme](03-Yaratiklar-ve-Oynanis.md) için ilk deneme. |
 | K26 | Çiftlikte dosta dokununca Pet ve Feed açılır. İki kalp yalnızca görsel geri bildirimdir. | 13 Aralık 2026 · Yuvadaki beslemeye çiftlikten de erişilir. |
 | K27 | Bir gün 12 gerçek dakika. Gün 06.00’da değişir. Yatakta onayla sabaha geçilir. | 13 Aralık 2026 · Çevrimdışı zaman ve uyku ekinlerle kuluçkaya işler. |
+| K28 | Pets ekranından sulama ve ekim atanır. Petler görev yerinde görünür. | 13 Aralık 2026 · K25 ve K26 yerine. Çiftlik işleri ve pet envanteri için [oynanış](03-Yaratiklar-ve-Oynanis.md). |
+| K29 | Ev önündeki sandık tüm stoğu, çubuk aynı stoğun kısayollarını gösterir. | 13 Aralık 2026 · Eşya sayısı çubuk kapasitesine bağlı kalmaz. Arama ve uygun eşya önceliği ortaktır. |
+| K30 | Pippo ekim yapar, Figgy hasat eder. Cindercub şimdilik görev ve bonus almaz. | 13 Aralık 2026 · K24 ve K28 güncellendi. Dört tür için birer ücretsiz yumurta verilir. |
+| K31 | Figgy hasadı çantasında tutar. Miso dört ürüne kadar yükü sandığa taşır. | 13 Aralık 2026 · K30 güncellendi. Beşinci ücretsiz yumurta Miso. Ürünler teslimde stoğa geçer. |
+| K32 | Temel petler Nest’te bir kez Gold ile açılır. Dört çiftlik peti Gold ile geliştirilebilir. | 13 Aralık 2026 · K24, K30 ve K31’in ücretsiz yumurta kararını değiştirir. Özel savaş türleri ileride han müşterilerinden gelir. |
+| K33 | Her pet oyun günü başına bir Pet Food tüketir. Gün 06.00’da yenilenir. | 13 Aralık 2026 · Aç pet yerinde uyur. Feed All yalnızca aç petleri besler. |
+| K34 | Cindercub yuvanın bahçesinde kuluçkayı %25 hızlandırır. Her yükseltme 5 yüzde puan ekler. | 13 Aralık 2026 · K30 ve K32 güncellendi. Bonus yalnızca görevde ve tokken işler. |
+| K35 | Petler yalnızca Gold ile 1. seviyeden 5. seviyeye yükselir. | 13 Aralık 2026 · Görevler seviye kazandırmaz. |
+| K36 | Gold kazan, üretime ve otomasyona yatır, net geliri artır. | 13 Aralık 2026 · Tekrarlanan işler kademeli olarak otomatikleştirilebilir olmalı. Oyuncu yatırımları seçer. |
 
 K07 ile çiftlikteki kontrol seçimi kesinleşti. [Oynanış](03-Yaratiklar-ve-Oynanis.md) ve [mobil arayüz](06-Gorsel-Tasarim.md) belgelerinde iki modun ayrıntıları yer alıyor. Varsayılan mod hâlâ açık.
 
@@ -42,7 +51,7 @@ Bunlar ilk konseptin parçaları. Ayrıntılar tartışmaya açık.
 
 - **Çiftlik.** Çeşitli tohumlar ekilir. Ürünler yaratıkları besler, özelliklerine katkı verir ve tariflere girebilir.
 - **Yetiştirme.** Bazı yumurtalar dükkândan alınır. Yavrular büyütülür. Bazıları sulama ve hasada, bazıları zindana yatkındır. Evrim sistemi değerlendirilir.
-- **Antrenman.** Düzenli beslenen yaratıklar kendiliğinden seviye kazanabilir. Oyuncu istediği zaman onları sefere çağırabilir.
+- **Antrenman.** Seviye yükseltmek için Gold gerekir. Oyuncu istediği zaman onları sefere çağırabilir.
 - **Zindan.** Oyuncu önce kendisi ilerler. Katlar, otomatik savaş ve ekipman geliştirme birlikte değerlendirilir.
 - **Han.** Başta kapalıdır. Zindanda ilerleyince açılır. Kendi malzemelerimizden yemek ve içecek satarız. Özel müşteriler hizmet aldıktan sonra bize özel yumurtalar satabilir.
 - **Başlangıç.** Oyuncuya tohum, seviye 1 ekipman ve birkaç yumurta öneriliyor. İlk Gold, tarım görevleriyle kazanılır.

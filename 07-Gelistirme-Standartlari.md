@@ -1,6 +1,6 @@
 # Geliştirme ve üretim standartları
 
-**13 Aralık 2026 · Çiftlik v0.9.1.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
+**13 Aralık 2026 · Çiftlik v0.14.1.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
 
 ## Motor karşılaştırması · 12 Aralık 2026
 
@@ -19,13 +19,13 @@
 - **Harita** — game/paths.gd içinde 16 piksel hücrelerle AStarGrid2D kullanılır. Tarhların ve kuyunun çevresi iki kontrol modunda aynı kurallarla kapalıdır. Ev, han ve kuyu ilk denemede sabit bir zeminin parçası. Düzenlenebilir araziye geçişte bunları ayrı sahnelere ayır.
 - **Kontrol** — game/hud.gd dokunma, fare ve sanal çubuğu yönetir. Yürüyüş sırasında mod değişince hedef iptal edilir. Ekim ancak erişim mesafesinde yapılır.
 - **Tarım** — game/beds.gd dört tarhta Sunroot ve Berrybean için farklı büyüme evreleri çizer. game/progress.gd yeni oyunda sırasıyla 6 ve 3 tohum verir. Hasat sonrası ilk etkileşim toprağı hazırlar. Tohum yalnızca ekim sırasında harcanır. Boş yuva ve hasat ürünü ekime izin vermez. İki türün de temel süresi 30 saniyedir. Hasat yalnızca bir ürün verir. Büyüme yerel zaman damgasından hesaplanır. Çapalama ve sulama etkisi hasatta sıfırlanır.
-- **Envanter** — Her eşya türü tek yuvada birikir. Son tohum harcandığında yuva boşalır. Yuva değişiminde seçim taşınan eşyayı izler. game/item_art.gd içindeki 16 × 16 piksel simgeler doğrudan GDScript ile üretildi. game/hand.gd aynı simgeleri karakterde gösterir. Normal yürüyüşte arkaya dönük karakterin elindeki eşya gizlenir. Eylem sırasında araç her yönde görünür.
+- **Envanter** — counts tüm stoğu, slots dokuz kısayolu tutar. game/management.gd ortak arama ve aktarım ekranını çizer. ITEM_TAGS eşya sınıfını, ACCEPTS petin kabul ettiği sınıfları tanımlar. Son tohum harcandığında yuva boşalır. Yuva değişiminde seçim taşınan eşyayı izler. game/item_art.gd içindeki 16 × 16 piksel simgeler doğrudan GDScript ile üretildi. game/hand.gd aynı simgeleri karakterde gösterir. Normal yürüyüşte arkaya dönük karakterin elindeki eşya gizlenir. Eylem sırasında araç her yönde görünür.
 - **Eylemler** — game/hand.gd içinde `play_action` eldeki görüntüyü geçici olarak değiştirir. Çapa sapından döner, sulama kabı eğilir ve damla bırakır. Ekimde paket, hasatta ürün gösterilir. Yeni eylem önceki gösterimi devralır. Bitince son seçili yuvaya dönülür. Eylem envanteri değiştirmez. Kılıç için aynı gösterim yolu hazırdır. Savaş henüz uygulanmadı.
 - **Görevler** — Quests her açılışta etkin görevi seçer. Menü oyun açıldığında kapalıdır. Gear Up, First Steps ödendiğinde açılır. TARGETS eşikleri kayıt yüklenirken ve seviye değişirken kontrol edilir. Ödül ve son yükseltme aynı kayda yazılır. First Steps dört bağımsız hedefi gösterir. İki ekim, Berrybean seçimi ve her iki türün hasadı ayrı ayrı izlenir. Aynı türü iki kere toplamak son görevi bitirmez. Panel ve çubuk üzerindeki dokunuşlar dünyaya hareket komutu göndermez.
 - **Ekonomi** — [game/economy.gd](game/economy.gd) etkin tutarları ve güç artışlarını tanımlar. [Ekonomi belgesi](04-Han-ve-Ekonomi.md) gelir ve gider kaynaklarını açıklar. Görev grubuna verilen sabit kimlik aynı zamanda ödeme anahtarıdır. Görevlerin sırasını değiştirmek ödeme anahtarını değiştirmez. Yeni gruplar eski grubun koşullarını genişletmemelidir.
 - **Ekipman** — Oyuncu bir ekipmanın tek örneğine sahiptir. Gear yükseltilebilen yedi eşyayı gösterir. Çapanın etkisi sabittir ve Gear listesi dışındadır. Kask, göğüslük, eldiven ve bot sürekli kuşanılır. Savunma, kalkan ve dört zırh parçasının katkılarından hesaplanır. Onaydan sonra bakiye ve seviye birlikte yazılır. Kayıt başarısızsa yükseltme geri alınır.
-- **Yuva** — game/progress.gd yumurta tüketimi, çatlama, besleme, isim ve aktif dost değişiminde yuva ve stokları birlikte kaydeder. Kayıt hatası değişiklikleri geri alır. Bitiş zamanı kuluçka başladığında sabitlenir. v6 ve önceki sürümler ilk geçişte iki ücretsiz yumurta alır. Satın alınan stok korunur. game/companion.gd iki türü piksel desenlerinden çizer ve oyuncunun yakın geçmişteki konumlarını izler.
-- **Kayıt** — user://farm-v8.json ilk şafağın zamanını (dawn), evde olma durumunu (indoors), tarhları, süre avantajlarını, kontrol modunu, yuvaları, görevleri, ekipman seviyelerini ve gelir ile gider toplamlarını saklar. En yeni sürümden başlanarak her sürüm için önce asıl dosya, sonra yedeği denenir. v1 ekimleri Sunroot kabul edilir. v2’de tamamlanan tarım görevleri ilk geçişte ödüllendirilir. v3 geçişinde araçlar yuvalardan çıkarılır. Seçili araç varsa ilk tohum paketi seçilir. Önceki sürümler hasat geçmişini tarh bazında saklamadığı için geçmiş hasadı olan çiftlikte boş ve çapalanmamış tarhlar çapa bekler. Önceden uygulanmış süre avantajları saniye olarak korunur. v4 her tarhın çapa ihtiyacını ayrı saklar. v5 eski zırhın seviyesi ve harcamasını göğüslüğe aktarır. Geçmiş çapa harcaması kayıtta kalır, ödenen tutar bir kez gelir olarak iade edilir. Eski dosyalar değiştirilmez.
+- **Yuva** — game/progress.gd içindeki nest_action açma, büyüme, günlük beslenme ve eğitim işlemlerini stok ve Gold ile birlikte kaydeder. fed_day oyun gününü tutar. worker atamayı, awake_worker o gün çalışan peti bulur. Çanta ve konum uyurken korunur. game/companion.gd karakterleri, görev efektlerini ve uyku animasyonunu çizer.
+- **Kayıt** Geliştirme aşamasında yalnızca güncel kayıt biçimini destekle. Önce user://farm-v12.json, sonra aynı dosyanın .backup yedeği okunur. Sürüm ve veri doğrulaması yüklemeden önce yapılır. Yayına kadar eski test kayıtlarına özel dönüşüm veya iade kodu ekleme.
 - **Görseller** — İlk sabah konseptinden AI ile türetilen game/art/meadow.png arka planda oyuncuyu ve tarhları içermez. game/art/ranger.png şeffaf 4 × 4 atlasında aşağı, sol, sağ ve yukarı yürüyüş için dörder kare bulunur. Kare sınırları farm.gd içinde belirlenir.
 
 - **Zaman** — Gün uzunluğu 720 saniye. Uyku kayıt sırasında başarısız olursa saat, tarh ve yuva zamanları geri alınır.
@@ -33,6 +33,20 @@
 Ev çizimi game/art/cabin.png dosyasında tutulur. Çizim değişirse cabin.gd içindeki yatak ve paspas alanlarını, cabin.gdshader içindeki pencere ve ışık konumlarını birlikte güncelle.
 
 ### Test kaydı
+
+13 Aralık 2026 · v0.14.1. Pet seviyesi yalnızca Gold ile alınan yükseltmelere bağlı. Figgy’nin ek ürün hesabı seviyeyi değiştirmez.
+
+13 Aralık 2026 · v0.14.0. Godot 4.8 ile 494 kontrol geçti. Kuluçka sırasında görev değişimi, gün doğumu, kayıt yükleme ve başarısız kayıt sonrası geri alma test edildi.
+
+13 Aralık 2026 · v0.13.1. Güncel kayıt ve yedek kurtarma dahil 476 kontrol geçti. Önceki test sürümlerinin dönüşüm kontrolleri kaldırıldı. Uyku çizimleri beş tür için incelendi.
+
+13 Aralık 2026 · v0.13.0. Godot 4.8 penceresiz çalışmada 509 kontrol geçti. v11 ve önceki kayıtların petleri ilk geçiş gününde tok sayılır. Eski stoktaki satın alınmış yumurtalar geçmiş fiyat ve harcama sınırıyla iade edilir. Kullanılmamış ücretsiz yumurtalar kaldırılır. Tekrarsız kuluçkalar tamamlanabilir. Eski aynı tür petler, adlar, XP ve çantalar korunur.
+
+13 Aralık 2026 · v0.12.0. Godot 4.8 penceresiz çalışmada 482 kontrol geçti. Figgy ve Miso ürünleri kendi çantalarında tutar. Miso’nun yol üzerindeki konumu kayda dahil edilir. Teslim alma ve bırakma sırasında kayıt başarısızsa stok değişimi geri alınır. v10 geçişinde bir ücretsiz Miso yumurtası eklenir.
+
+13 Aralık 2026 · v0.11.0. Godot 4.8 penceresiz çalışmada 462 kontrol geçti. v9 geçişinde Cindercub’ın görevi kaldırılır ve tohumları stoğa döner. Ad ve XP korunur. Pippo ve Figgy yumurtaları bir kez verilir. Otomatik hasat, ekim ve sulama tek kayıtta işlenir. Püskürtme ve toplama animasyonları kayıt yüklenirken tekrarlanmaz.
+
+13 Aralık 2026 · v0.10.0. Godot 4.8 penceresiz çalışmada 437 kontrol geçti. v8 kayıtları boş pet çantalarıyla, görev atanmadan ve seviye 1 ile açılır. Fiziksel mobil cihazda görsel kontrol bekliyor.
 
 13 Aralık 2026 · v0.9.0. Godot 4.8 penceresiz çalışmada 416 kontrol geçti. 25 yeni kontrol saat, aydınlatma, iki kontrol modunda ev, uyku ve kayıt davranışlarını kapsar. Cihazda görsel kontrol bekliyor.
 
@@ -87,7 +101,7 @@ Godot editörü projeyi içe aktardı. Grafik motoru Mac’te başlatıldı. Son
 - Oyun kuralları, ekranlar ve cihaz hizmetlerini ayır. Hasat, besleme ve sefer hesapları ekrana girmeden sınanabilsin. Ekranın yeniden açılması kazancı tekrar vermesin.
 - Yaratıklar, ürünler, tarifler ve karşılaşmalar sabit kimlikler kullansın. Denge değerlerini içerik tanımlarında, çevrilebilir metinleri ayrı bir dil kaynağında tut. Görünen ad değiştiğinde eski kayıt çalışsın.
 - GDScript dosya ve değişkenlerinde tutarlı İngilizce adlar ve açık tipler kullan. Değişkenleri mümkün olduğunca yerel tut. Ekran kapanınca ona ait zamanlayıcıları ve olay dinleyicilerini kaldır.
-- Her oyun kaydı sürüm taşısın. Eski kayıt dönüşümü ve bozulmuş kayıttan kurtarma sınansın. Ödül ve kaynak tüketimi tek işlem olarak kaydedilsin.
+- Her oyun kaydı sürüm taşısın. Güncel kaydı yeniden açma ve yedekten kurtarma sınansın. Ödül ve kaynak tüketimi tek işlem olarak kaydedilsin.
 - Üretim hesabını animasyon karelerinden ayır. Arka plana geçiş, kapanma ve yeniden açılmada tek zaman hesabı kullan. Saat geri alındığında negatif kazanç veya kaynak kaybı oluşmasın.
 - Android ilk doğrulama platformu. Farklı ekran oranları, güvenli alanlar, geri hareketi ve düşük performanslı bir cihaz test edilsin. iOS için platforma özgü hizmetler ayrılabilsin. Cihaz hedefleri ve eklentiler henüz seçilmedi.
 

@@ -53,6 +53,11 @@ const FRUIT := [
 	".......#####....",
 	"................",
 	"................"]
+const KIBBLE := [
+	"................","..############..","..#HHHHHHHHHH#..","...#baaaaaab#...",
+	"..#WWWWWWWWWW#..","..#WW##WW##WW#..","..#WW##WW##WW#..","..#W#WW##WW#W#..",
+	"..#W#W####W#W#..","..#WW######WW#..","..#WW######WW#..","..#WWW####WWW#..",
+	"..#aaaaaaaaaa#..","..#HHHHHHHHHH#..","..############..","................"]
 const EGG := [
 	"................","......####......",".....#WWWH#.....","....#WWHHaH#....",
 	"...#WWWHaaaH#...","...#WHHHHaHH#...","..#WHaaHHHHHH#..","..#WHaaaHHHHa#..",
@@ -113,9 +118,16 @@ static func icon(canvas: CanvasItem, item: String, center: Vector2, pixels: floa
 	var berry := item in [Progress.BERRY_SEED,Progress.BERRY]
 	var palette := BERRY if berry else SUN
 	var rows := PACKET if Progress.SEEDS.has(item) else (FRUIT if berry else CARROT)
+	if item==Progress.FOOD:
+		rows = KIBBLE
+		palette = {"H":Color("95efe1"),"a":Color("49bda8"),"b":Color("137473")}
 	if item in Progress.EGGS:
 		rows = EGG
-		palette = STEEL if item == "dewbun_egg" else SUN
+		match item:
+			"dewbun_egg": palette = STEEL
+			Progress.ELEPHANT: palette = {"H":Color("dacafa"),"a":Color("a48de2"),"b":Color("7865ad")}
+			Progress.DONKEY: palette = {"H":Color("ffe3ac"),"a":Color("ac9590"),"b":Color("65556a")}
+			Progress.MONKEY: palette = {"H":Color("e6f693"),"a":Color("7dc065"),"b":Color("408257")}
 	if GEAR_ART.has(item):
 		palette = STEEL
 		rows = GEAR_ART[item]

@@ -71,23 +71,21 @@ func run() -> void:
 	var bad := Progress.new(path+"/not-a-folder")
 	bad.income.first_steps = 100
 	check(not bad.upgrade("sword") and bad.gold()==100 and bad.levels.sword==1,"Failed save rollback")
-	var old := path+"-v2"
-	var data := {"counts":{"berrybean":3,"berrybean_seed":3,"sunroot":13,"sunroot_seed":6},
-		"crops":["","","",""],"goals":Progress.GOALS,"manual":false,"planted":[0,0,0,0],
-		"selected":1,"slots":["sunroot_seed","berrybean_seed","sunroot","berrybean","","","","",""],
-		"tasks_open":false,"version":2}
-	var file := FileAccess.open(old,FileAccess.WRITE)
-	file.store_string(JSON.stringify(data))
-	file.close()
 	var farm = Scene.instantiate()
-	var save := path+"-v3"
-	farm.state = Progress.new(save,old)
+	var save := path+"-gear"
+	farm.state = Progress.new(save)
+	farm.state.goals.assign(Progress.GOALS)
+	farm.state.needs_till[0] = true
+	farm.state._add(Progress.ROOT,13)
+	farm.state._add(Progress.BERRY,3)
+	farm.state.selected = 1
+	check(farm.state.save(),"Save completed tasks")
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save))
 	root.add_child(farm)
 	await process_frame
 	var hud = farm.hud
-	check(farm.state.gold()==100 and farm.state.done_count()==4 and not farm.state.tasks_open,"Pay old completed group")
+	check(farm.state.gold()==100 and farm.state.done_count()==4 and not farm.state.tasks_open,"Pay completed group")
 	check(farm.state.counts.sunroot==13 and farm.state.counts.berrybean==3 and farm.state.selected==1,"Preserve stock and selection")
-	check(FileAccess.file_exists(save) and FileAccess.get_file_as_string(old)==JSON.stringify(data),"Upgrade without changing old save")
 	check(farm.note.contains("+100 Gold"),"Welcome payout shown")
 	for screen in [Vector2i(1280,720),Vector2i(1600,720)]:
 		root.size = screen
@@ -136,7 +134,7 @@ func run() -> void:
 	check(farm.hand.item==Progress.BERRY_SEED,"Restore after override")
 	check(farm.state.tilled[0]==3 and is_equal_approx(farm.state.watered[0],1.89),"Upgraded tools through joystick")
 	farm.free()
-	var final_state := Progress.new(save,old)
+	var final_state := Progress.new(save)
 	final_state.restore()
 	check(final_state.gold()==10 and final_state.new_reward==0 and final_state.spending.size()==3,"No repayment after upgrades")
 	var snapshot: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save))
@@ -153,63 +151,8 @@ func run() -> void:
 	check(Economy.water_percent(1)==5 and Economy.water_percent(2)==7 and Economy.water_percent(3)==9,"Gradual upgrades")
 	check(Economy.water_percent(1,4)==9 and Economy.water_percent(1000,999)==Economy.WATER_TOTAL_CAP,"Future helper bonus")
 	check(Economy.water_percent(1000)==Economy.WATER_TOOL_CAP,"Can cap")
-	var legacy := {"counts":{"berrybean":3,"berrybean_seed":3,"sunroot":13,"sunroot_seed":6},
-		"crops":["","","",""],"goals":Progress.GOALS,"income":{"first_steps":100},
-		"levels":{"armor":1,"hoe":1,"sword":1,"watering_can":1},"manual":false,
-		"planted":[0,0,0,0],"selected":4,
-		"slots":["sunroot_seed","berrybean_seed","sunroot","berrybean","hoe","watering_can","sword","",""],
-		"spending":{},"tasks_open":false,"tilled":[0,0,3,3],"version":3,"watered":[0,0,0,0]}
-	var v3 := path+"-gear"
-	var v4 := path+"-context"
-	file = FileAccess.open(v3,FileAccess.WRITE)
-	file.store_string(JSON.stringify(legacy))
-	file.close()
-	var moved := Progress.new(v4,v3)
-	moved.restore()
-	check(moved.migrated and moved.held()=="sunroot_seed" and moved.slots.count("")==5,"Clear equipped legacy tool")
-	check(moved.needs_till==[true,true,false,false] and moved.tilled==[0,0,3,3],"Preserve previously tilled beds")
-	check(moved.gold()==100 and moved.counts.sunroot==13 and moved.new_reward==0,"Legacy ledger")
-	check(moved.tend(2,200.125)=="Planted" and moved.tend(0,200.25)=="Tilled","Legacy preparation remains usable")
-	check(moved.save() and FileAccess.get_file_as_string(v3)==JSON.stringify(legacy),"Preserve original v3")
-	var resumed := Progress.new(v4,v3)
-	resumed.restore()
-	check(not resumed.migrated and resumed.needs_till==[false,true,false,false] and resumed.planted[2]==200.125,"Save individual beds")
-	legacy.planted[2]=200
-	legacy.crops[2]="sunroot"
-	legacy.watered[2]=5
-	legacy.levels.watering_can=2
-	legacy.spending.watering_can=30
-	var watered := Progress.new(path)
-	check(watered._load_data(legacy) and watered.gold()==70 and watered.levels.watering_can==2,"Existing upgrades")
-	check(watered.tend(2,201)=="Growing" and watered.remaining(2,201)==21,"Legacy watering preserved")
-	check(resumed.tend(2,201)=="Watered" and resumed.upgrade(Progress.CAN),"Upgrade after watering")
-	check(is_equal_approx(resumed.watered[2],1.35) and resumed.tend(2,202)=="Growing","No retroactive changes")
-	var v5 := path+"-pieces"
-	var v4_old := path+"-legacy"
-	legacy.version = 4
-	legacy.needs_till = [true,true,false,false]
-	legacy.slots = ["sunroot_seed","berrybean_seed","sunroot","berrybean","","","","",""]
-	legacy.spending = {"hoe":30,"armor":30,"watering_can":30}
-	legacy.levels.armor = 2
-	legacy.levels.hoe = 2
-	file = FileAccess.open(v4_old,FileAccess.WRITE)
-	file.store_string(JSON.stringify(legacy))
-	file.close()
-	var split := Progress.new(v5,v4_old)
-	split.restore()
-	check(split.migrated and split.gold()==40 and split.income.hoe_refund==30,"Exact old hoe refund")
-	check(split.levels.chestplate==2 and split.spending.chestplate==30 and split.defense()==6,"Old armor mapped once")
-	check(split.levels.size()==7 and not split.levels.has("hoe") and not split.levels.has("armor"),"No legacy gear")
-	check(not split.upgrade(Progress.HOE) and split.gold()==40 and split.price(Progress.HOE)==0,"Hoe cannot be bought")
-	check(split.needs_till==legacy.needs_till and split.watered[2]==5,"Old farm state unaffected")
-	check(split.save() and FileAccess.get_file_as_string(v4_old)==JSON.stringify(legacy),"Read-only conversion")
-	var stable := Progress.new(v5,v4_old)
-	stable.restore()
-	check(not stable.migrated and stable.gold()==40 and stable.defense()==6,"No repeat refund")
-	check(stable.upgrade(Progress.GLOVES) and stable.gold()==10 and stable.defense()==7,"Gloves defense")
-	var parts := Progress.new(v5)
-	parts.restore()
-	check(parts.levels.gloves==2 and parts.levels.helmet==1 and parts.levels.chestplate==2 and parts.levels.boots==1,"Persist independent levels")
+	check(not partial.upgrade(Progress.HOE) and partial.price(Progress.HOE)==0,"Hoe cannot be bought")
+	check(final_state.tilled[0]==3 and is_equal_approx(final_state.watered[0],1.89),"Keep growth bonuses")
 	var armor := Progress.new(path)
 	armor.income.first_steps = 200
 	check(armor.defense()==5,"Starting defense")
@@ -218,16 +161,14 @@ func run() -> void:
 		check(armor.upgrade(part) and armor.defense()==prior+1 and armor.spending[part]==30,"Upgrade "+part)
 	check(armor.gold()==80 and armor.defense()==9,"Combined defense")
 	snapshot.spending.erase("sword")
-	snapshot.version=5
-	snapshot.levels.erase("shield")
 	var shield := Progress.new(path)
-	check(shield._load_data(snapshot) and shield.levels.shield==1 and shield.gold()==50,"Old v5 free shield")
+	check(shield._load_data(snapshot) and shield.gold()==50,"Restore equipment")
 	var before := shield.defense()
 	check(shield.upgrade("shield") and shield.gold()==20 and shield.defense()==before+1,"Upgrade shield")
 	var again := Progress.new(path)
 	again.restore()
 	check(again.levels.shield==2 and again.spending.shield==30 and again.defense()==before+1,"Restore shield")
-	for filename in [path,path+".backup",old,save,save+".backup",v3,v4,v4+".backup",v4_old,v5,v5+".backup"]:
+	for filename in [path,path+".backup",save,save+".backup"]:
 		DirAccess.remove_absolute(filename)
 	print("ECONOMY TESTS: %d checks, %d failures" % [totals,failures])
 	quit(1 if failures else 0)

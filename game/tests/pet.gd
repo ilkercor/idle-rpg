@@ -31,47 +31,226 @@ func run() -> void:
 	root.add_child(f)
 	await process_frame
 	var h = f.hud
-	s.nest_action("start","dewbun_egg")
-	f._physics_process(0.02)
-	f.request_target(Vector2(800,450))
-	tap(h.buddy_point(20))
-	await process_frame
-	check(h.pet_menu and f.route.is_empty() and not f.is_physics_processing(),"Tap cancels route")
-	var snapshot := FileAccess.get_file_as_string(path)
-	tap(h.pet_option(0).get_center())
-	h._process(0.23)
-	await process_frame
-	check(h.hearts>0 and f.friend.emoting and not h.pet_menu,"Pet emote")
-	check(FileAccess.get_file_as_string(path)==snapshot,"Cosmetic only")
-	h._process(2)
-	check(h.hearts==0 and not f.friend.emoting,"Emote ends")
-	tap(h.buddy_point(20))
-	tap(h.pet_option(1).get_center())
-	check(not s.companion().grown and f.note.contains("Sunroot"),"Missing food")
-	f.toggle_mode()
-	s._add("sunroot",2)
-	tap(h.buddy_point(20))
-	check(h.pet_menu,"Joystick pet menu")
-	tap(h.pet_option(1).get_center())
-	check(s.companion().grown and s.counts.sunroot==1 and s.watering_percent()==10,"Feed")
-	tap(h.buddy_point(26))
-	tap(h.pet_option(1).get_center())
-	check(s.counts.sunroot==1,"No duplicate feed")
-	f.toggle_mode()
-	tap(h.buddy_point(26))
-	tap(Vector2(650,450))
-	check(not h.pet_menu and f.route.is_empty(),"Dismiss without move")
-	s.nest_action("start","cindercub_egg",100)
+	var ui = h.management
+	var bun := Progress.EGGS[0]
+	var elephant := Progress.ELEPHANT
+	s.income.first_steps=100
+	s.income.gear_up=100
+	s._add(Progress.FOOD,4)
+	s.nest_action("start",bun)
+	s.nest_action("feed")
+	s.nest_action("start",elephant,100)
 	s.nest_action("hatch","",131)
-	f._physics_process(0.02)
-	s._add("berrybean",1)
-	tap(h.buddy_point(20))
-	tap(h.pet_option(1).get_center())
-	check(s.companion().grown and s.counts.berrybean==0 and s.incubation_time()==24,"Feed cub")
+	s.nest_action("feed")
+	s._add(Progress.ROOT,2)
+	f.request_target(Vector2(800,450))
+	tap(ui.button().get_center())
+	await process_frame
+	check(ui.page=="farm" and f.route.is_empty() and not f.is_physics_processing(),"Open farm")
+	tap(ui.action_box(0).get_center())
+	check(s.worker(bun)==0,"Assign watering")
+	tap(ui.portrait_box(1).get_center())
+	await process_frame
+	check(ui.page=="bag" and ui.index==1 and ui.search.visible,"Open planter bag")
+	check(ui.items()[0]==Progress.ROOT_SEED and ui.items()[1]==Progress.BERRY_SEED,"Seeds first")
+	ui.search.text="RoOt"
+	check(ui.items().size()==2,"Search insensitive")
+	tap(ui.row(1).get_center())
+	check(s.counts.sunroot==2 and s.nest.pets[1].bag.is_empty(),"Crop rejected")
+	check(not s.pet_action(0,"give",Progress.ROOT_SEED) and not s.pet_action(1,"give",Progress.SWORD),"Enforce filters")
+	for i in 6:
+		tap(ui.row(0).get_center())
+	check(s.counts.sunroot_seed==0 and not s.slots.has(Progress.ROOT_SEED),"Transfer last seed")
+	tap(ui.cargo(0).get_center())
+	check(s.counts.sunroot_seed==1 and s.nest.pets[1].bag.sunroot_seed==5,"Return seed")
+	tap(ui.rect(24,14,138,52).get_center())
+	tap(ui.action_box(1).get_center())
+	await process_frame
+	check(s.crops.count(Progress.ROOT)==4 and s.nest.pets[1].bag.sunroot_seed==1,"Plant all")
+	check(s.watered.count(3.0)==4,"Water all")
+	s.work_fields(Time.get_unix_time_from_system())
+	check(s.watered.count(3.0)==4 and s.pet_level(s.nest.pets[0])==1,"No double watering")
+	tap(h.close_button().get_center())
+	f.hero.position=Vector2(900,656)
+	f.frame_camera()
+	f.toggle_mode()
+	tap(f.get_canvas_transform()*(f.stations.POSTS[Progress.ELEPHANT]-Vector2(0,24)))
+	await process_frame
+	check(ui.page=="bag" and ui.index==1,"Field pet opens inventory in joystick mode")
+	tap(ui.rect(36,426,101,64).get_center())
+	check(ui.heart_until>h.nest_time,"Pet hearts")
+	tap(h.close_button().get_center())
+	var now := Time.get_unix_time_from_system()+40
+	check(s.tend(0,now)=="Harvested" and s.planted[0]==now and s.watered[0]>0,"Replant and water")
+	check(s.nest.pets[1].bag.is_empty(),"Exact consumption")
+	s.tend(1,now)
+	check(s.planted[1]==0 and s.counts.sunroot_seed==1,"Never consume player stock")
+	for i in 4:
+		check(s.pet_action(1,"give",Progress.BERRY_SEED if i<3 else Progress.ROOT_SEED),"Stock active planter")
+		s.tend(1,now+100+i*40)
+	s._add(Progress.ROOT_SEED,1)
+	s.pet_action(1,"give",Progress.ROOT_SEED)
+	check(s.pet_level(s.nest.pets[1])==1,"Repeated planting does not level up")
+	f.hero.position=Vector2(248,376)
+	f.frame_camera()
+	tap(f.get_canvas_transform()*f.stations.CHEST.get_center())
+	await process_frame
+	check(ui.page=="chest" and ui.search.visible,"Open chest")
+	ui.search.text="berrybean"
+	tap(ui.row(0).get_center())
+	check(not s.slots.has(Progress.BERRY) and s.counts.berrybean>0,"Unpin without loss")
+	tap(h.close_button().get_center())
 	var saved := Progress.new(path)
 	saved.restore()
-	check(saved.companion().grown and saved.counts.sunroot==1,"Save growth")
+	check(saved.worker(elephant)==1 and saved.pet_level(saved.nest.pets[1])==1 and saved.counts==s.counts and saved.slots==s.slots,"Save and restore")
+	check(saved.nest_action("start",elephant,400)!="" and saved.worker(elephant)==1,"No duplicate planter")
+	saved._add(Progress.ROOT_SEED,1)
+	saved.path = path+"/missing"
+	check(not saved.pet_action(1,"give",Progress.ROOT_SEED) and saved.counts.sunroot_seed==1 and saved.nest.pets[1].bag.is_empty(),"Rollback seed")
+	check(saved.inventory_items("",["crop"])[0]==Progress.ROOT,"Context sorts crops first")
+	check(not saved.pet_action(1,"assign") and saved.worker(elephant)==1,"Rollback assignment")
+	s.nest_action("start",Progress.MONKEY,100)
+	s.nest_action("hatch","",131)
+	s.nest_action("feed")
+	tap(ui.button().get_center())
+	tap(ui.action_box(2).get_center())
+	tap(h.close_button().get_center())
+	check(s.worker(Progress.MONKEY)==2,"Assign Figgy from third card")
+	f._process(0.1)
+	f.stations._process(2)
+	s.planted[1]=Time.get_unix_time_from_system()-60
+	s.crops[1]=Progress.ROOT
+	s.needs_till[1]=false
+	f._process(1)
+	check(s.planted[1]==0 and f.stations.effects.size()==1,"Real-time pickup")
+	await process_frame
+	f.stations._process(2)
+	check(f.stations.effects.is_empty(),"Effects expire")
+	tap(h.nest_button().get_center())
+	tap(h.egg_button(4).get_center())
+	tap(h.egg_button(4).get_center())
+	check(s.nest.egg==Progress.DONKEY,"Fifth starter egg")
+	s.nest_action("hatch","",s.nest.ready+1)
+	s.nest_action("feed")
+	tap(h.close_button().get_center())
+	tap(ui.button().get_center())
+	tap(ui.action_box(3).get_center())
+	tap(h.close_button().get_center())
+	check(s.worker(Progress.DONKEY)==3,"Assign delivery from fourth card")
+	f._process(2)
+	var pos := Vector2(f.stations.delivery_point(s.nest.pets[3]))
+	check(pos.x>425 and pos.x<843 and f.stations.pet_at(pos-Vector2(0,24))==3,"Tap moving courier")
+	await process_frame
+	s.dawn -= Progress.DAY_SECONDS
+	await process_frame
+	check(s.worker(bun)==0 and s.awake_worker(bun)==-1,"Sleeping remains assigned")
+	s._add(Progress.FOOD,4)
+	tap(h.nest_button().get_center())
+	await process_frame
+	tap(h.feed_all_button().get_center())
+	check(s.hungry().is_empty() and s.counts.pet_food==0,"Feed All UI")
+	tap(h.close_button().get_center())
 	f.free()
+	var farm := Progress.new(path)
+	farm.income.first_steps=100
+	farm.income.gear_up=100
+	farm._add(Progress.FOOD,4)
+	for kind in [elephant,Progress.MONKEY,bun]:
+		farm.nest_action("start",kind,100)
+		if farm.nest.egg!="":
+			farm.nest_action("hatch","",131)
+		farm.nest_action("feed")
+	for i in 5:
+		farm.pet_action(0,"give",Progress.ROOT_SEED)
+	check(farm.field_events.is_empty(),"No spray on deposit while idle")
+	for i in 3:
+		farm.pet_action(i,"assign")
+	check(farm.field_events.size()==4 and farm.field_events[3].bed==3,"One burst per actual planting")
+	farm.field_events.clear()
+	var start := farm.planted[0]
+	farm.work_fields(start+1)
+	check(farm.field_events.is_empty() and farm.nest.pets[0].bag.sunroot_seed==1,"No spray while full despite spare seed")
+	check(not farm.collect_ready(start+20),"Never collect prematurely")
+	farm.path=path+"/missing"
+	check(not farm.collect_ready(start+31) and farm.counts.sunroot==0 and farm.field_events.is_empty(),"Failed auto-harvest rolls back")
+	farm.path=path
+	check(farm.collect_ready(start+31) and farm.counts.sunroot==0 and farm.nest.pets[1].bag.sunroot==4,"Collect all four")
+	check(farm.crops.count(Progress.ROOT)==1 and farm.watered[0]>0 and farm.nest.pets[0].bag.is_empty(),"Replant and water from last seed")
+	check(farm.field_events.size()==5 and farm.field_events[1].kind==elephant and farm.field_events[1].bed==0,"Only one new seed burst")
+	check(not farm.collect_ready(start+31) and farm.counts.sunroot==0 and farm.nest.pets[1].bag.sunroot==4,"No double harvest")
+	var loaded := Progress.new(path)
+	loaded.restore()
+	check(loaded.worker(Progress.MONKEY)==1 and loaded.field_events.is_empty() and loaded.counts.sunroot==0 and loaded.nest.pets[1].bag.sunroot==4,"Resume without replaying effects")
+	check(loaded.pet_action(1,"take",Progress.ROOT) and loaded.counts.sunroot==1 and loaded.nest.pets[1].bag.sunroot==3,"Collect by hand")
+	check(not loaded.pet_action(1,"give",Progress.ROOT),"Figgy accepts no deposits")
+	loaded.nest_action("start",Progress.DONKEY,500)
+	loaded.nest_action("hatch","",531)
+	loaded.nest_action("feed")
+	loaded.nest.pets[1].bag.berrybean=3
+	check(loaded.pet_action(3,"assign"),"Assign Miso")
+	var leg := Economy.TRIP_SECONDS
+	check(not loaded.advance_delivery(leg/2) and loaded.cargo_size(loaded.nest.pets[1])==6,"Walk before pickup")
+	check(loaded.advance_delivery(leg/2) and loaded.cargo_size(loaded.nest.pets[3])==4 and loaded.cargo_size(loaded.nest.pets[1])==2,"Mixed load capped at four")
+	check(loaded.counts.sunroot==1 and loaded.counts.berrybean==0 and not loaded.pet_action(3,"take",Progress.ROOT),"No early access to delivery")
+	loaded.advance_delivery(leg/2)
+	check(loaded.save(),"Save mid-trip")
+	var transit := Progress.new(path)
+	transit.restore()
+	check(transit.nest.pets[3].travel==0.5 and transit.cargo_size(transit.nest.pets[3])==4,"Restore exact load and position")
+	check(transit.pet_action(3,"assign") and not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5,"Off duty holds cargo")
+	transit.pet_action(3,"assign")
+	transit.path=path+"/missing"
+	check(not transit.advance_delivery(leg/2) and transit.counts.sunroot==1 and transit.cargo_size(transit.nest.pets[3])==4,"Failed delivery restores cargo")
+	transit.path=path
+	check(transit.advance_delivery(0.1) and transit.counts.sunroot==4 and transit.counts.berrybean==1,"Deposit once")
+	check(transit.advance_delivery(leg) and transit.cargo_size(transit.nest.pets[3])==2,"Take partial load")
+	check(transit.pet_action(1,"assign") and not transit.collect_ready(start+100),"Unassigned monkey stops")
+	check(transit.advance_delivery(leg) and transit.counts.berrybean==3 and transit.pet_level(transit.nest.pets[3])==1,"Deliver even if Figgy leaves")
+	check(not transit.advance_delivery(leg) and transit.counts.berrybean==3 and transit.pet_level(transit.nest.pets[3])==1,"No empty delivery")
+	# Mid-trip hunger must preserve both position and cargo.
+	transit.nest.pets[3].travel=0.5
+	transit.nest.pets[3].bag={Progress.ROOT:2}
+	transit.pet_action(1,"assign")
+	transit.dawn -= Progress.DAY_SECONDS
+	check(transit.hungry().size()==4 and transit.worker(Progress.DONKEY)==3 and transit.awake_worker(Progress.DONKEY)<0,"Dawn sleeps assigned pets")
+	check(not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5 and transit.nest.pets[3].bag.sunroot==2,"Sleep with cargo in place")
+	check(transit.watering_percent()==5 and not transit.collect_ready(Time.get_unix_time_from_system()+100),"No sleeping bonuses or harvest")
+	transit._add(Progress.FOOD,3)
+	check(transit.nest_action("feed_all")!="" and transit.counts.pet_food==3 and transit.hungry().size()==4,"No partial batch without stock")
+	check(transit.nest_action("feed","",Time.get_unix_time_from_system(),3)=="" and transit.advance_delivery(leg/2),"Wake courier and finish trip")
+	check(transit.nest_action("feed")!="" and transit.counts.pet_food==2,"Cannot feed twice")
+	transit._add(Progress.FOOD,1)
+	var real_path := transit.path
+	transit.path=real_path+"/missing"
+	check(transit.nest_action("feed_all")!="" and transit.counts.pet_food==3 and transit.hungry().size()==3,"Rollback failed feed")
+	transit.path=real_path
+	check(transit.nest_action("feed_all")=="" and transit.counts.pet_food==0 and transit.hungry().is_empty(),"Feed only hungry pets")
+	var today := Progress.new(path)
+	today.restore()
+	check(today.hungry().is_empty() and today.nest_action("feed_all")!="","Remember daily feed")
+	today.indoors=true
+	check(today.sleep_to_dawn(Time.get_unix_time_from_system()) and today.hungry().size()==4,"Sleep resets meals")
+	today.income.sunroot=500
+	for i in 4:
+		var cost := today.training_cost(today.nest.pets[i])
+		var previous := today.gold()
+		check(today.nest_action("upgrade","",Time.get_unix_time_from_system(),i)=="" and today.gold()==previous-cost,"Training costs Gold")
+	check(today.load_limit(today.nest.pets[3])==5 and today.watering_percent()==5,"Training cannot bypass hunger")
+	today._add(Progress.FOOD,4)
+	today.nest_action("feed_all")
+	check(today.watering_percent()==12,"Upgraded watering after food")
+	today.nest.pets[1].crop_remainder=0
+	for i in 9:
+		today.crops[0]=Progress.BERRY
+		today.harvest(0,1)
+	today.crops[0]=Progress.BERRY
+	today.planted[0]=Time.get_unix_time_from_system()-60
+	today.needs_till[0]=false
+	today.nest.pets[0].bag={Progress.ROOT_SEED:1}
+	var prev_stock := int(today.nest.pets[1].bag.get(Progress.BERRY,0))
+	today.collect_ready(Time.get_unix_time_from_system())
+	check(today.pet_level(today.nest.pets[1])==2,"Harvest bonus does not raise level")
+	check(today.nest.pets[1].bag.berrybean==prev_stock+2 and today.tilled[0]==Economy.HOE_SECONDS+1,"Upgraded harvest and planting")
 	for file in [path,path+".backup"]:
 		DirAccess.remove_absolute(file)
 	print("PET TESTS: %d checks, %d failures" % [totals,failures])

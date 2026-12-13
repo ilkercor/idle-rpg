@@ -1,6 +1,28 @@
 # Han, mutfak ve ekonomi
 
-## Çalışan ekonomi · v0.8
+## Gold döngüsü ve otomasyon planı
+
+Yatırımları aynı süre içinde kazanılan net Gold ve oyuncunun elle yaptığı iş sayısıyla değerlendir. Net kazanç için ürünlerin satış değerinden kullanılan tohum ve mama maliyetini düş. Tek seferlik görev ödüllerini düzenli gelire katma. Bir yükseltmenin geri ödeme süresini hesaplarken yalnızca sağladığı ek kazancı kullan.
+
+**Mevcut örnek.** Dört tarhta on tur, 40 tohum harcar. Tüm ürünler satılırsa Sunroot 80, Berrybean 120 Gold bırakır. Dört çalışan pet için bir günlük 8 Gold mama giderini de düşünce sırasıyla 72 ve 112 Gold kalır. Hesap bir oyun günü içinde tamamlanan on turu, temel petleri ve aynı fiyatlarla yenilenen tohumları varsayar.
+
+Figgy’nin ilk yükseltmesi 20 Gold tutar. On hasatta bir ek ürün verdiği için yalnızca Sunroot ekilirse 50, yalnızca Berrybean ekilirse 30 hasatta maliyetini karşılar. Miso ise ilk seviyede dört tarhın ürününü tek seferde taşıyabilir. Çantada ürün birikmiyorsa kapasite artışı geliri artırmaz.
+
+### Pazar tezgâhı ve ticaret petleri · plan
+
+Tezgâhı haritanın sol altında, evin önündeki sandıktan güneye inince kütüğün altında kalan çitlerin yanına yerleştir. Kuyu ile yumurta yuvası arasındaki tarhları koru. Ahşap tezgâhta kırmızı-beyaz tente, sebze kasaları, tohum çuvalları ve küçük bir tabela olsun. Tezgâha dokununca mevcut Shop açılsın. Hızlı erişim için Shop düğmesi kalsın.
+
+- **Rocco** kırmızı fularlı, el arabalı küçük bir rakun. Sandıktan satışa ayrılan ürünleri alıp tezgâha götürür. Gold satış anında eklenir. Kısa bir altın animasyonunun ardından boş arabayla sandığa döner.
+- **Nibby** yeşil sırt çantalı küçük bir sincap. Pippo’nun tohumu azaldığında tezgâhtan tohum satın alır ve tarlada Pippo’ya teslim eder. İleride mama da alabilir.
+
+### Sıradaki otomasyonlar · taslak
+
+1. **Otomatik satış.** Oyuncu ürün bazında sandıkta kalacak miktarı belirler. Sınırı aşan ürünler mevcut Shop fiyatıyla satılır. Figgy ve Miso’nun çantalarındaki ürünler teslimatı bekler.
+2. **Tohum tedariki.** Pippo seçilen tohumu önce ortak stoktan alır. Stok yetmezse oyuncunun belirlediği Gold rezervini koruyarak eksik miktarı satın alabilir.
+3. **Günlük besleme.** Oyuncunun seçtiği petler gün başında stoktan birer mama tüketir. Mama biterse mevcut uyku davranışı korunur. Otomatik mama alışında da aynı Gold rezervi geçerlidir.
+4. **Yeni yatırımlar.** Üretim arttıkça tarh genişletme ve han mutfağı yeni harcama alanları açabilir. Her otomasyon ayrı açılıp kapatılabilmeli. Fiyatlar oyun testleriyle belirlenecek.
+
+## Çalışan ekonomi · v0.13.0
 
 **Dengeyi değiştirmek için [game/economy.gd](game/economy.gd) dosyasını düzenle.** Aşağıdaki tablolar 13 Aralık 2026 ayarlarını açıklar. Oyun tutarları doğrudan bu dosyadan okur. Yeni bir gelir veya gider eklerken o dosyaya ayrı bir kimlik, buraya da koşul ve sıklık ekle. Kayıt dosyasında kaynak başına kazanılan ve ekipman başına harcanan toplamlar bulunur. Bakiye bu iki toplamın farkıdır. Tutarları değiştirmek geçmiş işlemleri yeniden fiyatlandırmaz.
 
@@ -9,7 +31,6 @@
 | Yeni çiftlik | 0 Gold | Henüz ödül ve harcama yok | Boş hesap |
 | First steps | +100 Gold | Dört tarım görevi birlikte bitince kayıt başına bir kez | `REWARDS.first_steps` |
 | Gear Up | +100 Gold | First Steps sonrası sulama kabı ≥ 3, göğüslük ve kask ≥ 2 olunca bir kez | `REWARDS.gear_up` |
-| Eski çapa harcaması iadesi | +Ödenen Gold | v3 veya v4 kaydından ilk geçişte | `hoe_refund` |
 | Sulama kabı | −30 × mevcut seviye | Onaylanan her yükseltme | `UPGRADE_BASE.watering_can` |
 | Kılıç | −30 × mevcut seviye | Onaylanan her yükseltme | `UPGRADE_BASE.sword` |
 | Kalkan | −30 × mevcut seviye | Onaylanan her yükseltme | `UPGRADE_BASE.shield` |
@@ -25,29 +46,33 @@
 | Kaynak | Giriş | Çıkış | Ayar |
 | --- | --- | --- | --- |
 | Sunroot ve Berrybean tohumu | Başlangıçta sırasıyla 6 ve 3, ardından Shop | Ekimde 1 | `START_SEEDS`, `BUY`, `SEED_COST` |
-| Ürün | Hasatta ilgili türden 1 | Shop satışı veya yavrunun ilk öğünü | `HARVEST_CROP` |
+| Ürün | Hasatta ilgili türden 1 | Shop satışı | `HARVEST_CROP` |
 | Ekipman | Başlangıçta tür başına bir kalıcı parça, seviye 1 | Tüketilmez ve yenisiyle değiştirilmez | `START_LEVEL` |
 
 ### Farm Shop
 
-| Tür | Tohum veya yumurta alışı | Ürün satışı | Ekim başına net Gold |
+| Tür | Alış | Ürün satışı | Ekim başına net Gold |
 | --- | ---: | ---: | ---: |
 | Sunroot | 2 | 4 | 2 |
 | Berrybean | 4 | 7 | 3 |
-| Dewbun Egg | 40 | — | — |
-| Cindercub Egg | 60 | — | — |
+| Pet Food | 2 | — | — |
 
-Fiyatlar `BUY` ve `SELL` tablolarından okunur. Hasat tohum vermez. Her satış türü gelir, her satın alma türü gider olarak kaydedilir. Satın alınan yumurtalar envantere girer. Yuva bir işlemde tek yumurta tüketir. Hiç ekili tarh, tohum ve satılabilir ürün kalmadıysa ve Gold bir Sunroot tohumuna yetmiyorsa Shop tek ücretsiz Sunroot tohumu sunar.
+Temel yumurtalar Nest ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Cindercub için 25 Gold. Beş çalışan petin günlük mama gideri 10 Gold. Beş Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
+
+`TRAINING` kademeleri 20, 40, 60 ve 80 Gold. Her kademe Dewbun için +2 sulama puanı, Pippo için 1 saniye büyüme indirimi, Figgy için 10 hasatta 1 ek ürün, Miso için 1 ek taşıma kapasitesi ve Cindercub için kuluçka hızına 5 yüzde puan sağlar.
+
+Fiyatlar `BUY` ve `SELL` tablolarından okunur. Hasat tohum vermez. Her satış türü gelir, her satın alma türü gider olarak kaydedilir. Hiç ekili tarh, tohum ve satılabilir ürün kalmadıysa ve Gold bir Sunroot tohumuna yetmiyorsa Shop tek ücretsiz Sunroot tohumu sunar.
 
 ### Ekipman ve süre
 
 - **Çapa** her hasattan sonra zorunludur. Yeni çiftlikteki dört tarh ilk ekime hazır gelir. Çapalama tohum harcamaz. Temel büyüme süresi 30 saniye, çapanın sabit avantajı 3 saniyedir. Çapa Gear dışında kalır ve yükseltilemez. Ayarlar `GROW_SECONDS` ve `HOE_SECONDS` içinde tutulur.
 - **Sulama** isteğe bağlıdır. Ürün başına tek uygulama, çapa etkisi sonrası toplam büyüme süresini kısaltır. İlk seviye %5, ikinci %7, üçüncü %9 avantaj sağlar. Deneme değerleri `WATER_START_PERCENT`, `WATER_POINTS_PER_LEVEL` ve `WATER_TOOL_CAP` ile belirlenir. Kap tek başına en fazla %40 kazandırır.
 - **Örnek** İlk ekimde 30 saniye sulamayla 28,5 saniyeye iner. Sonraki ekimlerde çapa süreyi 27 saniyeye düşürür. Seviye 1 sulama 1,35 saniye daha kazandırır ve ürün 25,65 saniyede olgunlaşır. Geç sulamada süre dolarsa ürün hemen hasada hazır olur. İkinci sulama, aracı yükseltme veya oyuna yeniden girme aynı ürünün bonusunu artırmaz.
-- **Dewbun** bir Sunroot ile büyür. Aktif yetişkin sulamaya `DEWBUN_POINTS` kadar katkı verir. İlk seviyede %5 + 5 puan = %10. Toplam sınır `WATER_TOTAL_CAP` ile %60.
-- **Cindercub** bir Berrybean ile büyür. Aktif yetişkin yeni kuluçka süresini `HATCH_SECONDS` değerinden `WARMTH_SECONDS` kadar düşürür. İlk yumurta anında açılır. Sonrakiler 30 saniye, katkıyla 24 saniyedir. İki farklı başlangıç yumurtası bir defaya mahsus ücretsizdir. Ek kuluçka bedeli yoktur.
-- **Kılıç** saldırı, **kalkan, kask, göğüslük, eldiven ve bot** savunma sağlar. Her parça için `STAT_PER_LEVEL` seviye başına 1 puan verir. Toplam savunma başlangıçta 5, kalkan dahil beş parça da seviye 2 olduğunda 10 olur. Eski tek zırhın seviyesi ve Gold harcaması göğüslüğe geçer. Aynı kılıç seviye 1000 olduğunda örneğin 1000 saldırı gösterir. 1000 bir üst sınır değildir. Savaş ve gerçek hasar hesabı sonraki aşamada ele alınacak.
-- Gold ile yükseltme ve maliyet eğrisi deneme amaçlıdır. Zindan malzemesi veya kullanıma bağlı deneyim ileride değerlendirilebilir.
+- **Dewbun** ilk Pet Food ile büyür. O gün beslenmiş bir yetişkin sulamaya `DEWBUN_POINTS` kadar katkı verir. İlk seviyede %5 + 5 puan = %10. Toplam sınır `WATER_TOTAL_CAP` ile %60.
+- **Cindercub** diğer petlerle aynı mamayı yer. İlk yumurta anında açılır. Sonraki kuluçkalar normalde 30 saniye sürer. Tok ve görevdeki Cindercub kuluçka hızını başlangıçta %25, son kademede %45 artırır. Yeni petin çalışabilmesi için mama gerekir.
+- **Pippo** tarh başına bir tohum harcar. **Figgy** her olgun tarhtan bir ürün toplar. Ürünler Figgy’nin çantasından elle alındığında veya Miso sandığa teslim ettiğinde satışa açılır. Taşıma kapasitesi LOAD_LIMIT, tek yön süresi TRIP_SECONDS değerinden gelir.
+- **Kılıç** saldırı, **kalkan, kask, göğüslük, eldiven ve bot** savunma sağlar. Her parça için `STAT_PER_LEVEL` seviye başına 1 puan verir. Toplam savunma başlangıçta 5, kalkan dahil beş parça da seviye 2 olduğunda 10 olur. Aynı kılıç seviye 1000 olduğunda örneğin 1000 saldırı gösterir. 1000 bir üst sınır değildir. Savaş ve gerçek hasar hesabı sonraki aşamada ele alınacak.
+- Gold ile yükseltme ve maliyet eğrisi deneme amaçlıdır. Pet seviyesi yalnızca Gold ile yükselir.
 
 ## Sonraki bölümler için taslak
 
@@ -63,7 +88,7 @@ Aşağıdaki han, dükkân ve zindan değerleri henüz oynanabilir ekonomiye dah
 
 | Tarif | Girdi | Ekibe verilirse | Handa sunulursa |
 | --- | --- | --- | --- |
-| Berry Fizz | 2 Berrybean | Bir antrenmanda ek deneyim | Normal satıştan 12 Gold |
+| Berry Fizz | 2 Berrybean | Henüz belirlenmedi | Normal satıştan 12 Gold |
 | Lantern Broth | 1 Sunroot ve 1 Mooncap | Bir sefer boyunca zehir direnci | Normal satıştan 24 Gold veya Mara’ya özel servis ve yumurta teklifi |
 
 Özel servis satış gelirini de verir. Yemek tek porsiyondur. Aynı porsiyonu hem satıp hem ekibe veremeyiz. Sipariş ekranında son porsiyon uyarısı ve iki eylemin sonucu yan yana görünür.
@@ -75,14 +100,14 @@ Aşağıdaki han, dükkân ve zindan değerleri henüz oynanabilir ekonomiye dah
 | Satıcı | İlk karşılaşma | İlerledikçe |
 | --- | --- | --- |
 | Seed Shop | Sunroot ve Berrybean tohumları | Açılan yollardan yeni bitki çeşitleri gelir. |
-| Egg Shop | Dewbun ve Cindercub yumurtaları | Yeni bölgelerden standart türler gelir. Satın almadan önce türü ve yeteneği görünür. |
+| Pet Food | Tüm petlere uygun tek mama | Temel yumurtalar Nest ekranında açılır. |
 | Handaki özel konuk | Han açılınca Mara sipariş verir. | Mossbell gibi konuklara özel türler ilgili siparişle açılır ve normal tezgâha girmez. |
 
 **Tekrar alışveriş.** Oyuncu tohumcuyla tanıştıktan sonra daha önce aldığı tohumu tarhın ekim menüsünden aynı Gold fiyatıyla yeniden sipariş edebilir. Yeni çeşitleri keşfetmek için tezgâha uğrar. Ücretsiz tohum için Farm Shop koşulları uygulanır.
 
 ## İlk özel yumurtayı satın almak
 
-Bu örnekte “parayla” ifadesi oyun içinde kazanılan **Gold** anlamında kullanılıyor. Başlangıç hayvanları ücretsiz ve türleri belli. Dükkânda temel türler, gezginlerde belirli özel türler var.
+Bu örnekte “parayla” ifadesi oyun içinde kazanılan **Gold** anlamında kullanılıyor. Temel türler Nest içinde açılır. Özel türler ileride han müşterilerinden gelir.
 
 | İşlem | Değişim | Bakiye |
 | --- | ---: | ---: |

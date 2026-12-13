@@ -14,12 +14,7 @@ var fade := 0.0
 signal traded
 signal nest_requested
 signal pet_opened
-signal feed_requested
-var buddy: Node2D
-var ranger: Node2D
-var pet_menu := false
-var hearts := 0.0
-const HEART_TIME := 1.35
+var management = preload("res://management.gd").new()
 const FriendArt = preload("res://companion.gd")
 signal upgrade_gear(item: String)
 
@@ -48,9 +43,9 @@ var settings := false
 var gear_open := false
 var quest_page := ""
 var shop_open := false
-var egg_tab := false
-var quantities: Array[int] = [1,1,1,1]
-const GOODS := ["sunroot_seed","berrybean_seed","sunroot","berrybean","dewbun_egg","cindercub_egg"]
+var food_tab := false
+var quantities: Array[int] = [1,1,1,1,1]
+const GOODS := ["sunroot_seed","berrybean_seed","sunroot","berrybean",Progress.FOOD]
 var confirming := ""
 var feedback := ""
 var inset := Vector2(26,22)
@@ -62,6 +57,7 @@ var reveal := 0.0
 var last_timer := -1
 
 func _ready() -> void:
+	management.setup(self)
 	rename_box.visible = false
 	rename_box.max_length = 14
 	rename_box.add_theme_font_size_override("font_size",22)
@@ -71,6 +67,7 @@ func _ready() -> void:
 	layout()
 
 func layout() -> void:
+	management.layout()
 	inset = Vector2(26,22)
 	if OS.get_name() in ["Android","iOS"]:
 		var safe := DisplayServer.get_display_safe_area()
@@ -174,10 +171,17 @@ func _input(event: InputEvent) -> void:
 				begin_sleep()
 		get_viewport().set_input_as_handled()
 		return
-	if pet_menu and event is InputEventKey:
-		if event.pressed and not event.echo and event.keycode==KEY_ESCAPE:
-			show_pet_menu(false)
-		get_viewport().set_input_as_handled()
+	if management.page!="":
+		if event is InputEventKey:
+			if event.pressed and event.keycode==KEY_ESCAPE:
+				management.close()
+				get_viewport().set_input_as_handled()
+			elif not management.search.has_focus():
+				get_viewport().set_input_as_handled()
+			return
+		if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
+			if event.pressed:
+				management.press(event.position)
 		return
 	if nest_open and event is InputEventKey:
 		if event.pressed and not event.echo and (event.keycode==KEY_ESCAPE or (event.keycode==KEY_N and not rename_box.visible)):
@@ -211,6 +215,10 @@ func _input(event: InputEvent) -> void:
 		if shop_open:
 			if event.keycode in [KEY_ESCAPE,KEY_B]:
 				show_shop(false)
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode == KEY_P and not settings and not gear_open:
+			management.open("farm")
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_N and not settings and not gear_open:
@@ -292,17 +300,7 @@ func press(id: int, pos: Vector2, down: bool) -> void:
 			dragging = false
 			queue_redraw()
 		return
-	if pet_menu:
-		var petting := pet_option(0).has_point(pos)
-		var feeding := pet_option(1).has_point(pos)
-		show_pet_menu(false)
-		if petting:
-			hearts = HEART_TIME
-			buddy.emoting = true
-			buddy.queue_redraw()
-		elif feeding:
-			feed_requested.emit()
-	elif nest_open:
+	if nest_open:
 		nest_press(pos)
 	elif inventory.tasks_open:
 		journal_press(pos)
@@ -315,6 +313,8 @@ func press(id: int, pos: Vector2, down: bool) -> void:
 			if option(1).has_point(pos) != manual:
 				change_mode.emit()
 		open_menu(false)
+	elif management.button().has_point(pos):
+		management.open("farm")
 	elif nest_button().has_point(pos):
 		show_nest(true)
 	elif shop_button().has_point(pos):
@@ -338,8 +338,6 @@ func press(id: int, pos: Vector2, down: bool) -> void:
 		drag_stick(pos)
 	elif manual and pos.distance_to(use_pos()) < 82:
 		use_action.emit()
-	elif buddy.visible and not inventory.companion().is_empty() and buddy_hit(pos):
-		show_pet_menu(true)
 	else:
 		ground.emit(pos)
 
@@ -565,11 +563,10 @@ func draw_gear() -> void:
 func _draw() -> void:
 	if inventory == null:
 		return
-	if hearts>0:
-		draw_hearts()
 	draw_journal()
 	draw_clock()
 	draw_nest_button()
+	management.draw_button()
 	draw_bar()
 	draw_wallet()
 	panel(shop_button(),Color("275c54"))
@@ -615,8 +612,8 @@ func _draw() -> void:
 		draw_quests()
 	if nest_open:
 		draw_nest()
-	if pet_menu:
-		draw_pet_menu()
+	if management.page!="":
+		management.draw()
 	if sleep_prompt:
 		draw_sleep()
 	if fade>0:
@@ -627,7 +624,7 @@ func shop_button() -> Rect2:
 
 func show_shop(value: bool) -> void:
 	shop_open = value
-	egg_tab = false
+	food_tab = false
 	quantities.fill(1)
 	confirming = ""
 	feedback = ""
@@ -643,72 +640,66 @@ func shop_tab(i: int) -> Rect2:
 	return Rect2(gear_area().position+Vector2(338+151*i,13),Vector2(141,56))
 
 func market_card(i: int) -> Rect2:
-	var x := 22 if i < 2 or i == 4 else 490
-	var y := 122 + 185 * (i%2) if i<4 else 155
-	return Rect2(gear_area().position+Vector2(x,y),Vector2(456,173 if i<4 else 262))
+	if i>=4:
+		return nest_rect(256,137,456,173)
+	return nest_rect(22 if i<2 else 490,122+185*(i%2),456,173)
 
 func market_button(i: int) -> Rect2:
 	var r := market_card(i)
-	if i>=4:
-		return Rect2(r.position+Vector2(44,166),Vector2(368,70))
 	return Rect2(r.position+Vector2(286,89),Vector2(155,69))
 
 func quantity_button(i: int,j: int) -> Rect2:
 	return Rect2(market_card(i).position+Vector2([14,136,202][j],93),Vector2(65 if j==2 else 58,61))
 
 func shop_items() -> Array:
-	return [4,5] if egg_tab else [0,1,2,3]
+	return range(4,GOODS.size()) if food_tab else [0,1,2,3]
 
 func unit_price(i: int) -> int:
 	var item: String = GOODS[i]
 	return Economy.SELL[item] if Economy.SELL.has(item) else Economy.BUY[item]
 
 func quantity_limit(i: int) -> int:
-	if i>=2:
+	if i in [2,3]:
 		return inventory.counts[GOODS[i]]
 	if i==0 and inventory.rescue_seed():
 		return 1
 	return floori(float(inventory.gold()) / unit_price(i))
 
 func shop_quantity(i: int) -> int:
-	if i>=4:
-		return 1
 	# Keep the price of one seed visible even when the wallet is empty.
-	return mini(quantities[i],maxi(1 if i<2 else 0,quantity_limit(i)))
+	return mini(quantities[i],maxi(0 if i in [2,3] else 1,quantity_limit(i)))
 
 func change_quantity(i: int,j: int) -> void:
 	var limit := quantity_limit(i)
 	var qty := shop_quantity(i)
 	if limit == 0:
-		feedback = "No crops to sell" if i>=2 else "Not enough Gold"
+		feedback = "No crops to sell" if i in [2,3] else "Not enough Gold"
 		return
 	match j:
 		0: quantities[i] = maxi(1,qty-1)
 		1: quantities[i] = mini(limit,qty+1)
-		2: quantities[i] = limit if i>=2 else mini(limit,qty+5)
+		2: quantities[i] = limit if i in [2,3] else mini(limit,qty+5)
 
 func shop_press(pos: Vector2) -> void:
 	if not gear_area().has_point(pos) or close_button().has_point(pos):
 		show_shop(false)
 		return
-	var previous := confirming
 	confirming = ""
 	feedback = ""
 	queue_redraw()
 	for tab in 2:
 		if shop_tab(tab).has_point(pos):
-			egg_tab = tab == 1
+			food_tab = tab == 1
 			return
-	if egg_tab and nest_rect(342,429,284,54).has_point(pos):
+	if food_tab and nest_rect(342,429,284,54).has_point(pos):
 		show_shop(false)
 		show_nest(true)
 		return
 	for i in shop_items():
-		if i<4:
-			for j in 3:
-				if quantity_button(i,j).has_point(pos):
-					change_quantity(i,j)
-					return
+		for j in 3:
+			if quantity_button(i,j).has_point(pos):
+				change_quantity(i,j)
+				return
 		if not market_button(i).has_point(pos):
 			continue
 		var item: String = GOODS[i]
@@ -718,17 +709,13 @@ func shop_press(pos: Vector2) -> void:
 			feedback = "No crops to sell"
 		elif not free and i not in [2,3] and inventory.gold()<unit_price(i)*qty:
 			feedback = "Not enough Gold"
-		elif egg_tab and previous!=item:
-			confirming = item
-			feedback = "Buy this egg for your nest?"
 		else:
 			var before := int(inventory.counts[item])
 			feedback = inventory.trade(item,qty,free)
 			if before!=inventory.counts[item]:
-				if i<4:
-					quantities[i] = 1
+				quantities[i] = 1
 				# Never silently increase an order again after a balance change.
-				for seed in 2:
+				for seed in [0,1,4]:
 					quantities[seed] = shop_quantity(seed)
 				traded.emit()
 		return
@@ -741,7 +728,7 @@ func draw_quantity(i: int) -> void:
 	for j in 3:
 		var btn := quantity_button(i,j)
 		var enabled := qty>1 if j==0 else qty<limit
-		var text := ["−","+","All" if i>=2 else "+5"]
+		var text := ["−","+","All" if i in [2,3] else "+5"]
 		panel(btn,DARK,Color("a48a77") if enabled else Color("574759"))
 		label(text[j],btn.get_center(),28 if j<2 else 20,CREAM if enabled else Color("998799"))
 
@@ -754,9 +741,9 @@ func draw_shop() -> void:
 	label("%d Gold" % inventory.gold(),top+Vector2(793,40),23,GOLD)
 	panel(close_button(),Color("60333b"))
 	label("×",close_button().get_center(),29)
-	shop_choice(shop_tab(0),"Farm",not egg_tab)
-	shop_choice(shop_tab(1),"Eggs",egg_tab)
-	if not egg_tab:
+	shop_choice(shop_tab(0),"Farm",not food_tab)
+	shop_choice(shop_tab(1),"Pet Food",food_tab)
+	if not food_tab:
 		label("Buy seeds",top+Vector2(250,96),22,GREEN)
 		label("Sell crops",top+Vector2(718,96),22,GOLD)
 	for i in shop_items():
@@ -769,21 +756,15 @@ func draw_shop() -> void:
 		var unit := 0 if free else unit_price(i)
 		var enabled := qty>0 and (stock>=qty if sale else inventory.gold()>=unit*qty)
 		panel(r,Color("403043"),GOLD if confirming==item else Color("79584e"))
-		Art.icon(self,item,r.position+(Vector2(99,83) if egg_tab else Vector2(47,43)),7 if egg_tab else 4)
-		var pt := r.position+(Vector2(185,62) if egg_tab else Vector2(88,37))
+		Art.icon(self,item,r.position+Vector2(47,43),4)
+		var pt := r.position+Vector2(88,37)
 		journal_line(Progress.NAMES[item],pt,CREAM,21)
 		journal_line("Owned  %d" % stock,pt+Vector2(0,28),Color("e2c7b2"),18)
-		var price_at := pt+Vector2(0,57) if egg_tab else r.position+Vector2(300,50)
-		journal_line("Free seed" if free else "%d Gold each" % unit,price_at,GOLD,19)
-		if egg_tab:
-			journal_line("Watering boost" if i==4 else "Faster hatching",pt+Vector2(0,85),GREEN,17)
-		else:
-			draw_quantity(i)
+		journal_line("Free seed" if free else "%d Gold each" % unit,r.position+Vector2(300,50),GOLD,19)
+		draw_quantity(i)
 		var btn := market_button(i)
 		panel(btn,(Color("79432b") if sale else Color("236153")) if enabled else DARK,GOLD if enabled else Color("82655e"))
 		var verb := "Sell" if sale else "Buy"
-		if confirming==item:
-			verb = "Confirm"
 		var caption := "%s %d" % [verb,qty]
 		var total := ("+" if sale else "−")+str(unit*qty)+" Gold"
 		if free:
@@ -795,9 +776,12 @@ func draw_shop() -> void:
 		label(caption,btn.get_center()-Vector2(0,12 if total else 0),20,CREAM if enabled else Color("c3afaa"))
 		if total:
 			label(total,btn.get_center()+Vector2(0,13),19,GOLD if enabled else Color("c3afaa"))
-	if egg_tab:
+	if food_tab:
+		label("One meal per pet each game day",top+Vector2(484,104),22,GOLD)
+		label("Hungry pets sleep until you feed them.",top+Vector2(484,355),20)
+		label("Meals reset at 6:00 AM, including after sleeping at home.",top+Vector2(484,388),18)
 		shop_choice(nest_rect(342,429,284,54),"Open Nest",false)
-	var tip := "Purchased eggs are stored in your inventory." if egg_tab else "All selects your full stock. Tap Sell to complete the sale."
+	var tip := "Feed pets in the Nest or tap them on the farm." if food_tab else "All selects your full stock. Tap Sell to complete the sale."
 	label(feedback if feedback!="" else tip,top+Vector2(484,508),18,GOLD if feedback else CREAM)
 
 func nest_button() -> Rect2:
@@ -807,13 +791,16 @@ func nest_rect(x: float,y: float,w: float,h: float) -> Rect2:
 	return Rect2(gear_area().position+Vector2(x,y),Vector2(w,h))
 
 func egg_button(i: int) -> Rect2:
-	return nest_rect(46,168+i*119,390,103)
+	return nest_rect(38,158+i*53,418,49)
 
 func hatch_button() -> Rect2:
 	return nest_rect(72,330,340,64)
 
 func feed_button() -> Rect2:
-	return nest_rect(524,374,386,64)
+	return nest_rect(509,374,192,57)
+
+func train_button() -> Rect2:
+	return nest_rect(709,374,223,57)
 
 func name_button() -> Rect2:
 	return nest_rect(605,284,224,53)
@@ -822,12 +809,16 @@ func browse_button(i: int) -> Rect2:
 	return nest_rect(520+332*i,189,62,60)
 
 func shop_link() -> Rect2:
-	return nest_rect(46,425,390,57)
+	return nest_rect(38,425,204,57)
+
+func feed_all_button() -> Rect2:
+	return nest_rect(252,425,204,57)
 
 func show_nest(value: bool) -> void:
 	if value:
 		nest_requested.emit()
 	nest_open = value
+	confirming = ""
 	rename_box.hide()
 	reset_inputs()
 	feedback = ""
@@ -838,12 +829,6 @@ func show_nest(value: bool) -> void:
 func _process(delta: float) -> void:
 	if inventory==null:
 		return
-	if hearts>0:
-		hearts = maxf(0,hearts-delta)
-		if hearts==0:
-			buddy.emoting = false
-			buddy.queue_redraw()
-		queue_redraw()
 	if fade>0:
 		var prev := fade
 		fade = maxf(0,fade-delta/1.25)
@@ -855,20 +840,27 @@ func _process(delta: float) -> void:
 	nest_time += delta
 	reveal = maxf(0,reveal-delta)
 	var left := inventory.hatch_left(Time.get_unix_time_from_system())
-	if left != last_timer or nest_open:
+	if left != last_timer or nest_open or management.page!="":
 		last_timer = left
 		queue_redraw()
 
 func nest_do(action_name: String, value: String="") -> void:
 	var count: int = inventory.nest.pets.size()
+	confirming = ""
 	feedback = inventory.nest_action(action_name,value)
 	if feedback.is_empty():
 		if inventory.nest.pets.size()>count:
 			feedback = "Welcome, %s!" % inventory.companion().name
 			reveal = 1.1
+		elif action_name=="feed_all":
+			feedback = "All pets fed for today!"
 		elif action_name=="feed":
-			feedback = "%s grew up!" % inventory.companion().name
+			feedback = "%s is fed for today!" % inventory.companion().name
 			reveal = 0.6
+		elif action_name=="start":
+			feedback = "Incubating "+Progress.SPECIES[value]
+		elif action_name=="upgrade":
+			feedback = inventory.skill_text(inventory.companion())
 		elif action_name=="rename":
 			rename_box.hide()
 		traded.emit()
@@ -888,15 +880,28 @@ func nest_press(pos: Vector2) -> void:
 		elif not rename_box.get_rect().has_point(pos):
 			rename_box.hide()
 		return
+	if feed_all_button().has_point(pos):
+		nest_do("feed_all")
+		return
 	if shop_link().has_point(pos):
 		show_nest(false)
 		show_shop(true)
-		egg_tab = true
+		food_tab = true
 		return
 	if inventory.nest.egg=="":
-		for i in 2:
+		for i in Progress.EGGS.size():
 			if egg_button(i).has_point(pos):
-				nest_do("start",Progress.EGGS[i])
+				var kind: String = Progress.EGGS[i]
+				var index := inventory.pet_index(kind)
+				if index>=0:
+					inventory.nest.active = index
+					confirming = ""
+					feedback = ""
+				elif confirming==kind or inventory.gold()<Economy.UNLOCK[kind]:
+					nest_do("start",kind)
+				else:
+					confirming = kind
+					feedback = "Unlock %s for %d Gold?" % [Progress.SPECIES[kind],Economy.UNLOCK[kind]]
 				return
 	elif hatch_button().has_point(pos):
 		nest_do("hatch")
@@ -904,9 +909,19 @@ func nest_press(pos: Vector2) -> void:
 	var pet := inventory.companion()
 	if pet.is_empty():
 		return
-	if feed_button().has_point(pos) and not pet.grown:
+	if feed_button().has_point(pos):
 		nest_do("feed")
+	elif train_button().has_point(pos) and inventory.training_cost(pet)>0:
+		if confirming=="upgrade" or inventory.gold()<inventory.training_cost(pet):
+			nest_do("upgrade")
+		else:
+			confirming = "upgrade"
+			var next := pet.duplicate()
+			next.training += 1
+			feedback = "Next  ·  "+inventory.skill_text(next)
 	elif name_button().has_point(pos):
+		confirming = ""
+		feedback = ""
 		rename_box.text = pet.name
 		rename_box.position = nest_rect(572,214,290,56).position
 		rename_box.size = Vector2(290,56)
@@ -924,8 +939,8 @@ func draw_nest_button() -> void:
 	var title := "Nest"
 	if egg!="":
 		title = "Ready!" if last_timer<=0 else "Nest  %ds" % last_timer
-	elif inventory.nest.gifts.size()>0:
-		title = "Nest  ·  %d" % inventory.nest.gifts.size()
+	elif inventory.nest.pets.any(func(p): return not inventory.fed(p)):
+		title = "Feed pets"
 	panel(btn,FILL,GREEN if egg!="" and last_timer<=0 else GOLD)
 	Art.icon(self,egg if egg!="" else Progress.EGGS[0],btn.position+Vector2(30,29),2.4)
 	label(title,btn.get_center()+Vector2(19,0),21)
@@ -935,42 +950,48 @@ func draw_nest() -> void:
 	panel(gear_area())
 	var top := gear_area().position
 	journal_line("Nest",top+Vector2(36,54),CREAM,31)
-	label(feedback,top+Vector2(510,42),20,GOLD)
+	label(feedback if feedback!="" else "%d Gold    ·    %d Pet Food    ·    Meals reset at 6 AM" % [inventory.gold(),inventory.counts[Progress.FOOD]],top+Vector2(510,42),19,GOLD)
 	panel(close_button(),Color("60333b"))
 	label("×",close_button().get_center(),29)
 	for i in 2:
 		panel(nest_rect(22+474*i,84,450,422),Color("403043"),Color("79584e"))
-	label("Incubator",top+Vector2(244,116),24,GOLD)
+	var heat := inventory.nest_heat(Time.get_unix_time_from_system())
+	var heating: bool = heat>0 and (inventory.nest.egg=="" or last_timer>0)
+	label("Cindercub  ·  +%d%% speed" % heat if heating else "Unlock pets",top+Vector2(244,116),22,GOLD)
 	var egg: String = inventory.nest.egg
 	if egg=="":
 		var seconds := inventory.incubation_time()
 		label("First hatch is instant" if seconds==0 else "Hatch time  ·  %ds" % seconds,top+Vector2(244,145),17)
-		for i in 2:
+		for i in Progress.EGGS.size():
 			var kind: String = Progress.EGGS[i]
-			var stock := inventory.egg_stock(kind)
+			var owned := inventory.pet_index(kind)>=0
 			var box := egg_button(i)
-			panel(box,Color("22594f") if stock else DARK,GREEN if stock else Color("796476"))
-			Art.icon(self,kind,box.position+Vector2(46,52),4.5)
-			var verb := "Hatch" if seconds==0 else "Incubate"
-			journal_line(("%s %s" % [verb,Progress.SPECIES[kind]]) if stock else Progress.NAMES[kind],box.position+Vector2(90,31),CREAM,20)
-			var detail := "Free starter" if kind in inventory.nest.gifts else "In inventory"
-			journal_line("%s  ·  %d available" % [detail,stock],box.position+Vector2(90,59),GOLD,17)
-			journal_line("Sunroot  ·  Watering boost" if i==0 else "Berrybean  ·  Faster hatching",box.position+Vector2(90,84),CREAM,16)
+			panel(box,Color("22594f") if owned else DARK,GOLD if confirming==kind else (GREEN if owned else Color("796476")))
+			Art.icon(self,kind,box.position+Vector2(32,25),2.5)
+			journal_line(Progress.SPECIES[kind],box.position+Vector2(66,21),CREAM,17)
+			journal_line(Progress.JOBS[kind],box.position+Vector2(66,41),GOLD,15)
+			var cost: int = Economy.UNLOCK[kind]
+			var caption := "Owned" if owned else ("Confirm" if confirming==kind else "Unlock")
+			if not owned:
+				caption += "  ·  %d G" % cost
+			label(caption,box.position+Vector2(330,25),17,GREEN if owned else GOLD)
 	else:
 		var left := inventory.hatch_left(Time.get_unix_time_from_system())
 		Art.icon(self,egg,top+Vector2(244+sin(nest_time*8)*3,218),8)
 		label(Progress.NAMES[egg],top+Vector2(244,303),20)
 		shop_choice(hatch_button(),"Hatch now" if left==0 else "Ready in %ds" % left,left==0)
-	shop_choice(shop_link(),"Egg shop",false)
+	shop_choice(shop_link(),"Buy Pet Food",false)
+	var meals := inventory.hungry().size()
+	shop_choice(feed_all_button(),"Feed All  ·  %d" % meals if meals else "All Fed",meals>0 and meals<=inventory.counts[Progress.FOOD])
 	var pet := inventory.companion()
 	var center := top+Vector2(717,0)
 	if pet.is_empty():
 		label("Your companion",center+Vector2(0,116),24,GOLD)
 		FriendArt.portrait(self,Progress.EGGS[0],center+Vector2(0,264),5,nest_time)
-		label("Choose an egg to meet",center+Vector2(0,329),21)
+		label("Unlock an egg to meet",center+Vector2(0,329),21)
 		label("your first friend.",center+Vector2(0,359),21)
 		return
-	label("Companion   %d / %d" % [inventory.nest.active+1,inventory.nest.pets.size()],center+Vector2(0,116),23,GOLD)
+	label("Pet   %d / %d" % [inventory.nest.active+1,inventory.nest.pets.size()],center+Vector2(0,116),23,GOLD)
 	if inventory.nest.pets.size()>1:
 		for i in 2:
 			shop_choice(browse_button(i),"‹" if i==0 else "›",false)
@@ -979,95 +1000,22 @@ func draw_nest() -> void:
 		if reveal>0.78:
 			Art.icon(self,pet.kind,center+Vector2(bounce,196),6)
 		else:
-			FriendArt.portrait(self,pet.kind,center+Vector2(0,240-absf(bounce)),4.6 if pet.grown else 3.8,nest_time)
+			FriendArt.pet_pose(self,pet,center+Vector2(0,240-absf(bounce)),4.6 if pet.grown else 3.8,nest_time,not inventory.fed(pet))
 		if reveal>0:
 			for i in 9:
 				var at := center+Vector2(0,196)+Vector2.from_angle(i*TAU/9.0)*(97-40*reveal)
 				draw_rect(Rect2(at,Vector2.ONE*5*reveal),GOLD)
 		label(pet.name,center+Vector2(0,262),18 if pet.name.length()>10 else 22)
 	shop_choice(name_button(),"Save name" if rename_box.visible else "Rename",rename_box.visible)
-	var species: String = Progress.SPECIES[pet.kind]
-	label(("Adult " if pet.grown else "Baby ")+species,center+Vector2(0,355),18)
-	if not pet.grown:
-		var food: String = Progress.FOOD[pet.kind]
-		shop_choice(feed_button(),"Feed 1 %s   ·   Owned %d" % [Progress.NAMES[food],inventory.counts[food]],inventory.counts[food]>0)
-	else:
-		label("Helping on the farm",center+Vector2(0,403),21,GREEN)
-	var bonus := "+%d points to watering" % Economy.DEWBUN_POINTS if pet.kind==Progress.EGGS[0] else "New eggs hatch %ds sooner" % Economy.WARMTH_SECONDS
-	label(("Active  ·  " if pet.grown else "After feeding  ·  ")+bonus,center+Vector2(0,470),17,GOLD)
-
-func buddy_point(height: float) -> Vector2:
-	return buddy.get_global_transform_with_canvas() * Vector2(0,-height-buddy.hop)
-
-func buddy_hit(pos: Vector2) -> bool:
-	var center := buddy_point(26 if inventory.companion().grown else 20)
-	return pos.distance_to(center)<=36 or (not inventory.companion().grown and not buddy.emoting and fmod(buddy.clock,8)<3 and pos.distance_to(buddy_point(65))<=22)
-
-func show_pet_menu(value: bool) -> void:
-	pet_menu = value
-	reset_inputs()
-	if value:
-		pet_opened.emit()
-	get_parent().get_parent().set_physics_process(not value)
-	queue_redraw()
-
-func pet_panel() -> Rect2:
-	var anchor := buddy_point(0)
-	var extent := Vector2(296,114)
-	var y := anchor.y-213
-	if y < inset.y+140:
-		y = anchor.y+25
-	var at := Vector2(anchor.x-148,y)
-	return Rect2(at.clamp(inset,Vector2(size.x-inset.x,bar_rect().position.y-10)-extent),extent)
-
-func pet_option(i: int) -> Rect2:
-	return Rect2(pet_panel().position+Vector2(10+141*i,43),Vector2(135,61))
-
-const PIXEL_HEART := [
-	".###...###.",
-	"#HHH#.#RRR#",
-	"#HWWR#RRRR#",
-	"#HWRRRRRRR#",
-	"#RRRRRRRRD#",
-	".#RRRRRRD#.",
-	"..#RRRRD#..",
-	"...#RRD#...",
-	"....#D#....",
-	".....#....."]
-const HEART_INK := {"#":"64203d","H":"ff94af","R":"ff426c","D":"c72056","W":"fff4e3"}
-
-func heart_icon(at: Vector2, px: float) -> void:
-	FriendArt.pixels(self,PIXEL_HEART,HEART_INK,(at-Vector2(5.5,5)*px).round(),px)
-
-func draw_hearts() -> void:
-	var t := 1.0-hearts/HEART_TIME
-	var px := (3.2+0.45*sin(t*PI*5))*smoothstep(0,0.12,t)*(1.0-smoothstep(0.75,1,t))
-	var player := ranger.get_global_transform_with_canvas().origin
-	var zoom := buddy.get_global_transform_with_canvas().get_scale().y
-	var above := player-Vector2(0,121*zoom)
-	var other := buddy_point(79 if inventory.companion().grown else 67)
-	if above.distance_to(other)<42:
-		above.x += 19
-		other.x -= 19
-	for pt in [above,other]:
-		heart_icon(pt+Vector2(sin(t*TAU)*3,-t*34),px)
-
-func draw_pet_menu() -> void:
-	var pet := inventory.companion()
-	var r := pet_panel()
-	panel(r)
-	label(pet.name,r.position+Vector2(148,23),19)
-	var left := pet_option(0)
-	var right := pet_option(1)
-	panel(left,Color("813553"),Color("ff97ad"))
-	heart_icon(left.get_center()-Vector2(28,0),2.5)
-	label("Pet",left.get_center()+Vector2(18,0),21)
-	var food: String = Progress.FOOD[pet.kind]
-	var available: bool = not pet.grown and inventory.counts[food]>0
-	panel(right,Color("275c54") if available else DARK,GREEN if available else Color("877164"))
-	Art.icon(self,food,right.get_center()-Vector2(42,0),2)
-	label("Feed",right.get_center()+Vector2(16,-10),19)
-	label("Full" if pet.grown else "1 "+Progress.NAMES[food],right.get_center()+Vector2(16,12),14,GREEN if available else CREAM)
+	var full := inventory.fed(pet)
+	label("Lv. %d  ·  %s" % [inventory.pet_level(pet),"Fed today" if full else "Sleeping"],center+Vector2(0,355),18,GREEN if full else GOLD)
+	shop_choice(feed_button(),"Fed" if full else "Feed  ·  %d left" % inventory.counts[Progress.FOOD],not full and inventory.counts[Progress.FOOD]>0)
+	var price := inventory.training_cost(pet)
+	var upgrade := "Max training"
+	if price>0:
+		upgrade = ("Confirm" if confirming=="upgrade" else "Upgrade")+"  ·  %d G" % price
+	shop_choice(train_button(),upgrade,price>0 and inventory.gold()>=price)
+	label(inventory.skill_text(pet),center+Vector2(0,467),18,GOLD)
 
 func clock_area() -> Rect2:
 	return Rect2(task_header().position+Vector2(209,0),Vector2(171,64))

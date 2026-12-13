@@ -134,25 +134,7 @@ func run() -> void:
 	check(fresh.held()==Progress.BERRY and fresh.counts[Progress.BERRY_SEED]==0,"No seed return")
 	fresh.tend(0,131)
 	check(fresh.counts[Progress.BERRY]==2 and fresh.harvest_types()==1 and not fresh.complete(3),"Harvest two species, not two items")
-	var old := path+".legacy"
-	var example := '{"manual":false,"planted":[1797104514,1797104511,1797104512,1797104506],"roots":8,"seeds":2,"version":1}'
-	var file := FileAccess.open(old,FileAccess.WRITE)
-	file.store_string(example)
-	file.close()
-	var migrated := Progress.new(path+".new",old)
-	migrated.restore()
-	check(migrated.crops.count(Progress.ROOT)==4 and migrated.planted[3]==1797104506,"Legacy crop times")
-	check(migrated.counts[Progress.ROOT]==8 and migrated.counts[Progress.ROOT_SEED]==2 and migrated.counts[Progress.BERRY_SEED]==3,"Legacy counts")
-	check(migrated.complete(0) and migrated.harvest_types()==1 and migrated.done_count()==1,"Legacy tasks")
-	migrated.select_slot(1)
-	migrated.tend(2,1797104612)
-	migrated.tend(2,1797104613)
-	migrated.tend(2,1797104614)
-	check(migrated.save() and FileAccess.get_file_as_string(old)==example,"Legacy file untouched")
-	var reload := Progress.new(path+".new",old)
-	reload.restore()
-	check(reload.crops[2]==Progress.BERRY and reload.counts[Progress.BERRY_SEED]==2 and reload.done_count()==3,"No repeat starter grant")
-	for filename in [path,path+".backup",old,path+".new"]:
+	for filename in [path,path+".backup"]:
 		DirAccess.remove_absolute(filename)
 	print("INVENTORY TESTS: %d checks, %d failures" % [totals,failures])
 	quit(1 if failures else 0)

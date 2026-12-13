@@ -2,25 +2,32 @@
 
 ## Oynanabilir bölüm · 13 Aralık 2026
 
-**Nest** ekranının solunda tek kuluçka yeri, sağında aktif dost bulunur. İlk seçim serbesttir. Ücretsiz yumurtalar yuvada tutulur ve envanter yuvası kullanmaz. İki başlangıç türünden birer tane verilir. Aynı tür satın alınmışsa önce ücretsiz olan kullanılır. İlk yavru hemen çıkar. Sonraki yumurtalar süre dolunca oyuncunun Hatch now dokunuşunu bekler.
+**Nest** ekranında temel türler bir kez Gold karşılığında açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra Hatch now ile açılır. Özel savaş petleri ileride han müşterilerinden elde edilecek.
 
-| Tür | İlk öğün | Aktif yetişkinin katkısı |
+| Tür | Açma bedeli | Görev ve bonus |
 | --- | --- | --- |
-| Dewbun | 1 Sunroot | Elle sulamaya 5 yüzde puan ekler. |
-| Cindercub | 1 Berrybean | Yeni kuluçkalardan 6 saniye düşer. |
+| Dewbun | 30 Gold | Sulamaya 5 yüzde puan ekler. |
+| Cindercub | 25 Gold | Incubation görevinde kuluçkayı %25 hızlandırır. |
+| Pippo | 35 Gold | Çantasındaki tohumlarla ekim yapar. |
+| Figgy | 50 Gold | Olgun ürünü kendi çantasında tutar. |
+| Miso | 60 Gold | Figgy’den tek seferde en fazla dört ürün alıp ev önündeki sandığa taşır. |
 
-Çiftlikte aktif dosta dokunarak Pet veya Feed seçilir. Pet iki karakterin üzerinde kalp gösterir. Sevgi puanı, bonus veya kaynak değişimi yoktur. Feed ve Nest aynı besleme kuralını kullanır. Yavru, istediği ürünü balonda gösterir. Tek besleme onu büyütür. Oklar aktif dostu değiştirir. Aynı türden birden fazla dostun adı ve büyümesi bağımsızdır. Yeni çıkan yavru aktif olur. Önceki dostun katkısı yeni işlemlere uygulanmaz. Daha önce sulanan ürünlerin ve başlayan kuluçkaların bitişi korunur.
+**Pets → Farm** ekranında yavru ve yetişkinler çalışabilir. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy atanmadıysa oyuncu hasat eder. Atandıysa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Atama, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Atamayı kaldırmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
+
+**Delivery** için Miso atandığında sandıkta bekler. Figgy ürün topladığında yola çıkar. Tek yön dört saniyedir. Heybe dolmasa da ürünü teslim eder. Figgy görevden alınsa bile yüklü Miso teslimatı tamamlar. Oyuncu Figgy’nin çantasından elle de ürün alabilir.
+
+Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da petler uyur. Feed bir Pet Food harcar ve yavruyu ilk öğününde büyütür. Feed All yalnızca aç petleri besler. Yetersiz mama varsa tek tek besleme yapılabilir. Yetişkin bonusu görevden ve yuvadaki seçimden bağımsızdır, aynı türden bir kez uygulanır.
 
 ## İlerisi için taslak
 
-Aşağıdaki görev atama, savaş ve evrim fikirleri henüz oyuna eklenmedi.
+Aşağıdaki ek görevler, savaş ve evrim fikirleri henüz oyuna eklenmedi.
 
 ## Yumurtadan yetişkinliğe
 
-1. **Yumurta.** İlk iki tür bellidir. Yumurtanın deseninden yavrunun özelliği anlaşılır. Dükkân temel türleri satar. Gezginler yeni türler getirir.
-2. **Yavru.** Çatlayınca isim verilir. İlk yavru oyuncunun peşinden tarhına gelir. Sevdiği bitkiyi düşünce balonunda gösterir. İlk besleme kısa bir büyüme animasyonunu tetikler.
-3. **Yetişkin.** Tek dokunuşla görev seçilir. Görevi değiştirirken şimdiye kadar kazandığı deneyim korunur. Bir yaratık aynı anda tek yerde çalışır.
-4. **Evrim.** İlk örnekte yetişkin Dewbun yeterli deneyim kazanınca ve yol açılınca evrim önizlemesi belirir. Oyuncu onayladığında aynı isim ve kulak deseni korunur. Önceden bir tarhı sularken artık yan yana iki tarhı sulayabilir. Daha büyük sayı yanında sahnede görünür bir yenilik kazanır.
+1. **Yumurta.** İlk beş tür bellidir. Yumurtanın deseninden yavrunun özelliği anlaşılır. Temel türler Nest ekranında açılır. Han müşterileri özel yumurtalar getirir.
+2. **Yavru.** Çatlayınca isim verilir. Yavru atandığı tarhların yanında görünür. Acıkınca uyur. İlk besleme kısa bir büyüme animasyonunu tetikler.
+3. **Yetişkin.** Tek dokunuşla görev seçilir. Görevi değiştirirken satın alınan yükseltmeler korunur. Bir yaratık aynı anda tek yerde çalışır.
+4. **Evrim.** İlk örnekte yetişkin Dewbun 5. seviyeye ulaşınca ve yol açılınca evrim önizlemesi belirir. Oyuncu onayladığında aynı isim ve kulak deseni korunur. Önceden bir tarhı sularken artık yan yana iki tarhı sulayabilir. Daha büyük sayı yanında sahnede görünür bir yenilik kazanır.
 
 **Seviye** temel gücü, **yemek** sıradaki işin avantajını, **evrim** kalıcı bir davranış değişikliğini temsil etsin. İlk denemede ayrı bir sadakat puanı, genetik kalite ve rastgele kişilik sistemi gerekmiyor.
 
@@ -31,7 +38,7 @@ Aşağıdaki tablo yatkınlıkların esnek olduğu seçeneği örnekliyor. Göre
 | Tür ve kaynağı | Görünüşü | Evdeki davranışı | Seferdeki davranışı |
 | --- | --- | --- | --- |
 | **Dewbun** · İlk yumurta | Su damlası gibi sarkan kulakları olan tavşan | Kulağında biriktirdiği suyu tarha silkeler. | Su baloncuğuyla en zayıf ekip arkadaşını korur. |
-| **Cindercub** · İkinci yumurta | Köz kuyruklu küçük bir ayı | Kuluçka yuvasını ısıtır. | Sert kabuklu rakiplerin savunmasını düşürür. |
+| **Cindercub** · İkinci yumurta | Köz kuyruklu küçük bir ayı | Yuvanın bahçesinden yumurtaları ısıtır. | Sert kabuklu rakiplerin savunmasını düşürür. |
 | **Mossbell** · Mara’nın yumurtası | Sırtı yosunlu, çan taşıyan minik kaplumbağa | Çanını sallayarak olgun ürünleri sepete toplar. | Çan sesiyle zehir etkisini aralıklı temizler. |
 
 Dewbun mağaraya giderse tarla kendi hızında büyür. Sulama büyümeyi hızlandırır. Mossbell evden ayrılırsa olgun ürünler oyuncu dönene kadar dalında kalır. Böylece en sevilen yaratığı yanında götürmenin anlaşılır bir bedeli olur.
@@ -48,20 +55,20 @@ Dewbun mağaraya giderse tarla kendi hızında büyür. Sulama büyümeyi hızla
 
 | Besin | Çiğ kullanımı | Pişmiş kullanım |
 | --- | --- | --- |
-| Sunroot | Bir çalışma dönemini besler. İlk büyüme için de kullanılır. | Mooncap ile Lantern Broth olur. Bir seferlik zehir direnci verir. |
-| Berrybean | Sonraki sefer için küçük bir hız artışı verir. | İki tanesi Berry Fizz olur. Bir antrenmanın deneyim kazancını artırır. |
+| Sunroot | Tarım geliri sağlar. | Mooncap ile Lantern Broth olur. Bir seferlik zehir direnci verir. |
+| Berrybean | Sonraki sefer için küçük bir hız artışı verir. | İki tanesi Berry Fizz olur. |
 
 Kalıcı özellik artışı istenirse her türün **ilk kez** sevdiği tarifi yemesi küçük bir özellik açabilir. Örneğin Dewbun ilk Berry Fizz sonrasında ilk koruma baloncuğunu daha erken çıkarır. Tekrar yemek yalnızca geçici etki verir. İlk denemede bu seçenek kapalı tutulabilir.
 
 ## Antrenman ve çevrimdışı ilerleme
 
-- Yemliği toplu doldur. Deneme hesabında bir Sunroot yarım saat antrenman sağlar. Dört Sunroot ile iki saatlik antrenman planlanır. Yaratık sefer için çağrılırsa o ana kadarki deneyim ve kalan beslenme süresi korunur.
+- Yemliği toplu doldur. Deneme hesabında bir Sunroot yarım saat antrenman sağlar. Dört Sunroot ile iki saatlik antrenman planlanır. Yaratık sefer için çağrılırsa kalan beslenme süresi korunur.
 - Yemsiz kalan yaratık dinlenir. Ölüm, seviye kaybı, hastalık veya kaçma yok. Oyuncu her zaman onu temel sefere çağırabilir. Eğitim ilerlemesi oyuncuyu sefer için bekletmez.
 - Çiftlik çalışanlarının ve kampın stoklarını ayrı göster. Ayrılmamış ürünler otomatik harcanmaz. Yardımcı yorulursa tarla normal hızda büyümeye devam eder.
 - Oyuncu en son temizlediği güvenli kata tekrar seferi kurabilir. İlk kez geçilecek katları kendi başlatır. Çevrimdışıyken yeni hikâye sahneleri otomatik geçilmez.
 - Deneme için çevrimdışı üretim üst sınırı 8 saat. Yeterli yem, ekili tarh, menü stoğu veya ayrılmış süre daha erken biterse ilgili iş o noktada durur. Buna rağmen kalan işleri ayrı ayrı hesapla.
 
-**Örnek dönüş ekranı** — Oyuncu dört Sunroot ile bir yaratığı eğitime bırakıp altı saat sonra gelir. “Cindercub trained for 2h, then took a nap.” Altında kazanılan deneyim, tarlanın durumu ve “Refill” ile “Send on a run” seçenekleri görünür.
+**Örnek dönüş ekranı** — Oyuncu dört Sunroot ile bir yaratığı eğitime bırakıp altı saat sonra gelir. “Cindercub trained for 2h, then took a nap.” Altında petin seviyesi, tarlanın durumu ve “Refill” ile “Send on a run” seçenekleri görünür.
 
 ## Çiftlikte karakter kontrolü
 

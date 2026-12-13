@@ -9,6 +9,12 @@ Sabah çiftliğe döndüğünde dün yumurtadan çıkardığın yaratığı ilk 
 
 **Ana öneri** — Yaratık yetiştiriciliği oyunun merkezinde olsun. Tarla neyle besleyeceğini, zindan nerelere ulaşacağını, han da sırada kimi yetiştireceğini belirlesin.
 
+## Gold ile ilerleme
+
+Oyuncu ilk ürünlerini elle yetiştirip satar. İlk kazancıyla ekim ve sulamayı petlere devredebilir. Sonra hasat ve taşımayı otomatikleştirir. Bir sonraki yatırım kararı çiftliğin ihtiyacına bağlıdır. Tarhlar boş bekliyorsa tohum tedariki, ürünler çantada birikiyorsa taşıma, ikisi de sorunsuzsa verim artışı değer kazanır.
+
+İleride han açıldığında oyuncu ürünün ne kadarını hemen satacağını, ne kadarını daha yüksek gelir getiren yemekler için ayıracağını seçebilir. Tekrarlanan işleri otomatikleştirirken bu kararları oyuncuda tut. [Ekonomi ve otomasyon planı](04-Han-ve-Ekonomi.md)
+
 | Çıkış fikri | Birleşimdeki işlevi | İlk denemede sadeleştirdiğimiz kısım |
 | --- | --- | --- |
 | Monster Ranch | Yumurtayı seç, yavruyu büyüt, görev ver, gelişimini izle. | Az sayıda, davranışından tanınan tür. |
@@ -25,7 +31,7 @@ Sabah çiftliğe döndüğünde dün yumurtadan çıkardığın yaratığı ilk 
 | Hanın üst katında oda, ortak kapı | Oyuncu ilk günden hanın içinde yaşar. | Müşteri kabul etmeyen hana neden girilebildiğini ve özel odaya nasıl geçileceğini anlatmak gerekir. |
 | Bitişik ev ve han, iki dış kapı | Oyuncunun kendi eşiği vardır. Han açıldığında aynı yapının başka bir bölümü canlanır. | İki giriş küçük ekranda kolayca ayırt edilmelidir. |
 
-**v0.9.1** · Soldaki evde yatak ve çıkış paspası kullanılabilir. Şömine ve sandık dekor olarak durur. Han kapalıdır.
+**v0.13.0** · Soldaki evde yatak ve çıkış paspası kullanılabilir. İçerideki şömine ve sandık dekor olarak durur. Evin önündeki sandık ortak envanteri açar. Han kapalıdır.
 
 **Öneri · İki kapılı tek bina.** Oyuncu ilk sabah küçük ev kapısından avluya çıkar. Evde yatağı, sandığı ve ilk yumurtası için bir sepet vardır. Yandaki büyük salonun kepenkleri kapalıdır. Oyuncu salonun kapısını incelerse “The inn will reopen when the road is safe.” yazısını görür. Yol açıldığında ilk müşteri büyük kapıya gelir. Evin girişi ve oyuncunun eşyaları yerinde kalır.
 
@@ -35,7 +41,7 @@ Sabah çiftliğe döndüğünde dün yumurtadan çıkardığın yaratığı ilk 
 
 **12 Aralık 2026 · Öneri.** Çiftlikteki taş kemerden geçince güvenli bir mağara salonuna giriyoruz. Burası hem pazar hem zindan lobisi. Oyuncu alışveriş yapmadan da doğrudan katlara inebilir.
 
-Solda gün ışığı alan bir kaya oyuğunda tohumcu, sağda sıcak fenerlerin altında yumurta satıcısı var. Ortadaki geniş merdivenlerin başında kat haritası asılı. Oyuncu merdivenleri seçince açık katları, o katta bulabileceği malzemeleri ve ekibini aynı ekranda görür. İlk kat baştan açıktır. Her yeni kat bir önceki geçilince açılır. Sefer sonunda “Back to Market” veya “Back to Farm” seçilebilir.
+Solda gün ışığı alan bir kaya oyuğunda tohumcu, sağda sıcak fenerlerin altında mama satıcısı var. Ortadaki geniş merdivenlerin başında kat haritası asılı. Oyuncu merdivenleri seçince açık katları, o katta bulabileceği malzemeleri ve ekibini aynı ekranda görür. İlk kat baştan açıktır. Her yeni kat bir önceki geçilince açılır. Sefer sonunda “Back to Market” veya “Back to Farm” seçilebilir.
 
 v0.6 sürümünde temel alışveriş çiftlikteki Shop düğmesiyle yapılır. İleride lobide yeni türler keşfedilebilir.
 
@@ -60,14 +66,14 @@ Süreler ve miktarlar deneme değerleri. Aşağıdaki sıra önce çiftliğe yö
 
 | Hedef zaman | Oyuncu eylemi | Ekranda görülen sonuç |
 | --- | --- | --- |
-| İlk dakika | İki başlangıç yumurtasından ilkini açar, yavruya isim verir. | Yavru en yakın boş tarhı koklar. İlk çatlama anında gerçekleşir. |
-| 1–3 dk | Sunroot eker, ilk hasadı yavruya verir. | Yavru büyür ve bir işi kendi başına yapmaya başlar. İlk ürün hızlı yetişir. |
+| İlk dakika | Sunroot ve Berrybean eker, ikisini de toplar. | First Steps ödülüyle 100 Gold kazanır. |
+| 1–3 dk | Nest’te Dewbun ve Pippo’yu açar, iki mama alır. | Sulama ve ekim için 69 Gold harcar, 31 Gold kalır. |
 | 3–5 dk | Kahraman giriş pazarından geçip merdivenlerden ilk kata iner. Savaş otomatik işler. | Döndüğünde bir tarhın sulandığını görür. Kat haritası üçüncü kattaki engeli gösterir. |
-| 5–8 dk | İlk kattan getirdiği kirişi takar. İkinci yumurtayı açar, yeni dostunu yetiştirir. | Antrenman sahası tamamlanır. Oyuncu isterse antrenmanı hemen kesip ekibiyle ikinci kata çıkar. |
+| 5–8 dk | İlk kattan getirdiği kirişi takar. Figgy için Gold biriktirir. | Antrenman sahası tamamlanır. Oyuncu isterse antrenmanı hemen kesip ekibiyle ikinci kata çıkar. |
 | 8–12 dk | İkinci kattan Mooncap getirir. Üçüncü katta yol bekçisini geçer. | Ticaret yolu açılır. Hanın salonu aydınlanır ve mutfak kullanılabilir hâle gelir. |
 | 12–15 dk | İlk siparişi tamamlar. | Mara yumurtasını gösterir. Sonraki hedef, oyuncunun verdiği bir karar olur. |
 
-**Başlangıç sandığı önerisi** — 2 belirli tür yumurtası, 6 Sunroot ve 3 Berrybean tohumu, 4 tarh, sabit çapa, seviye 1 sulama kabı, kılıç, kalkan, kask, göğüslük, eldiven ve bot. v0.5 sıfır Gold ile başlar. Dört tarım görevini tamamlayan oyuncu tek seferde 100 Gold alır. İlk üç katta tekrar gerektirmeden han açılabilsin. İlk özel yumurtaya para biriktirme fırsatı [ekonomi örneğinde](04-Han-ve-Ekonomi.md) gösteriliyor.
+**Başlangıç sandığı önerisi** — 6 Sunroot ve 3 Berrybean tohumu, 4 tarh, sabit çapa, seviye 1 sulama kabı, kılıç, kalkan, kask, göğüslük, eldiven ve bot. v0.5 sıfır Gold ile başlar. Dört tarım görevini tamamlayan oyuncu tek seferde 100 Gold alır. İlk üç katta tekrar gerektirmeden han açılabilsin. İlk özel yumurtaya para biriktirme fırsatı [ekonomi örneğinde](04-Han-ve-Ekonomi.md) gösteriliyor.
 
 ## İlk denemede ne yeterli?
 

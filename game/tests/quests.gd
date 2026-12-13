@@ -81,9 +81,9 @@ func run() -> void:
 	prior.levels.chestplate=2
 	prior.levels.helmet=2
 	prior.save()
-	var migrated := Progress.new(path)
-	migrated.restore()
-	check(migrated.new_reward==100 and migrated.gold()==200,"Previously upgraded gear triggers payout")
+	var resumed := Progress.new(path)
+	resumed.restore()
+	check(resumed.new_reward==100 and resumed.gold()==200,"Previously upgraded gear triggers payout")
 	var missing := Progress.new(path+"/missing")
 	missing.income.first_steps=100
 	missing.levels.watering_can=3

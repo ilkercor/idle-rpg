@@ -63,6 +63,7 @@ func run() -> void:
 	check(not h.sleep_prompt and s.dawn==base,"Cancel sleep")
 	var now := Time.get_unix_time_from_system()
 	s.tend(0,now)
+	s.income.first_steps=100
 	s.nest_action("start","dewbun_egg",now)
 	s.nest_action("start","cindercub_egg",now)
 	tap(f.get_canvas_transform()*Vector2(402,320))
@@ -92,6 +93,7 @@ func run() -> void:
 	check(not s.indoors,"Manual exit")
 	f.free()
 	var late:=Progress.new(path)
+	late.income.first_steps=100
 	late.dawn=10000
 	late.indoors=true
 	late.tend(0,10715)

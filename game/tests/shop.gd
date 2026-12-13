@@ -70,40 +70,31 @@ func run() -> void:
 	check(s.gold()==146 and s.counts.berrybean==0,"Sell all")
 	tap(h.shop_tab(1).get_center())
 	await process_frame
-	check(h.egg_tab and h.quantities==[1,1,1,1],"Eggs separate")
-	for i in [4,5]:
-		var before := s.gold()
-		tap(h.market_button(i).get_center())
-		check(s.gold()==before,"Egg confirmation")
-		tap(h.market_button(i).get_center())
-		await process_frame
-	check(s.gold()==46 and s.counts.dewbun_egg==1 and s.counts.cindercub_egg==1,"Eggs")
+	check(h.food_tab and h.quantities==[1,1,1,1,1],"Food separate")
+	check(h.shop_items()==[4] and h.GOODS[4]==Progress.FOOD,"No eggs listed")
+	for egg in Progress.EGGS:
+		check(s.trade(egg,1)=="Unknown item" and s.gold()==146,"Cannot trade basic eggs")
+	tap(h.quantity_button(4,2).get_center())
+	tap(h.market_button(4).get_center())
+	check(s.gold()==134 and s.counts.pet_food==6 and s.slots.has(Progress.FOOD),"Buy six meals")
 	tap(h.close_button().get_center())
 	check(not h.shop_open and f.is_physics_processing(),"Close")
 	tap(h.shop_button().get_center())
-	check(not h.egg_tab and h.quantities==[1,1,1,1] and h.confirming=="","Fresh farm view")
+	check(not h.food_tab and h.quantities==[1,1,1,1,1] and h.confirming=="","Fresh farm view")
 	for size in [Vector2i(1280,720),Vector2i(1600,720)]:
 		root.size=size
 		await process_frame
-		for i in 4:
+		for i in h.GOODS.size():
 			for j in 3:
 				var btn: Rect2=h.quantity_button(i,j)
 				check(h.market_card(i).encloses(btn) and not btn.intersects(h.market_button(i)),"Quantity fits")
-		for i in 6:
+		for i in h.GOODS.size():
 			check(h.gear_area().encloses(h.market_card(i)) and h.market_card(i).encloses(h.market_button(i)),"Shop hit targets")
 	f.free()
 	var loaded := Progress.new(path)
 	loaded.restore()
-	check(loaded.gold()==46 and loaded.counts==s.counts and loaded.slots==s.slots,"Restore")
-	var old: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
-	old.version=5
-	for egg in Progress.EGGS:
-		old.counts.erase(egg)
-		old.slots[old.slots.find(egg)]=""
-	old.spending={}
-	old.income={}
+	check(loaded.gold()==134 and loaded.counts==s.counts and loaded.slots==s.slots,"Restore")
 	var reborn := Progress.new(path)
-	check(reborn._load_data(old) and reborn.counts.dewbun_egg==0,"Upgrade save")
 	reborn.counts.sunroot_seed=0
 	reborn.counts.berrybean_seed=0
 	reborn.slots.fill("")

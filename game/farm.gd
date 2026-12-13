@@ -26,7 +26,7 @@ const INTEREST := [
 @onready var hud := $Overlay/HUD
 var field := Paths.new()
 var state := Progress.new()
-var friend := Companion.new()
+var stations := Companion.new()
 var hand := Hand.new()
 var beds := Beds.new()
 var route := PackedVector2Array()
@@ -48,16 +48,13 @@ func _ready() -> void:
 	beds.state = state
 	add_child(beds)
 	move_child(beds, 1)
-	friend.state = state
-	friend.visible = false
-	add_child(friend)
+	stations.state = state
+	stations.visible = false
+	add_child(stations)
 	add_child(hand)
 	hand.z_index = 1
 	hud.inventory = state
-	hud.buddy = friend
-	hud.ranger = hero
 	hud.pet_opened.connect(cancel)
-	hud.feed_requested.connect(feed_friend)
 	hud.traded.connect(refresh)
 	hud.nest_requested.connect(cancel)
 	hud.slot_chosen.connect(choose_slot)
@@ -69,7 +66,7 @@ func _ready() -> void:
 	hud.ground.connect(walk_to)
 	hud.manual = state.manual
 	set_room(state.indoors,false)
-	if state.migrated or state.new_reward > 0 or not FileAccess.file_exists(state.path):
+	if state.new_reward > 0 or not FileAccess.file_exists(state.path):
 		persist()
 	update_prompt()
 	get_viewport().size_changed.connect(frame_camera)
@@ -154,14 +151,6 @@ func closest_bed() -> int:
 			chosen = i
 	return chosen
 
-func feed_friend() -> void:
-	var error := state.nest_action("feed")
-	if error.is_empty():
-		refresh()
-		tell("%s grew up!" % state.companion().name)
-	else:
-		tell(error)
-
 func near_nest() -> bool:
 	return hero.position.distance_to(Vector2(1224,552))<108
 
@@ -186,6 +175,11 @@ func near_action() -> void:
 
 func walk_to(screen_point: Vector2) -> void:
 	var world := get_canvas_transform().affine_inverse() * screen_point
+	if not state.indoors:
+		var index := stations.pet_at(world)
+		if index>=0 or Companion.CHEST.has_point(world):
+			hud.management.open("bag" if index>=0 else "chest",index)
+			return
 	if not state.manual or (state.indoors and (Cabin.BED.has_point(world) or Cabin.DOOR.has_point(world))) or (not state.indoors and INTEREST[0][0].has_point(world)):
 		request_target(world)
 
@@ -302,7 +296,6 @@ func _physics_process(delta: float) -> void:
 				elif destination_text != "":
 					tell(destination_text)
 				cancel()
-	friend.follow(hero.position,delta)
 	animate(hero.position - prev,delta)
 	frame_camera()
 	update_prompt()
@@ -410,8 +403,7 @@ func set_room(inside: bool, change: bool=true) -> void:
 		hero.position = Cabin.ENTRY-Vector2(0,80)
 	elif change:
 		hero.position = HOME
-	friend.last = -1
-	friend.follow(hero.position,0)
+	stations.visible = not inside
 	direction = 0
 	animate(Vector2.ZERO,0)
 	frame_camera()
@@ -432,8 +424,24 @@ func sleep_now() -> void:
 		tell("Could not save. Time unchanged.")
 	update_prompt()
 
-func _process(_delta: float) -> void:
-	update_time(Time.get_unix_time_from_system())
+var harvest_delay := 0.0
+
+func _process(delta: float) -> void:
+	var now := Time.get_unix_time_from_system()
+	update_time(now)
+	if state.advance_delivery(delta):
+		refresh()
+	harvest_delay -= delta
+	if harvest_delay<=0:
+		harvest_delay = 0.5
+		if state.collect_ready(now):
+			refresh()
+			if state.new_reward>0:
+				tell(state.reward_notice())
+	if not state.field_events.is_empty():
+		if not state.indoors:
+			stations.play_work(state.field_events)
+		state.field_events.clear()
 
 func update_time(now: float) -> void:
 	var h := state.hour(now)
