@@ -1,0 +1,70 @@
+# Karar günlüğü
+
+**12 Aralık 2026 · İlk proje görüşmesi**
+
+## Kesinleşen proje çerçevesi
+
+| Kayıt | Karar | Dayanak |
+| --- | --- | --- |
+| K01 | Proje klasörü IdleRPG. Mağaza adı daha sonra seçilecek. | Proje başlangıç talebi |
+| K02 | İlk motor kararı Solar2D ve Lua idi. K11 ile değişti. Android önceliği ve ardından iOS sırası sürüyor. | Teknik ve platform tercihi |
+| K03 | Hedef pazar ABD. Oyuncuya gösterilen metinler İngilizce. | Pazar ve dil tercihi |
+| K04 | Kaliteli 2D pixel art. Kod, tasarım, görseller ve animasyonlar AI ile üretilecek. | Üretim tercihi |
+| K05 | Ücretsiz oynanış, oyun içi satın almalar ve isteğe bağlı ödüllü reklamlar. | Gelir modeli tercihi |
+| K06 | İlk aşama fikir geliştirme ve Markdown belgeleriyle sınırlıydı. Teknik hazırlığa geçiş K10’da kayıtlı. | İlk aşamanın kapsamı |
+| K07 | Çiftlikte karakteri sanal joystick ile yönetmek veya hedefe dokunup işi otomatik yaptırmak mümkün olacak. Oyuncu ayarlardan iki mod arasında geçiş yapabilecek. | 12 Aralık 2026 · Oyuncu kendi oynama tarzını seçebilsin. |
+| K08 | İlk Android sürümünde oyun ve menüler yatay ekranda (Landscape) tasarlanacak. | 12 Aralık 2026 · Çiftliği geniş bir kadrajda göstermek ve iki kontrol moduna da yer açmak. |
+| K09 | Oyuncu kendi arsasında başlar. Zindanın ilk katına hemen girilebilir. Antrenman sahası başlangıçta inşaat hâlindedir. | 12 Aralık 2026 · Başlangıç arsası için oyuncu tercihi. [İlk oturum](02-Oyun-Konsepti.md) ve [sahne düzeni](06-Gorsel-Tasarim.md) güncellendi. |
+| K10 | Genel konsept planlamasından teknik hazırlığa geçildi. Oyun bölüm bölüm tasarlanıp sınanacak. | 12 Aralık 2026 · [İlk çiftlik denemesi](07-Gelistirme-Standartlari.md) için kapsam önerisi hazırlandı. |
+| K11 | Godot 4.8 Stable (Apple Silicon), GDScript ve Compatibility ile ilk çiftlik denemesi oluşturuldu. K02’nin motor ve dil seçiminin yerini alır. | 12 Aralık 2026 · Izgarada yol bulma, sahne düzenleme ve otomatik test desteği. |
+| K12 | Çiftlikte seçili tohum ekilir. v0.2 denemesinde 9 yuvalı alt çubuk ve sol üstte katlanabilir First steps listesi kullanılıyor. | 12 Aralık 2026 · İki tohumla seçimin sonucunu göstermek ve [temel eylemleri](README.md) oyunu durdurmadan öğretmek. |
+| K13 | First steps tarım grubunun dört görevi toplam 100 Gold verir. İlerideki grupların ödülleri ayrı tutulur. | 12 Aralık 2026 · [Ekonomi](04-Han-ve-Ekonomi.md) içinde gelirin kaynağı ve harcamanın hedefi izlenebilsin. |
+| K14 | Karakter tüm araçlarını ve zırhını seviye 1 edinir. Aynı parça kalıcı olarak güçlenir. | 12 Aralık 2026 · Yeni eşyayla değiştirmeye gerek kalmadan uzun vadeli gelişim. Gold ile geliştirme v0.3 denemesidir. |
+| K15 | Kalıcı ekipman Gear sayfasında görüntülenip yükseltilir. Araçlar envanterde yer tutmaz. | 12 Aralık 2026 · Mevcut Gear ekranı yeterli bulundu. |
+| K16 | Her hasattan sonra ekim için çapalama gerekir. Sulama ürün başına bir kez, seviyeye bağlı yüzdelik süre avantajı verir. | 12 Aralık 2026 · Yaratık yardımı ileride aynı bonusu artırabilir. [Denge değerleri](04-Han-ve-Ekonomi.md) deneme amaçlıdır. |
+| K17 | Çapa sabit bir tarım aracıdır. Gear ekranında görünmez ve yükseltilemez. Zırh kask, göğüslük, eldiven ve bot olarak ayrı ayrı gelişir. | 12 Aralık 2026 · K14 ve K15’in kapsamı güncellendi. Her parçanın etkisi [ekonomide](04-Han-ve-Ekonomi.md) ayrı izlenir. |
+| K18 | Yapılan iş boyunca elde kullanılan araç veya ürün görünür. Eylem bittiğinde seçili yuva geri gelir. | 12 Aralık 2026 · Yuva seçimini değiştirmeden eylemi göstermek. İleride kılıç da aynı sistemi kullanacak. |
+| K19 | Kalkan Gear ekranında ayrı yükseltilir ve savunmaya eklenir. | 12 Aralık 2026 · Başlangıç seviyesi 1. |
+| K20 | Hasat yalnızca ürün verir. Farm Shop çiftlikten açılır. | 12 Aralık 2026 · Oyuncu fazlasını satıp temel tohum ve yumurta alabilsin. |
+| K21 | Farm sekmesinde alış ve satış yan yana, adet seçimi ortaktır. Yumurtalar Eggs sekmesinde yer alır. | 12 Aralık 2026 · Günlük işlemleri tek dokunuşla yapmak ve düğme sayısını azaltmak. |
+| K22 | Sol üstte tek Quests düğmesi var. First Steps tamamlanınca Gear Up açılır. Active ve Completed aynı menüde görünür. | 12 Aralık 2026 · K12’deki listeyi değiştirir. Önceki yükseltmeler de sayılır. |
+| K23 | Farm Shop her ürünün stok, birim fiyat, adet ve işlem toplamını birlikte gösterir. All tek ürünün adedini seçer. Satışı Sell tamamlar. | 12 Aralık 2026 · K21’deki ortak adet seçiminin yerini alır. Satış seçiliyken alış düğmeleri kullanılabilir. |
+| K24 | Yuva iki türden birer ücretsiz yumurtayla açılır. İlk çatlama anlık, sonraki kuluçkalar sürelidir. | 13 Aralık 2026 · İlk yavruya mağaza ve görev koşulu olmadan erişim. |
+| K25 | Her yavru ayrı kaydedilir. Tek aktif dost oyuncuyu izler ve büyüdüğünde kendi bonusunu verir. | 13 Aralık 2026 · [Besinler ve büyüme](03-Yaratiklar-ve-Oynanis.md) için ilk deneme. |
+| K26 | Çiftlikte dosta dokununca Pet ve Feed açılır. İki kalp yalnızca görsel geri bildirimdir. | 13 Aralık 2026 · Yuvadaki beslemeye çiftlikten de erişilir. |
+| K27 | Bir gün 12 gerçek dakika. Gün 06.00’da değişir. Yatakta onayla sabaha geçilir. | 13 Aralık 2026 · Çevrimdışı zaman ve uyku ekinlerle kuluçkaya işler. |
+
+K07 ile çiftlikteki kontrol seçimi kesinleşti. [Oynanış](03-Yaratiklar-ve-Oynanis.md) ve [mobil arayüz](06-Gorsel-Tasarim.md) belgelerinde iki modun ayrıntıları yer alıyor. Varsayılan mod hâlâ açık.
+
+## Kullanıcının önerdiği oyun yönü
+
+Bunlar ilk konseptin parçaları. Ayrıntılar tartışmaya açık.
+
+- **Çiftlik.** Çeşitli tohumlar ekilir. Ürünler yaratıkları besler, özelliklerine katkı verir ve tariflere girebilir.
+- **Yetiştirme.** Bazı yumurtalar dükkândan alınır. Yavrular büyütülür. Bazıları sulama ve hasada, bazıları zindana yatkındır. Evrim sistemi değerlendirilir.
+- **Antrenman.** Düzenli beslenen yaratıklar kendiliğinden seviye kazanabilir. Oyuncu istediği zaman onları sefere çağırabilir.
+- **Zindan.** Oyuncu önce kendisi ilerler. Katlar, otomatik savaş ve ekipman geliştirme birlikte değerlendirilir.
+- **Han.** Başta kapalıdır. Zindanda ilerleyince açılır. Kendi malzemelerimizden yemek ve içecek satarız. Özel müşteriler hizmet aldıktan sonra bize özel yumurtalar satabilir.
+- **Başlangıç.** Oyuncuya tohum, seviye 1 ekipman ve birkaç yumurta öneriliyor. İlk Gold, tarım görevleriyle kazanılır.
+
+## Açık kararlar ve öneriler
+
+| Öncelik | Soru | Şimdilik kullanılan örnek | Neyi etkiler? |
+| --- | --- | --- | --- |
+| 1 | Yaratığın görevi türüne mi bağlı, yetiştirme biçimine mi? | Tür yatkınlığı ve görev değiştirme | Her yaratık için gerekli davranış ve animasyon sayısı |
+| 2 | Zindanda kahraman hangi seferlere katılacak? | Yeni rotalarda kahraman, açılan katlarda bağımsız ekip | Oyunun ne kadar aktif oynanacağı |
+| 3 | Yemeğin etkisi kalıcı mı? | Geçici avantaj, seviye ve evrimle kalıcı gelişim | Hasadın değeri ve uzun vadeli güç dengesi |
+| 4 | Han ne zaman ve nasıl açılıyor? | Üçüncü kat sonrası yol yeniden açılıyor | İlk oturumun uzunluğu ve merak duygusu |
+| 5 | Özel yumurtanın bedeli ne? | Oyun içi Gold, türü ve fiyatı önceden belli | Koleksiyonun erişilebilirliği ve gelir modeli |
+| 6 | İlk açılışta hangi kontrol modu seçili gelsin? | Dokunarak otomatik iş yapma | İlk öğretici ve ekranda görünen düğmeler |
+| 7 | Çiftlikte hangi kamera açısını kullanalım? | 12 Aralık 2026 · İki konsept incelendi. [Hafif yukarıdan klasik 2D](06-Gorsel-Tasarim.md) ilk tercih. | Görsel fark sınırlı bulundu. Kare ızgaranın AI ile parça üretimini ve geliştirmeyi kolaylaştırması bekleniyor. |
+| 8 | Oyuncu nerede yaşasın? | [Tek çatı altında ayrı ev ve han girişleri](02-Oyun-Konsepti.md) öneriliyor. Ayrı ev ve hanın üst katında oda seçenekleri de açık. | Arsa kullanımı ve han kapalıyken eve erişim |
+| 9 | Antrenman sahası nasıl tamamlansın? | İlk katın garantili ödülüyle son eksik parçayı yerine takmak | İlk seferin çiftlikteki etkisi |
+
+İleride kısa işlemler için [isteğe bağlı dikey menüler](06-Gorsel-Tasarim.md) değerlendirilebilir. Bu fikir ilk sürüm kapsamına alınmadı.
+
+İlk oturumun süresi, başlangıç miktarları, canlı isimleri, tarifler, katlar ve ekran ölçüleri deneme amaçlıdır. Üç konseptin birleşimi bir adaydır. Nihai oyun ismi ve kapsamı henüz seçilmedi.
+
+## Yeni karar kaydı
+
+Her yeni karar için tarih, karar, neden, etkilenen belgeler ve varsa yerini aldığı karar yazılacak. Sonuçlanmamış öneriler açık kararlar tablosunda kalacak.

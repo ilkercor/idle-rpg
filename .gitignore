@@ -1,0 +1,24 @@
+# Godot generated files
+.godot/
+**/.godot/
+*.import
+
+# macOS
+.DS_Store
+
+# Godot exports and credentials
+export_credentials.cfg
+*.apk
+*.aab
+*.pck
+*.zip
+
+# Temporary generated images and local output
+generated_images/
+build/
+exports/
+
+# Editor / IDE files
+.vscode/
+.idea/
+

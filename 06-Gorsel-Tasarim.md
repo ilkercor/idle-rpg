@@ -1,0 +1,88 @@
+# Görsel tasarım dili
+
+**Kesin yön** — Kaliteli 2D pixel art. Tüm görsel ve animasyon üretimi AI ile yapılacak.  
+**İlk sanat yönetimi önerisi** — Sıcak bir çiftlik, serin bir yeraltı dünyası ve ikisini bağlayan kehribar renkli fenerler. Bu belge bir görsel üretim planıdır.
+
+## Dikey ve yatay ekran karşılaştırması
+
+**12 Aralık 2026 · K08 · Yatay ekran (Landscape).** İlk Android sürümünde çiftlik, han, zindan ve menüler yatay tasarlanacak. Tap to Move ve Joystick aynı yatay düzeni kullanacak. İki başparmak alt köşelerdeyken tarhlar, yaratıklar ve gidilecek bina görünür kalmalı.
+
+| Oyuncunun yaptığı iş | Dikey ekran | Yatay ekran |
+| --- | --- | --- |
+| Çevrimdışı kazancı alıp ekibi yeniden gönderme | Ana eylemleri alta toplamak ve telefonu tek elle kullanmak kolay. | Telefonu çevirmek kısa bir ziyaret için ek adım. Dönüş özetinden doğrudan tekrar sefer başlatılabilmeli. |
+| Çiftliği kontrol etme | Kuyuyu, tarhları ve hanı aşağıdan yukarı uzanan bir yol boyunca dizebiliriz. Yan yana yayılan alanlar için kamerayı kaydırmak gerekebilir. | Han, tarhlar ve mağara yolu aynı ölçekte yan yana sığabilir. Yukarı ve aşağı görüş azalır. |
+| Tap to Move ile hasat | Alt yarıdaki hedeflere tek elle ulaşmak kolay. | Yan yana daha çok tarh görünür. Uzak köşelere erişmek için ikinci el gerekebilir. |
+| Joystick ile yürüme | İki başparmak dar alt şeritteki yakın hedefleri örtebilir. | Joystick ve eylem düğmesi köşelere ayrılır. Arada karakteri ve seçili tarhı izlemek için yer kalır. |
+| Handa tarif seçme | Uzun tarif listesinde aynı anda daha fazla satır görünür. | Sipariş ve malzeme stoğu yan yana karşılaştırılabilir. Uzun listeler daha çok kaydırma gerektirir. |
+| Otomatik zindan savaşı | Ekip ve rakipleri üst üste yerleştirmek için uygun. | Önerilen yandan görünümde kahraman, iki yaratık ve rakipler arasındaki hareketi izlemek kolaylaşır. |
+
+**Kısa ziyaretleri koruyalım.** Oyuncu dönüş özetinden kazancı alıp aynı ekibi aynı kata yeniden gönderebilsin. Bunun için kahramanı mağaraya kadar yürütmek gerekmesin.
+
+**İlk sürümde sınanacak işler.** Yatay ekranda iki kontrol moduyla da kazancı alıp yeniden sefere çıkmayı, ürün toplayıp hana gitmeyi ve sipariş hazırlamayı deneyelim. Süreyi, yanlış dokunuşları ve görünmeyen hedefleri kaydedelim. Henüz cihaz testi yapılmadı.
+
+### İleride değerlendirilecek fikir · Dikey hızlı işlemler
+
+Oyuncu telefonu dik tutarken çevrimdışı kazancını alabilir, yemliği doldurabilir veya ekibini son sefere tekrar gönderebilir. Bu işlemleri tek bir isteğe bağlı menüde toplamak, kısa ziyaretler için tüm çiftliği dikey düzene uyarlama ihtiyacını azaltabilir. Hangi işlemlerin sunulacağı ve menünün nasıl açılacağı henüz kararlaştırılmadı.
+
+## Yatay ekran için ilk sahne önerisi
+
+**Solda ev ve han.** İki kapılı öneride aynı çatının altında küçük bir ev bölümü ve yüksek tavanlı bir salon var. Evin çiçekli, tek kanatlı kapısı tarhlara bakıyor. Penceresi aydınlık. Yol tarafındaki geniş çift kanatlı han kapısı tahtalarla kapatılmış. Üstündeki ay tabelası eğri duruyor. İki girişin arasına bir pencere genişliğinde boşluk bırakalım. Her kapıya ayrı patika ulaşsın.
+
+**Ortada avlu.** Evden çıkınca dört küçük tarh, kuyu ve kuluçka yuvası görünür. İlk yumurta açılınca Dewbun burada su damlalarını toprağa silkeler. Alt köşelerde kontrol düğmelerinin altında kalabilecek alanlara çimen ve küçük taşlar yerleştirelim.
+
+**Üst tarafta yarım saha, sağda açık zindan (K09).** Sahanın bitmemiş çitleri, istiflenmiş keresteleri ve koşu engelinin boş iki dikmesi uzaktan seçilsin. Mağaranın iki feneri ilk karede yansın. Avludan mağaraya uzanan patikada inşaat malzemesi veya kilit olmasın.
+
+**İlerlemeyi aynı kadrajda gösterelim.** Örnek akışta ilk seferden sonra kiriş takılır ve sahadaki malzemeler kalkar. Üçüncü kattaki yol bekçisi geçildiğinde hanın tahtaları sökülür, tabela düzelir, salonun ışıkları yanar. İlk gezgin büyük kapıya yürür. Evin ışığı ve çiçekli kapısı baştan beri aynı kalır.
+
+## Çiftlik kamerası için ilk tercih · Klasik 2D
+
+**12 Aralık 2026 · Konsept değerlendirmesi.** İlk görseldeki hafif yukarıdan bakışı ve kare ızgarayı temel alalım. İzometrik açı özellikle hanın yan cephesine hacim katıyor. İki görselde de çiftliğin sıcak atmosferi ve yaratıkların karakteri korunduğu için bu farkın ek üretim işine değmeyeceğini düşünüyoruz. Maliyet farkı henüz ölçülmedi.
+
+| Aday | Güçlü yanı | Kontrol edilecek risk |
+| --- | --- | --- |
+| Hafif yukarıdan, kare ızgaralı 2D | Tarhlar net seçilir. Yüzler ve binaların önü aynı karede okunur. | Düz bir pano hissi oluşabilir. Katmanlı bitkiler ve gölgelerle derinlik denenecek. |
+| İzometrik 2D | Binanın hacmi ve küçük maket görünümü güçlenir. | Binaların arkasında kalan hedefler ve ayrı üretilen parçaların çapraz kenarlarını hizalama işi. |
+
+**Üretimde beklenen avantaj.** Ayrı üretilen çitleri, yolları ve tarhları yatay ve dikey kenarlardan birleştirmek daha kolay olabilir. Ekrandaki bir dokunuşu tarla hücresine çevirmek için kare ızgarada satır ve sütun hesabı yeterli. Karakterin kaç yöne animasyon gerektirdiğini hareket tasarımı belirleyecek.
+
+**İlk görsel deneme için öneri.** Aynı çit ve yol parçalarını farklı uzunluklarda birleştirip ek yerlerini kontrol edelim. Hanın saçak gölgesi, ön plandaki çalılar ve Dewbun’ın toprağa düşen gölgesiyle derinliği koruyalım. Zindan savaşlarında yandan sabit kamera ayrıca değerlendirilecek.
+
+## Palet denemesi
+
+| Kullanım | Renk | Uygulama |
+| --- | --- | --- |
+| Ana kontur | `#30263D` | Dış çizgiler, gölge ve koyu yazı |
+| Krem | `#FFF0CF` | Açık metin, tarif kartı zemini |
+| Yaprak | `#81B65B` | Tarla ve olgun bitki |
+| Kiremit | `#B85B42` | Han çatısı, toprak kaplar |
+| Fener | `#FFC35A` | Sıcak ışık, görev tamamlanma anı |
+| Su | `#63D4CB` | Dewbun, kuyu ve su hareketleri |
+| Mağara | `#414070` | Zindanın arka planı |
+| Mantar | `#C59AF7` | Mooncap üzerindeki noktalar ve çorbadaki dilimler |
+
+Her ortamda bir baskın renk ve bir vurgu kullan. Tıklanabilen nesneler şekil veya hareketle de anlaşılmalı. Olgun üründe başak yukarı kalksın, susuz üründe toprak çatlasın. Renk tek başına bilgi taşımasın.
+
+## Pixel art ve hareket tutarlılığı
+
+- Deneme ölçeği 16 × 16 piksel arazi birimi, 32 × 32 yetişkin yaratık ve 32 × 48 kahraman hücresi. Yavruyu ayrı çiz. Ölçek değerleri ham çizime aittir, dokunma alanını tarif etmez.
+- Tek ışık yönü sol üst. Her ana yüzeyde önce üç ton dene. Dış kontur ve zemine basma noktası kareler arasında sabit kalsın. Piksel kenarlarında bulanıklaştırma kullanma.
+- Ayırt edici şekiller uzaktan da okunmalı. Dewbun’ın kulakları, Cindercub’ın kuyruğu ve Mossbell’in çanı siyah siluette bile birbirinden ayrılmalı.
+- İlk deneme seti bekleme için 4, yürüyüş için 6, görev için 6–8 kare. Kulak ve kuyruk hareketi gövdeyi biraz gecikmeyle izlesin. Sulamada damla ayrılmadan önce kulak gerilsin, damla düşünce toprak değişsin.
+- AI üretiminde önce tek referans görünümü, ardından yönler, sonra hareket kareleri hazırlanır. Boyut, eksik uzuv, renk kayması, sıçrayan gölge ve döngü dikişi kontrol edilir.
+
+## Mobil arayüz
+
+Ana sahne çiftlik olsun. Üst şeritte Gold ve güncel hedef görünsün. Görev değişimi örneği “Take Dewbun along? Your crops will grow more slowly.” şeklinde sonucu açıklar.
+
+**Kontrol seçimi (K07)** — İki mod arasında ayarlardan geçiş yapılacak. Menü ve yerleşim önerisi aşağıda.
+
+- **Settings → Controls → Tap to Move** — Joystick gizlenir. Seçilen tarhın köşeleri belirginleşir, üzerinde yapılacak işin küçük simgesi görünür. Karakter ulaştığında işi otomatik yapar.
+- **Settings → Controls → Joystick** — Sol altta sanal joystick, sağ altta hedefe göre “Water”, “Harvest” veya “Enter” düğmesi görünür. Hangi tarhın seçildiği aynı köşe işaretleriyle gösterilir.
+
+İlk öğretici seçili moda göre değişsin. Aynı ürün için “Tap the ripe Sunroot to harvest it.” veya “Walk up to the Sunroot and press Harvest.” gösterilebilir. [İki modun davranışları](03-Yaratiklar-ve-Oynanis.md) birlikte sınanmalı.
+
+**Tasarım referansı · 12 Aralık 2026** — [Stardew Valley mobil kontrolleri](https://stardewvalleywiki.com/Mobile_Controls) ayarlardan dokunarak yürüme ve ekran joystick’i dahil farklı kontrol şemaları seçilebildiğini gösteriyor.
+
+Kısa başlıklarda okunaklı pixel font, uzun içerikte sade ve büyük bir yazı tipi deneyelim. Metinler görsellere gömülmesin. Oyuncu küçük telefonda yanlış tarha dokunmadan seçim yapabilmeli. Reklam teklifi normal ödül düğmesiyle karışmamalı.
+
+**İlk görsel değerlendirme** — Yazıları kapatınca oyuncu susuz tarhı, açık hanı ve işe hazır yaratığı gösterebiliyor mu? Aynı karakterin yavru ve yetişkin hâlini eşleştirebiliyor mu? Bu soruları tek bir sahne üzerinde çözmeden tüm türleri üretmeyelim.

@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://farm.gd" id="1_farm"]
+[ext_resource type="Texture2D" path="res://art/meadow.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://art/ranger.png" id="3_hero"]
+[ext_resource type="Script" path="res://hud.gd" id="4_hud"]
+
+[node name="Farm" type="Node2D"]
+script = ExtResource("1_farm")
+
+[node name="Meadow" type="Sprite2D" parent="."]
+z_index = -1
+texture = ExtResource("2_bg")
+centered = false
+
+[node name="Ranger" type="Sprite2D" parent="."]
+position = Vector2(264,392)
+texture = ExtResource("3_hero")
+scale = Vector2(0.36,0.36)
+region_enabled = true
+region_rect = Rect2(75,8,236,300)
+offset = Vector2(0,-130)
+
+[node name="Camera" type="Camera2D" parent="."]
+position = Vector2(640,360)
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="Overlay"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_hud")
