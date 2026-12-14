@@ -66,7 +66,7 @@ func run() -> void:
 	s.income.sunroot=500
 	s._add(Progress.FOOD,3)
 	tap(h.management.button().get_center())
-	tap(h.management.job_card(Progress.PET_ORDER.size()).get_center())
+	tap(h.management.nest_button().get_center())
 	for i in [5,6,2]:
 		var kind: String = Progress.EGGS[i]
 		tap(h.egg_button(i).get_center())
@@ -80,7 +80,7 @@ func run() -> void:
 	tap(ui.button().get_center())
 	s.pet_action(2,"toggle")
 	tap(ui.job_card(5).get_center())
-	check(ui.editing(R) and not ui.search.visible,"Rocco settings")
+	check(ui.editing(R) and not ui.search.visible,"Tallywhisk settings")
 	await process_frame
 	for i in 2:
 		check(s.worker(Progress.TRADERS[i])==i,"Assign trader")
@@ -106,7 +106,7 @@ func run() -> void:
 	check(not s.pet_action(0,"take",Progress.ROOT),"Protect cart")
 	s.advance_market(R,LEG/2)
 	var at: Vector2 = f.stations.market_point(s.nest.pets[0])
-	check(f.stations.pet_at(at-Vector2(0,24))==0,"Tap traveling Rocco")
+	check(f.stations.pet_at(at-Vector2(0,24))==0,"Tap traveling Tallywhisk")
 	s.pet_action(0,"toggle")
 	check(not s.advance_market(R,LEG) and s.nest.pets[0].travel==0.5,"Unassign freezes cargo")
 	s.pet_action(0,"toggle")
@@ -153,7 +153,7 @@ func run() -> void:
 	var balance := s.gold()
 	check(s.collect_ready(Time.get_unix_time_from_system()+40),"Figgy harvests Pippo's crop")
 	check(s.advance_delivery(LEG) and s.advance_delivery(LEG) and s.counts.berrybean==6,"Miso delivers four")
-	check(s.advance_market(R,LEG) and s.counts.berrybean==2 and s.gold()==balance,"Rocco keeps two")
+	check(s.advance_market(R,LEG) and s.counts.berrybean==2 and s.gold()==balance,"Tallywhisk keeps two")
 	check(s.advance_market(R,LEG) and s.gold()==balance+29,"Sale includes saved fractional premium")
 	f.free()
 	for file in [path,path+".backup"]:

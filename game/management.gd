@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Battle = preload("res://expedition.gd")
+var collection = preload("res://collection.gd").new()
+var expedition = preload("res://dungeon_menu.gd").new()
 const Progress = preload("res://progress.gd")
 const Pet = preload("res://companion.gd")
 const Art = preload("res://item_art.gd")
@@ -72,7 +75,10 @@ func open(target: String, pet_index: int=-1) -> void:
 	offset = 0
 	notice = ""
 	search.clear()
-	search.visible = page!="pets" and not settings_open
+	search.visible = page in ["bag","chest"] and not settings_open
+	if page=="dungeon":
+		expedition.enter(state)
+	if page=="collection": collection.enter(state)
 	layout()
 	hud.pet_opened.emit()
 	hud.reset_inputs()
@@ -98,7 +104,20 @@ func cargo(i: int) -> Rect2:
 	return rect(36,288+i*67,291,58)
 
 func job_card(j: int) -> Rect2:
-	return rect(22+(j%4)*233,93+floori(j/4.0)*194,222,183)
+	return rect(24+(j%5)*186,85+floori(j/5.0)*155,176,145)
+
+func nest_button() -> Rect2:
+	return rect(24,404,304,72)
+
+func dungeon_button() -> Rect2:
+	return rect(338,404,304,72)
+
+func collection_button() -> Rect2:
+	return rect(652,404,292,72)
+
+func card_kind(j: int) -> String:
+	var key: String = Progress.PET_ORDER[j]
+	return state.dungeon.team[Battle.slot(key)] if key in Battle.TEAM else key
 
 func feed_all_button() -> Rect2:
 	return rect(456,13,420,60)
@@ -151,6 +170,9 @@ func detail_press(pos: Vector2) -> bool:
 	if feed_button().has_point(pos):
 		feed()
 		return true
+	if state.deployed(pet.kind) and (train_button().has_point(pos) or pause_button().has_point(pos)):
+		notice = "Recall the team first"
+		return true
 	if train_button().has_point(pos) and state.training_cost(pet)>0:
 		if confirming=="upgrade":
 			confirming = ""
@@ -173,6 +195,8 @@ func detail_press(pos: Vector2) -> bool:
 		rename.select_all()
 	elif pause_button().has_point(pos):
 		change(index,"toggle")
+	elif Battle.slot(pet.kind)>=0 and rect(320,14,150,52).has_point(pos):
+		open("dungeon")
 	elif pet.kind in Progress.TRADERS and rect(320,14,150,52).has_point(pos):
 		settings_open = not settings_open
 		search.visible = not settings_open
@@ -203,16 +227,32 @@ func press(pos: Vector2) -> void:
 	if hud.close_button().has_point(pos) or not hud.gear_area().has_point(pos):
 		close()
 		return
+	if page=="dungeon":
+		expedition.press(self,pos)
+		return
+	if page=="collection":
+		collection.press(self,pos)
+		return
 	if page=="pets":
+		if collection_button().has_point(pos):
+			open("collection")
+			return
+		if nest_button().has_point(pos):
+			close()
+			hud.show_nest(true)
+			return
+		if dungeon_button().has_point(pos):
+			open("dungeon")
+			return
 		if feed_all_button().has_point(pos):
 			feed()
 			return
 		confirming = ""
 		notice = ""
-		for j in Progress.PET_ORDER.size()+1:
+		for j in Progress.PET_ORDER.size():
 			if not job_card(j).has_point(pos):
 				continue
-			var kind: String = Progress.PET_ORDER[j] if j<Progress.PET_ORDER.size() else ""
+			var kind: String = card_kind(j)
 			var i := state.pet_index(kind)
 			if i>=0:
 				open("bag",i)
@@ -256,6 +296,12 @@ func draw() -> void:
 	hud.panel(hud.gear_area())
 	hud.shop_choice(hud.close_button(),"×",false)
 	var top: Vector2 = hud.gear_area().position
+	if page=="dungeon":
+		expedition.draw(self)
+		return
+	if page=="collection":
+		collection.draw(self)
+		return
 	if page=="pets":
 		draw_pets(top)
 		return
@@ -267,6 +313,8 @@ func draw() -> void:
 		hud.shop_choice(name_button(),"Save" if rename.visible else "Rename",rename.visible)
 		if not rename.visible:
 			hud.shop_choice(pause_button(),"Active" if current.working else "Paused",current.working)
+			if Battle.slot(current.kind)>=0:
+				hud.shop_choice(rect(320,14,150,52),"Dungeon",false)
 			if current.kind in Progress.TRADERS:
 				hud.shop_choice(rect(320,14,150,52),"Inventory" if settings_open else "Settings",false)
 		var price := state.training_cost(current)
@@ -291,7 +339,10 @@ func draw() -> void:
 			hud.panel(slot,hud.DARK,EDGE)
 			Art.icon(hud,key,slot.position+Vector2(26,29),2)
 			hud.label("%s  ×%d" % [Progress.NAMES[key],pet.bag[key]],slot.get_center()+Vector2(12,0),17)
-		if pet.bag.is_empty():
+		if Battle.slot(pet.kind)>=0:
+			hud.label(job_status(pet),top+Vector2(182,320),19,hud.GREEN)
+			hud.label(Battle.skill(pet.kind),top+Vector2(182,363),14,MUTED)
+		elif pet.bag.is_empty():
 			hud.label("Empty",top+Vector2(182,334),22,MUTED)
 		hud.shop_choice(rect(36,426,101,64),"Pet",false)
 		var full := state.fed(pet)
@@ -355,43 +406,59 @@ func draw_pets(top: Vector2) -> void:
 			title = "Confirm & feed  ·  %s Gold" % confirming.trim_prefix("feed")
 	hud.shop_choice(feed_all_button(),title,count>0)
 	for j in Progress.PET_ORDER.size():
-		var kind: String = Progress.PET_ORDER[j]
+		var kind: String = card_kind(j)
 		var i := state.pet_index(kind)
 		var box := job_card(j)
 		var center := box.get_center()
 		hud.panel(box,CARD if i>=0 else hud.DARK,EDGE)
 		var title_text: String = Progress.SPECIES[kind]
-		var status := "Unlock  ·  %d G" % Progress.Economy.UNLOCK[kind]
+		var status := "Unlock  ·  %d G" % Progress.Economy.UNLOCK.get(kind,0)
 		var ink: Color = hud.GOLD
 		if i>=0:
 			var pet: Dictionary = state.nest.pets[i]
 			title_text = "%s  ·  Lv. %d" % [pet.name,state.pet_level(pet)]
-			Pet.pet_pose(hud,pet,center+Vector2(0,15),2.8,hud.nest_time,not state.fed(pet))
+			Pet.pet_pose(hud,pet,center-Vector2(0,6),2.1,hud.nest_time,not state.fed(pet))
 			status = job_status(pet)
 			ink = hud.GREEN if status=="Working" else hud.GOLD
 		else:
-			Art.icon(hud,kind,center-Vector2(0,22),4.5)
+			Art.icon(hud,kind,center-Vector2(0,37),3.3)
 			if kind==state.nest.egg:
 				status = "Hatch now" if hud.last_timer==0 else "Hatching  ·  %ds" % hud.last_timer
 		var font := ThemeDB.fallback_font
-		var px := 19
-		while px>11 and font.get_string_size(title_text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>204:
+		var px := 17
+		while px>10 and font.get_string_size(title_text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>158:
 			px -= 1
-		hud.label(title_text,center+Vector2(0,38),px)
-		hud.label(Progress.JOBS[kind],center-Vector2(0,71),17,MUTED)
-		hud.label(status,center+Vector2(0,68),17,ink)
-	var nest := job_card(Progress.PET_ORDER.size())
+		hud.label(title_text,center+Vector2(0,9),px)
+		hud.label(Progress.JOBS[kind],center+Vector2(0,33),16,MUTED)
+		hud.label(status,center+Vector2(0,55),15,ink)
+	var ready := 0
+	for key in Battle.SPECIAL:
+		if state.pet_index(key)<0 and state.dungeon.shards.get(key,0)>=Battle.COST: ready += 1
+	var book := collection_button()
+	hud.panel(book,Color("512e52"),hud.GREEN if ready else hud.GOLD)
+	collection.gem(hud,Battle.SPECIAL[2],book.get_center()-Vector2(99,0),7,true)
+	hud.label("Collection",book.get_center()+Vector2(19,-12),21,hud.GOLD)
+	hud.label("%d ready to unlock" % ready if ready else "Shards & team",book.get_center()+Vector2(19,14),16,hud.CREAM)
+	var nest := nest_button()
 	hud.panel(nest,Color("22594f"),hud.GREEN)
-	Art.icon(hud,state.nest.egg if state.nest.egg!="" else Progress.EGGS[0],nest.get_center()-Vector2(0,22),5)
-	hud.label("Open Nest",nest.get_center()+Vector2(0,39),21,hud.GOLD)
-	hud.label("Hatch eggs",nest.get_center()+Vector2(0,67),16,MUTED)
+	Art.icon(hud,state.nest.egg if state.nest.egg!="" else Progress.EGGS[0],nest.get_center()-Vector2(90,0),3.5)
+	hud.label("Open Nest",nest.get_center()+Vector2(26,-12),21,hud.GOLD)
+	hud.label("Hatch eggs",nest.get_center()+Vector2(26,14),16,hud.CREAM)
+	var cave := dungeon_button()
+	hud.panel(cave,Color("38355e"),hud.GOLD)
+	Art.icon(hud,"dungeon",cave.get_center()-Vector2(90,0),3.0)
+	hud.label("Dungeon",cave.get_center()+Vector2(26,-12),21,hud.GOLD)
+	hud.label("Watch battle" if not state.dungeon.run.is_empty() else "Send team",cave.get_center()+Vector2(26,14),16,hud.CREAM)
 	hud.label(notice if notice!="" else "Tap a pet to manage it. Meals reset at 6 AM.",top+Vector2(484,502),18,hud.GOLD if notice else MUTED)
 
 func job_status(pet: Dictionary) -> String:
+	if state.deployed(pet.kind): return "On expedition"
+	if Battle.slot(pet.kind)>=0 and state.recovery_left(Time.get_unix_time_from_system())>0: return "Recovering"
 	if not state.fed(pet):
 		return "Hungry" if pet.working else "Paused · Hungry"
 	if not pet.working:
 		return "Paused"
+	if Battle.slot(pet.kind)>=0: return "Ready"
 	match pet.kind:
 		Progress.ELEPHANT:
 			if pet.bag.is_empty(): return "No seeds"

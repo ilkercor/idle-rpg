@@ -27,7 +27,7 @@ const EXTRA_CHANCE_PER_LEVEL := 10
 const LOAD_LIMIT := 4
 const TRIP_SECONDS := 4.0
 const BUY := {"sunroot_seed":2, "berrybean_seed":4, "pet_food":2}
-const UNLOCK := {"dewbun_egg":30,"pippo_egg":35,"figgy_egg":50,"miso_egg":60,"cindercub_egg":25,"rocco_egg":100,"nibby_egg":150}
+const UNLOCK := {"dewbun_egg":30,"pippo_egg":35,"figgy_egg":50,"miso_egg":60,"cindercub_egg":25,"rocco_egg":100,"nibby_egg":150,"mosshell_egg":25,"fangsy_egg":30,"puffina_egg":30}
 const CART := [5,10,15,25,40]
 const MARKUP := [0,2,5,8,12]
 const SEED_LOAD := [5,10,20,35,50]
@@ -60,3 +60,10 @@ static func power(item: String, level: int) -> int:
 
 static func water_percent(level: int, helper_points: int = 0) -> int:
 	return mini(WATER_TOTAL_CAP, power("watering_can",level) + maxi(0,helper_points))
+
+const BATTLE_UPGRADE := 15
+const HEAL_COST := 15
+
+static func floor_reward(stage: int) -> int:
+	var base := 2+floori(stage/10.0)
+	return base*6 if stage%100==0 else (base*3 if stage%10==0 else base)

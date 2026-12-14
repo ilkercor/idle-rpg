@@ -1,6 +1,6 @@
 # IdleRPG
 
-**Çiftlik v0.18.0 · First Helper · 14 Aralık 2026**
+**IdleRPG v0.20.0 · Battle Collection · 14 Aralık 2026**
 Godot 4.8 · GDScript · Android öncelikli · iOS ikinci aşama · ABD pazarı · İngilizce · 2D pixel art
 
 **Üzerinde konuştuğumuz fikir** — Yumurta çatlat, çiftliğinde yetiştirdiğin ürünlerle küçük bir ekip büyüt ve zindandan geçen ticaret yolunu aç. Hanında ağırladığın gezginler sana yeni türler getirsin.
@@ -13,13 +13,13 @@ Binanın solundaki eve, ardından yatağa dokun. Sleep bir sonraki 06.00’ya ge
 
 Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Hasadı ve yumurtadan çıkarmayı sen yaparsın.
 
-## İlk yavrunu çıkar
+## İlk petini çıkar
 
 1. **Pets → Open Nest** yolunu kullan, N tuşuna bas veya çiftliğin sağındaki yuvaya git. Kuluçka süresi Pets düğmesinde görünür.
 2. **Nest** ekranında bir temel türü seçip Gold tutarını onayla. Her tür bir kez açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra **Hatch now** ile açılır.
-3. Pet yumurtadan çıkınca görev yerine gider. **Pets → Feed All** her aç pete bir mama verir. Eksik mama varsa kaç adet alınacağını ve toplam bedeli gösterir. Onaylayınca yalnızca eksik miktar tanesi 2 Gold’dan alınır. İlk öğün yavruyu büyütür.
+3. Pet yumurtadan çıkınca görev yerine gider. **Pets → Feed All** her aç pete bir mama verir. Eksik mama varsa kaç adet alınacağını ve toplam bedeli gösterir. Onaylayınca yalnızca eksik miktar tanesi 2 Gold’dan alınır. Tüm petler yetişkin çıkar. Mama onları o gün çalışmaları veya sefere çıkmaları için uyandırır.
 4. Saat 06.00’da yeni oyun günü başlayınca tüm petler acıkır. Bir gün 12 gerçek dakikadır. Yatakta uyursan sabaha geçilir. Petler görev yerlerinde yan yatar, nefes alır ve üzerlerinde Zzz görünür. Besleyince görevleri, çantaları ve taşımadaki konumları korunarak devam ederler.
-5. **Pets** ekranında petin kartına dokun. **Rename** ile isim ver. Çiftlik petlerinin **Upgrade** düğmesi önce yeni etkiyi gösterir. Onaylayınca Gold harcanır. Dört kademenin fiyatı 20, 40, 60 ve 80 Gold’dur. Petler 1. seviyede başlar ve yalnızca Gold ile 5. seviyeye kadar yükselir.
+5. **Pets** ekranında petin kartına dokun. **Rename** ile isim ver. Çiftlik petlerinin **Upgrade** düğmesi önce yeni etkiyi gösterir. Onaylayınca Gold harcanır. Dört kademenin fiyatı 20, 40, 60 ve 80 Gold’dur. Çiftlik petleri 1. seviyede başlar ve yalnızca Gold ile 5. seviyeye kadar yükselir.
 
 | Pet | Açma bedeli | Her yükseltmenin etkisi |
 | --- | ---: | --- |
@@ -27,24 +27,58 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Hasadı ve yumurtadan �
 | Pippo | 35 Gold | Ektiği ürünün büyüme süresinden 1 saniye düşer |
 | Figgy | 50 Gold | 10 hasatta 1 ek ürün |
 | Miso | 60 Gold | Heybede 1 ek ürün |
-| Cindercub | 25 Gold | Kuluçka hızına +5 yüzde puan |
-| Rocco | 100 Gold | Araba kapasitesi ve satış bonusu artar |
+| Toastuft | 25 Gold | Kuluçka hızına +5 yüzde puan |
+| Tallywhisk | 100 Gold | Araba kapasitesi ve satış bonusu artar |
 | Nibby | 150 Gold | Çantaya daha çok tohum sığar |
 
 ![Uyku pozları](docs/sleeping-pets.png)
+
+## Dungeon
+
+![Mossnug, Fangsy ve Puffina](docs/battle-pets.png)
+
+**Pets → Dungeon** ekranını aç, haritada mağara girişine dokun veya **K** tuşuna bas. Karttan bir yumurta seç, peti çıkar ve **Pets → Feed All** ile besle. **Send team** ile 1–3 tok ve aktif savaş petini gönder. Kahraman çiftlikte kalır.
+
+| Pet | Yumurta | Yetenek |
+| --- | ---: | --- |
+| Mossnug | 25 Gold | Önde durur. Her 8 saniyenin ilk 3 saniyesinde aldığı hasarı %70 azaltır. |
+| Fangsy | 30 Gold | Aynı düşmana her beşinci vuruşta üç kat hasar verir. |
+| Puffina | 30 Gold | Her 6 saniyede can oranı en düşük ayaktaki ekip üyesini iyileştirir. |
+
+- **Push** geçemediğin kattan devam eder. Her 10 katta bir boss, her 100 katta bir büyük boss gelir. Bölge 50 katta bir değişir.
+- **Farm** geçtiğin bir katı seçip tekrar tekrar Gold kazanmanı sağlar. Ekip her zaferden sonra kalan canıyla devam eder. Ayakta kalanlar azami canlarının %10’unu geri kazanır.
+- **Back to farm** ile çiftliğe dönüp çalışabilirsin. Savaş oyun kapalıyken de sürer. Ekip yenilince, geri çağrılınca veya saat 06.00 olduğunda döner. Yatakta sabaha geçersen sefer o anda biter. Kazanılan Gold her zaferde kaydedilir.
+- **Last report** son seferi gösterir. Yenilgi sonrası ekip 3 dakika, boss yenilgisinde 5 dakika dinlenir. İstersen 15 Gold ile hemen iyileştirebilirsin. Ekip döndüğünde pet kartına dokunup **Upgrade** ile seviyesini artırabilirsin. Ücret mevcut seviyenin 15 katı kadar Gold’dur.
+
+## Battle Collection
+
+**Pets → Collection** ekranında her özel petin silueti, yeteneği ve shard sayısı görünür. Aynı türden 6 shard biriktirip **Unlock** düğmesine dokun. Pet doğrudan yetişkin olarak açılır. Gold harcamaz ve kuluçkayı etkilemez. Açılış animasyonundan sonra ekrana dokun.
+
+**Manage pet** üzerinden besle ve yükselt. **Use as Tank**, **Use as Fighter** veya **Use as Healer** seçilen peti o role getirir. Önceki pet koleksiyonda kalır. Sefer sürerken takım değişmez. Standart petlere de Collection üzerinden dönebilirsin.
+
+| Katlar | Bölge | Pet | Rol | Yetenek | Normal / tekrar boss |
+| --- | --- | --- | --- | --- | --- |
+| 1–50 | Mossy Caverns | Briaruff | Tank | Engelleme sonrası hasarın yarısını yansıtır | %7 / %28 |
+| 51–100 | Sunken Ruins | Tidewhim | Healer | 4 saniyede bir iyileştirir | %6 / %24 |
+| 101–150 | Crystal Depths | Glimclaw | Fighter | Her 4. vuruşta üç kat hasar verir | %5 / %20 |
+| 151–200 | Ember Hollow | Flaruffin | Fighter | Boss’lara iki kat hasar verir | %4 / %16 |
+| 201–250 | Frozen Abyss | Rimepuff | Tank | Her 8 saniyenin ilk 5 saniyesinde hasarı %70 azaltır | %3 / %12 |
+| 251–300 | Forgotten Kingdom | Crowndusk | Healer | İki kat iyileştirir | %2 / %8 |
+
+Bölgeler 300 katta bir tekrarlanır. Her yeni boss katını ilk geçişte 1 shard garanti. Diğer zaferlerde tabloda belirtilen olasılıkla 1 shard düşer. **Farm** ve çevrimdışı savaşlar da shard verir. **Last report** kazanılan shard’ları gösterir. Fazla shard’lar saklanır.
 
 ## Shop → Fields
 
 Dört tarh tek bir seviyeyi paylaşır. **Upgrade** ile fiyatı kontrol et, **Confirm** ile satın al. Her hasatta en az bir ürün çıkar. Seviye arttıkça birden fazla ürün çıkma ihtimali ve üst sınır artar. Beşinci seviyede %40 ihtimalle 2–5 ürün, kalan %60 ihtimalle tek ürün çıkar. Figgy’nin ek ürünü ayrıca hesaplanır. [Fiyat ve olasılık tablosu](04-Han-ve-Ekonomi.md#tarla-yükseltmeleri)
 
-## Rocco ve Nibby
+## Tallywhisk ve Nibby
 
-Sandığın solundaki patika kütüğün sağından dolaşıp pazar tezgâhına çıkar. Rocco satışa giderken bu yolu izler. Tezgâha dokunarak Shop’u açabilirsin. Shop düğmesi de aynı mağazayı açar.
+Sandığın solundaki patika kütüğün sağından dolaşıp pazar tezgâhına çıkar. Tallywhisk satışa giderken bu yolu izler. Tezgâha dokunarak Shop’u açabilirsin. Shop düğmesi de aynı mağazayı açar.
 
-![Pazar tezgâhı, Rocco ve Nibby](docs/market.png)
+![Pazar tezgâhı, Tallywhisk ve Nibby](docs/market.png)
 
-1. **Pets** ekranından Rocco veya Nibby kartını aç. Ayarları burada düzenle. Ortak stoğu görmek için **Inventory** düğmesine dokun.
-2. **Rocco** için her ürünün sandıkta kalacak miktarını ayarla. **Off** satışı kapatır. **0** tümünü, **3** ise üç adedin üzerindeki stoğu satar. Gold tezgâhta hesaba geçer.
+1. **Pets** ekranından Tallywhisk veya Nibby kartını aç. Ayarları burada düzenle. Ortak stoğu görmek için **Inventory** düğmesine dokun.
+2. **Tallywhisk** için her ürünün sandıkta kalacak miktarını ayarla. **Off** satışı kapatır. **0** tümünü, **3** ise üç adedin üzerindeki stoğu satar. Gold tezgâhta hesaba geçer.
 3. **Nibby** için tohumu, alım eşiğini ve korunacak Gold miktarını seç. Başlangıçta Pippo’nun Sunroot tohumu dördün altına düşünce mevcut tohumlardan alır ve eksikleri 20 Gold bırakacak şekilde satın alır. Pippo’nun görevde ve tok olması gerekir.
 4. İlgili petin detayından çıkınca yeni seferler başlar. Yola çıkmış yükler önceki ayarlarla teslim edilir. Oyunun kapalı kaldığı süre için ticaret simüle edilmez.
 
@@ -58,9 +92,9 @@ Sandığın solundaki patika kütüğün sağından dolaşıp pazar tezgâhına 
 4. Miso görevdeyken Figgy’nin çantasında ürün varsa sandıktan yola çıkar. İlk seviyede en fazla dört ürünü heybesine alıp sandığa taşır. Ürünler teslim edilince satılabilir. Duraklatılınca heybesini korur ve yeniden açıldığında devam eder.
 5. Evin önündeki sandığı aç. **Global Inventory** içinde ada göre ara. **Pin to bar** ve **Unpin** ile kısayolları değiştir. Çubuk doluysa seçili kısayol değişir. Stok sandıkta kalır.
 
-Cindercub yuvanın sağındaki bahçede ısı yayar. Tokken kuluçka hızını %25 artırır. Böylece 30 saniyelik süre 24 saniyeye iner. Dört yükseltmeyle hız bonusu %45 olur. Sabah acıkınca veya görevden ayrılınca önceki ilerleme korunur.
+Toastuft yuvanın sağındaki bahçede ısı yayar. Tokken kuluçka hızını %25 artırır. Böylece 30 saniyelik süre 24 saniyeye iner. Dört yükseltmeyle hız bonusu %45 olur. Sabah acıkınca veya görevden ayrılınca önceki ilerleme korunur.
 
-![Cindercub yuvanın bahçesinde](docs/cindercub.png)
+![Toastuft yuvanın bahçesinde](docs/cindercub.png)
 
 ![Figgy ve Miso, boş ve dolu heybeler](docs/miso.png)
 
@@ -83,7 +117,7 @@ Godot 4.8 proje yöneticisinden IdleRPG’yi aç ve sağ üstteki oynat düğmes
 - **Mac** üzerinde WASD veya ok tuşlarıyla hareket et. E ya da boşluk yakındaki tarhla etkileşir. M kontrol modunu değiştirir. Eski sürüm çalışıyorsa Godot’ta durdurup yeniden başlat.
 - **Kayıt** Güncel çiftlik, envanter, petler, görevler ve Gold bakiyesi saklanır. Güncel kayıt açılamazsa yedeği denenir. Geliştirme aşamasında eski kayıt biçimleri dönüştürülmez.
 
-Evin içi açık. Zindan girişine yürüyebilirsin. Han ve savaş henüz açılmadı.
+Han henüz kapalı. Kahramanın zindana isteğe bağlı katılımı ileri bir sürüme bırakıldı.
 
 [Denge ayarları](game/economy.gd) · [Gelir ve gider tablosu](04-Han-ve-Ekonomi.md)
 
@@ -93,8 +127,8 @@ Evin içi açık. Zindan girişine yürüyebilirsin. Han ve savaş henüz açıl
 | --- | --- |
 | [01 · Kararlar](01-Kararlar.md) | Neler kesinleşti, hangi konuları konuşacağız? |
 | [02 · Oyun konsepti](02-Oyun-Konsepti.md) | İlk 15 dakikada oyuncunun başından ne geçiyor? |
-| [03 · Yaratıklar ve oynanış](03-Yaratiklar-ve-Oynanis.md) | Bir yavru nasıl büyüyor? Çiftlik, antrenman ve sefer nasıl bağlanıyor? |
-| [04 · Han ve ekonomi](04-Han-ve-Ekonomi.md) | Son çorbayı kime ayırmalı? İlk özel yumurtaya altın yeter mi? |
+| [03 · Yaratıklar ve oynanış](03-Yaratiklar-ve-Oynanis.md) | Petler nasıl gelişiyor? Çiftlik, antrenman ve sefer nasıl bağlanıyor? |
+| [04 · Han ve ekonomi](04-Han-ve-Ekonomi.md) | Son çorbayı kime ayırmalı? Özel petler nasıl açılır? |
 | [05 · Rakipler](05-Rakipler.md) | Yedi oyunda hangi mekanikler var, neyi farklı deneyebiliriz? |
 | [06 · Görsel tasarım](06-Gorsel-Tasarim.md) | Çiftlik telefonda nasıl görünecek? Yaratıklar nasıl hareket edecek? |
 | [07 · Geliştirme standartları](07-Gelistirme-Standartlari.md) | Kararlar, AI üretimi, kayıtlar ve testler nasıl yönetilecek? |

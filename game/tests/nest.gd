@@ -36,7 +36,7 @@ func run() -> void:
 	check(s.nest_action("start",bun)=="Not enough Gold","Locked at start")
 	s.income.first_steps=100
 	tap(h.management.button().get_center())
-	tap(h.management.job_card(Progress.PET_ORDER.size()).get_center())
+	tap(h.management.nest_button().get_center())
 	await process_frame
 	check(h.nest_open and not f.is_physics_processing(),"Nest shortcut")
 	tap(h.egg_button(0).get_center())
@@ -55,11 +55,11 @@ func run() -> void:
 	check(s.companion().name=="Drop" and not ui.rename.visible,"Rename")
 	check(s.nest_action("rename","  ")!="" and s.companion().name=="Drop","No empty name")
 	tap(ui.feed_button().get_center())
-	check(not s.companion().grown,"Needs food")
+	check(not s.fed(s.companion()) and s.watering_percent()==Economy.water_percent(s.levels[Progress.CAN],0),"Needs food")
 	s.trade(Progress.FOOD,2)
 	tap(ui.feed_button().get_center())
-	check(s.companion().grown and s.counts.pet_food==1 and s.fed(s.companion()),"Feed and grow")
-	check(s.nest_action("feed")!="" and s.watering_percent()==10,"No duplicate growth")
+	check(not s.companion().has("grown") and s.counts.pet_food==1 and s.fed(s.companion()),"Feed activates work")
+	check(s.nest_action("feed")!="" and s.watering_percent()==10,"No duplicate meal")
 	s.tend(0,100)
 	s.tend(0,101)
 	check(s.watered[0]==3,"Watering bonus")
@@ -90,10 +90,10 @@ func run() -> void:
 	f.free()
 	var r := Progress.new(path)
 	r.restore()
-	check(r.nest.egg==cub and r.companion().name=="Drop" and r.companion().grown,"Persist nest")
+	check(r.nest.egg==cub and r.companion().name=="Drop" and r.companion().fed_day>0,"Persist nest")
 	check(r.hatch_left(330)==0 and r.nest_action("hatch","",330)=="","Offline hatch")
 	check(r.nest_action("hatch","",331)!="" and r.nest.pets.size()==2,"Only one cub")
-	check(r.companion().kind==cub and r.watering_percent()==10,"Browsing keeps adult bonus")
+	check(r.companion().kind==cub and r.watering_percent()==10,"Browsing keeps feeding bonus")
 	check(r.nest_action("feed")=="" and r.incubation_time()==24,"All species use food")
 	check(r.nest_action("start",cub,400)!="" and r.gold()==41,"No repeat purchases")
 	check(r.nest.pets[0].name=="Drop","Retain name after another hatch")
@@ -104,6 +104,15 @@ func run() -> void:
 	bad.income.first_steps=100
 	check(bad.nest_action("start",cub)!="" and bad.nest.pets.is_empty() and bad.gold()==100,"Rollback")
 	var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
+	var legacy := data.duplicate(true)
+	for kind in Progress.OLD_DEFAULT_NAMES:
+		var old_pet: Dictionary = legacy.nest.pets[1]
+		old_pet.kind = kind
+		old_pet.name = Progress.OLD_DEFAULT_NAMES[kind]
+		check(bad._load_data(legacy) and bad.nest.pets[1].name==Progress.SPECIES[kind],"Update default pet name")
+		check(Progress.NAMES[kind]==Progress.SPECIES[kind]+" Egg","Matching egg label")
+		old_pet.name = "Cocoa"
+		check(bad._load_data(legacy) and bad.nest.pets[1].name=="Cocoa","Keep nickname")
 	var invalid := data.duplicate(true)
 	invalid.version = Progress.SAVE_VERSION-1
 	check(not bad._load_data(invalid),"Only current format accepted")
@@ -139,7 +148,12 @@ func run() -> void:
 	tap(menu.close_button().get_center())
 	tap(ui.button().get_center())
 	await process_frame
-	for i in Progress.PET_ORDER.size()+1:
+	var nest_box: Rect2 = ui.nest_button()
+	var dungeon_box: Rect2 = ui.dungeon_button()
+	check(menu.gear_area().encloses(nest_box) and menu.gear_area().encloses(dungeon_box),"Shortcuts fit")
+	check(nest_box.end.x < dungeon_box.position.x and nest_box.position.y == dungeon_box.position.y,"Shortcuts side by side")
+	for i in Progress.PET_ORDER.size():
+		check(ui.job_card(i).end.y < nest_box.position.y,"Pet cards above shortcuts")
 		check(menu.gear_area().encloses(ui.job_card(i)) and not ui.job_card(i).intersects(ui.feed_all_button()),"Job card fits")
 	tap(menu.close_button().get_center())
 	var garden: Vector2 = ui_farm.stations.POSTS[cub]

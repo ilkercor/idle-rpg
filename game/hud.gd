@@ -208,6 +208,10 @@ func _input(event: InputEvent) -> void:
 				show_shop(false)
 			get_viewport().set_input_as_handled()
 			return
+		if event.keycode == KEY_K and not settings and not gear_open:
+			management.open("dungeon")
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_P and not settings and not gear_open:
 			management.open("pets")
 			get_viewport().set_input_as_handled()
@@ -837,7 +841,7 @@ func nest_rect(x: float,y: float,w: float,h: float) -> Rect2:
 	return Rect2(gear_area().position+Vector2(x,y),Vector2(w,h))
 
 func egg_button(i: int) -> Rect2:
-	return nest_rect(38+(i%2)*212,160+floori(i/2.0)*65,206,60)
+	return nest_rect(38+(i%2)*212,159+floori(i/2.0)*67,206,61)
 
 func hatch_button() -> Rect2:
 	return nest_rect(72,330,340,64)
@@ -929,7 +933,7 @@ func draw_nest() -> void:
 		panel(nest_rect(22+474*i,84,450,422),Color("403043"),Color("79584e"))
 	var heat := inventory.nest_heat(Time.get_unix_time_from_system())
 	var heating: bool = heat>0 and (inventory.nest.egg=="" or last_timer>0)
-	label("Cindercub  ·  +%d%% speed" % heat if heating else "Unlock pets",top+Vector2(244,116),22,GOLD)
+	label("%s  ·  +%d%% speed" % [Progress.SPECIES[Progress.CUB],heat] if heating else "Unlock pets",top+Vector2(244,116),22,GOLD)
 	var egg: String = inventory.nest.egg
 	if egg=="":
 		var seconds := inventory.incubation_time()
@@ -965,7 +969,7 @@ func draw_nest() -> void:
 			var at := center+Vector2(0,236)+Vector2.from_angle(i*TAU/9.0)*(97-40*reveal)
 			draw_rect(Rect2(at,Vector2.ONE*5*reveal),GOLD)
 	label(Progress.JOBS[kind],center+Vector2(0,330),23,GREEN)
-	label("Starts work automatically when fed",center+Vector2(0,369),18)
+	label("Feed in Pets, then send from Dungeon" if kind in Progress.Battle.TEAM else "Starts work automatically when fed",center+Vector2(0,369),18)
 	shop_choice(pets_link(),"Open Pets",false)
 
 func clock_area() -> Rect2:

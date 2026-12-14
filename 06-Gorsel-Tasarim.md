@@ -66,7 +66,7 @@ Her ortamda bir baskın renk ve bir vurgu kullan. Tıklanabilen nesneler şekil 
 
 - Deneme ölçeği 16 × 16 piksel arazi birimi, 32 × 32 yetişkin yaratık ve 32 × 48 kahraman hücresi. Yavruyu ayrı çiz. Ölçek değerleri ham çizime aittir, dokunma alanını tarif etmez.
 - Tek ışık yönü sol üst. Her ana yüzeyde önce üç ton dene. Dış kontur ve zemine basma noktası kareler arasında sabit kalsın. Piksel kenarlarında bulanıklaştırma kullanma.
-- Ayırt edici şekiller uzaktan da okunmalı. Dewbun’ın kulakları, Pippo’nun hortumu, Figgy’nin filizi, Miso’nun uzun kulakları ve heybeleri ile Cindercub’ın kuyruğu siyah siluette bile birbirinden ayrılmalı.
+- Ayırt edici şekiller uzaktan da okunmalı. Dewbun’ın kulakları, Pippo’nun hortumu, Figgy’nin filizi, Miso’nun uzun kulakları ve heybeleri ile Toastuft’un kuyruğu siyah siluette bile birbirinden ayrılmalı.
 - İlk deneme seti bekleme için 4, yürüyüş için 6, görev için 6–8 kare. Kulak ve kuyruk hareketi gövdeyi biraz gecikmeyle izlesin. Sulamada damla ayrılmadan önce kulak gerilsin, damla düşünce toprak değişsin.
 - AI üretiminde önce tek referans görünümü, ardından yönler, sonra hareket kareleri hazırlanır. Boyut, eksik uzuv, renk kayması, sıçrayan gölge ve döngü dikişi kontrol edilir.
 

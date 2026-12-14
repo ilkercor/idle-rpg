@@ -2,33 +2,33 @@
 
 ## Oynanabilir bölüm · 13 Aralık 2026
 
-**Nest** ekranında temel türler bir kez Gold karşılığında açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra Hatch now ile açılır. Özel savaş petleri ileride han müşterilerinden elde edilecek.
+**Nest** ekranında temel türler bir kez Gold karşılığında açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra Hatch now ile açılır. Altı özel savaş peti [Collection](README.md#battle-collection) içinde kendi türüne ait 6 shard ile açılır.
 
 | Tür | Açma bedeli | Görev ve bonus |
 | --- | --- | --- |
 | Dewbun | 30 Gold | Sulamaya 5 yüzde puan ekler. |
-| Cindercub | 25 Gold | Incubation görevinde kuluçkayı %25 hızlandırır. |
+| Toastuft | 25 Gold | Incubation görevinde kuluçkayı %25 hızlandırır. |
 | Pippo | 35 Gold | Çantasındaki tohumlarla ekim yapar. |
 | Figgy | 50 Gold | Olgun ürünü kendi çantasında tutar. |
 | Miso | 60 Gold | Figgy’den tek seferde en fazla dört ürün alıp ev önündeki sandığa taşır. |
-| Rocco | 100 Gold | Sandıktaki fazla ürünleri el arabasıyla tezgâha götürür ve satar. |
+| Tallywhisk | 100 Gold | Sandıktaki fazla ürünleri el arabasıyla tezgâha götürür ve satar. |
 | Nibby | 150 Gold | Seçilen tohumu stoktan ve mağazadan Pippo’ya taşır. |
 
-**Pets** ekranında yedi tür birlikte görünür. Her yeni pet ilk öğününden sonra kendiliğinden çalışır. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy çalışmıyorsa oyuncu hasat eder. Çalışıyorsa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Çalışma durumu, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Duraklatmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
+**Pets** ekranında on tür birlikte görünür. Yedi çiftlik peti ilk öğününden sonra kendiliğinden çalışır. Üç savaş petini Dungeon ekranından sefere gönderirsin. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy çalışmıyorsa oyuncu hasat eder. Çalışıyorsa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Çalışma durumu, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Duraklatmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
 
 **Delivery** için Miso aktifken sandıkta bekler. Figgy ürün topladığında yola çıkar. Tek yön dört saniyedir. Heybe dolmasa da ürünü teslim eder. Figgy duraklatılsa bile yüklü Miso teslimatı tamamlar. Oyuncu Figgy’nin çantasından elle de ürün alabilir.
 
-Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da petler uyur. Feed bir Pet Food harcar ve yavruyu ilk öğününde büyütür. Feed All yalnızca aç petleri besler. Eksik mama onayla satın alınabilir. Duraklatılan petin iş bonusu da durur.
+Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da petler uyur. Feed bir Pet Food harcar ve peti uyandırır. Feed All yalnızca aç petleri besler. Eksik mama onayla satın alınabilir. Duraklatılan petin iş bonusu da durur.
 
 ## İlerisi için taslak
 
 Aşağıdaki ek görevler, savaş ve evrim fikirleri henüz oyuna eklenmedi.
 
-## Yumurtadan yetişkinliğe
+## Yumurtadan evrime
 
-1. **Yumurta.** İlk yedi tür bellidir. Yumurtanın deseninden yavrunun özelliği anlaşılır. Temel türler Nest ekranında açılır. Han müşterileri özel yumurtalar getirir.
-2. **Yavru.** Yavru görev yerinde görünür. Adı Pets ekranından değiştirilebilir. Acıkınca uyur. İlk besleme kısa bir büyüme animasyonunu tetikler.
-3. **Yetişkin.** Tek dokunuşla görev seçilir. Görevi değiştirirken satın alınan yükseltmeler korunur. Bir yaratık aynı anda tek yerde çalışır.
+1. **Yumurta.** İlk on tür bellidir. Yumurtanın deseninden petin özelliği anlaşılır. Temel türler Nest ekranında açılır. Özel savaş petleri yumurta kullanmaz.
+2. **Yetişkin.** Her pet yumurtadan yetişkin ve aç çıkar. Görev yerinde uyur. Adı Pets ekranından değiştirilebilir. Beslenince boyutu değişmez.
+3. **Eğitim.** Petin seviyesi eğitimle artar. Günlük beslenme seviyeyi değiştirmez.
 4. **Evrim.** İlk örnekte yetişkin Dewbun 5. seviyeye ulaşınca ve yol açılınca evrim önizlemesi belirir. Oyuncu onayladığında aynı isim ve kulak deseni korunur. Önceden bir tarhı sularken artık yan yana iki tarhı sulayabilir. Daha büyük sayı yanında sahnede görünür bir yenilik kazanır.
 
 **Seviye** temel gücü, **yemek** sıradaki işin avantajını, **evrim** kalıcı bir davranış değişikliğini temsil etsin. İlk denemede ayrı bir sadakat puanı, genetik kalite ve rastgele kişilik sistemi gerekmiyor.
@@ -40,7 +40,7 @@ Aşağıdaki tablo yatkınlıkların esnek olduğu seçeneği örnekliyor. Göre
 | Tür ve kaynağı | Görünüşü | Evdeki davranışı | Seferdeki davranışı |
 | --- | --- | --- | --- |
 | **Dewbun** · İlk yumurta | Su damlası gibi sarkan kulakları olan tavşan | Kulağında biriktirdiği suyu tarha silkeler. | Su baloncuğuyla en zayıf ekip arkadaşını korur. |
-| **Cindercub** · İkinci yumurta | Köz kuyruklu küçük bir ayı | Yuvanın bahçesinden yumurtaları ısıtır. | Sert kabuklu rakiplerin savunmasını düşürür. |
+| **Toastuft** · İkinci yumurta | Köz kuyruklu küçük bir ayı | Yuvanın bahçesinden yumurtaları ısıtır. | Sert kabuklu rakiplerin savunmasını düşürür. |
 | **Mossbell** · Mara’nın yumurtası | Sırtı yosunlu, çan taşıyan minik kaplumbağa | Çanını sallayarak olgun ürünleri sepete toplar. | Çan sesiyle zehir etkisini aralıklı temizler. |
 
 Dewbun mağaraya giderse tarla kendi hızında büyür. Sulama büyümeyi hızlandırır. Mossbell evden ayrılırsa olgun ürünler oyuncu dönene kadar dalında kalır. Böylece en sevilen yaratığı yanında götürmenin anlaşılır bir bedeli olur.
@@ -70,7 +70,7 @@ Kalıcı özellik artışı istenirse her türün **ilk kez** sevdiği tarifi ye
 - Oyuncu en son temizlediği güvenli kata tekrar seferi kurabilir. İlk kez geçilecek katları kendi başlatır. Çevrimdışıyken yeni hikâye sahneleri otomatik geçilmez.
 - Deneme için çevrimdışı üretim üst sınırı 8 saat. Yeterli yem, ekili tarh, menü stoğu veya ayrılmış süre daha erken biterse ilgili iş o noktada durur. Buna rağmen kalan işleri ayrı ayrı hesapla.
 
-**Örnek dönüş ekranı** — Oyuncu dört Sunroot ile bir yaratığı eğitime bırakıp altı saat sonra gelir. “Cindercub trained for 2h, then took a nap.” Altında petin seviyesi, tarlanın durumu ve “Refill” ile “Send on a run” seçenekleri görünür.
+**Örnek dönüş ekranı** — Oyuncu dört Sunroot ile bir yaratığı eğitime bırakıp altı saat sonra gelir. “Toastuft trained for 2h, then took a nap.” Altında petin seviyesi, tarlanın durumu ve “Refill” ile “Send on a run” seçenekleri görünür.
 
 ## Çiftlikte karakter kontrolü
 
@@ -90,7 +90,9 @@ Kalıcı özellik artışı istenirse her türün **ilk kez** sevdiği tarifi ye
 
 ## Kahraman ve zindan
 
-**Öneri** — İlk keşiflerde oyuncunun kendi kahramanı önde yürür. İlk katı tek başına geçebilir. Yanına en fazla iki yetişkin alabilir. Ekip seçimi, yemek ve rota oyuncuya ait. Saldırılar ve yetenekler otomatik çalışır. Temizlenmiş katlara yaratıklar kahramansız da gönderilebilir.
+**v0.19.0** · [Zindan seferleri](README.md#dungeon) ilk kattan itibaren 1–3 petle yapılır. Kahraman ileride isteğe bağlı katılabilir. 383. katta yenilen ekip iyileştikten sonra doğrudan 383. kattan devam edebilir.
+
+### İleride değerlendirilebilecek hikâye katları
 
 | Kat | İlk deneyim | Neden geri dönülür? |
 | --- | --- | --- |

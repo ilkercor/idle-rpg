@@ -127,7 +127,7 @@ func run() -> void:
 	f.stations._process(2)
 	check(f.stations.effects.is_empty(),"Effects expire")
 	tap(h.management.button().get_center())
-	tap(h.management.job_card(Progress.PET_ORDER.size()).get_center())
+	tap(h.management.nest_button().get_center())
 	tap(h.egg_button(4).get_center())
 	tap(h.egg_button(4).get_center())
 	check(s.nest.egg==Progress.DONKEY,"Fifth starter egg")

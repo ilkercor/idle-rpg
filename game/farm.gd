@@ -17,7 +17,7 @@ const INTEREST := [
 	[Rect2(122,155,185,173), Vector2(248,376), "home"],
 	[Rect2(308,130,355,193), Vector2(504,360), "Inn closed  ·  The road is blocked"],
 	[Rect2(768,150,395,158), Vector2(904,360), "Training grounds  ·  Under construction"],
-	[Rect2(1365,70,255,216), Vector2(1480,312), "Dungeon  ·  Floor 1 in a future build"],
+	[Rect2(1365,70,255,216), Vector2(1480,312), "dungeon"],
 	[Rect2(1122,345,379,162), Vector2(1224,552), "nest"],
 	[Rect2(590,358,111,147), Vector2(648,552), "Well  ·  Fresh spring water"]
 ]
@@ -151,6 +151,9 @@ func closest_bed() -> int:
 			chosen = i
 	return chosen
 
+func near_dungeon() -> bool:
+	return hero.position.distance_to(Vector2(1480,312))<110
+
 func near_nest() -> bool:
 	return hero.position.distance_to(Vector2(1224,552))<108
 
@@ -166,7 +169,9 @@ func near_action() -> void:
 		set_room(true)
 		return
 	var bed := closest_bed()
-	if near_nest():
+	if near_dungeon():
+		hud.management.open("dungeon")
+	elif near_nest():
 		hud.show_nest(true)
 	elif bed != -1:
 		tend(bed)
@@ -176,6 +181,9 @@ func near_action() -> void:
 func walk_to(screen_point: Vector2) -> void:
 	var world := get_canvas_transform().affine_inverse() * screen_point
 	if not state.indoors:
+		if INTEREST[3][0].has_point(world):
+			hud.management.open("dungeon")
+			return
 		var index := stations.pet_at(world)
 		if index<0 and Companion.MARKET.has_point(world):
 			cancel()
@@ -296,6 +304,8 @@ func _physics_process(delta: float) -> void:
 					return
 				elif destination_text == "sleep":
 					hud.show_sleep(true)
+				elif destination_text == "dungeon":
+					hud.management.open("dungeon")
 				elif destination_text == "nest":
 					hud.show_nest(true)
 				elif destination_text != "":
@@ -372,6 +382,9 @@ func update_prompt() -> void:
 	if state.manual and hero.position.distance_to(HOME)<85:
 		action = "Enter"
 		hint = "Enter your home"
+	if state.manual and near_dungeon():
+		action = "Dungeon"
+		hint = "Manage expeditions"
 	if state.manual and near_nest():
 		action = "Nest"
 		hint = "Open the nest to hatch eggs"
@@ -434,6 +447,10 @@ var harvest_delay := 0.0
 func _process(delta: float) -> void:
 	var now := Time.get_unix_time_from_system()
 	update_time(now)
+	if state.advance_dungeon(now):
+		if state.dungeon.run.is_empty():
+			tell("Team home  ·  Open Dungeon for the report")
+		refresh()
 	if state.advance_delivery(delta):
 		refresh()
 	for kind in Progress.TRADERS:

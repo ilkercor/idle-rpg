@@ -10,9 +10,9 @@ Figgy’nin ilk yükseltmesi 20 Gold tutar. On hasatta bir ek ürün verdiği i�
 
 ### Pazar tezgâhı ve ticaret petleri · v0.15.0
 
-Tezgâh kütüğün altında. Çit, tezgâhın önündeki geçidin güneyinde. Shop düğmesiyle aynı ekranı açar. Rocco ve Nibby için otomasyon ayarları **Pets** ekranında kendi kartlarında bulunur. Her yolculuk tek yönde 4 saniye sürer.
+Tezgâh kütüğün altında. Çit, tezgâhın önündeki geçidin güneyinde. Shop düğmesiyle aynı ekranı açar. Tallywhisk ve Nibby için otomasyon ayarları **Pets** ekranında kendi kartlarında bulunur. Her yolculuk tek yönde 4 saniye sürer.
 
-| Seviye | Rocco kapasitesi | Satış bonusu | Nibby kapasitesi |
+| Seviye | Tallywhisk kapasitesi | Satış bonusu | Nibby kapasitesi |
 | --- | ---: | ---: | ---: |
 | 1 | 5 | %0 | 5 |
 | 2 | 10 | %2 | 10 |
@@ -20,7 +20,7 @@ Tezgâh kütüğün altında. Çit, tezgâhın önündeki geçidin güneyinde. S
 | 4 | 25 | %8 | 35 |
 | 5 | 40 | %12 | 50 |
 
-Rocco yalnızca izin verilen ürünlerin sandıktaki fazlasını yükler. Satışta küsurat bir sonraki ödemeye devreder. Nibby seçilen tohumu önce stoktan alır. Bütçe çantayı doldurmaya yetmezse karşılayabildiği kadar satın alır. Başlangıçta satışlar kapalı, tohum Sunroot, tedarik eşiği 4 ve rezerv 20 Gold. Ürün ve Gold ayarları yeni yükler için geçerlidir.
+Tallywhisk yalnızca izin verilen ürünlerin sandıktaki fazlasını yükler. Satışta küsurat bir sonraki ödemeye devreder. Nibby seçilen tohumu önce stoktan alır. Bütçe çantayı doldurmaya yetmezse karşılayabildiği kadar satın alır. Başlangıçta satışlar kapalı, tohum Sunroot, tedarik eşiği 4 ve rezerv 20 Gold. Ürün ve Gold ayarları yeni yükler için geçerlidir.
 
 ### Sıradaki otomasyonlar · taslak
 
@@ -75,9 +75,13 @@ Rocco yalnızca izin verilen ürünlerin sandıktaki fazlasını yükler. Satı�
 | Berrybean | 4 | 7 | 3 |
 | Pet Food | 2 | — | — |
 
-Temel yumurtalar Nest ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Cindercub için 25, Rocco için 100 ve Nibby için 150 Gold. Yedi petin günlük mama gideri 14 Gold. Yedi Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
+Temel yumurtalar Nest ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Toastuft için 25, Tallywhisk için 100 ve Nibby için 150 Gold. Yedi çiftlik petinin günlük mama gideri 14 Gold. Yedi Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
 
-`TRAINING` kademeleri 20, 40, 60 ve 80 Gold. Her kademe Dewbun için +2 sulama puanı, Pippo için 1 saniye büyüme indirimi, Figgy için 10 hasatta 1 ek ürün, Miso için 1 ek taşıma kapasitesi ve Cindercub için kuluçka hızına 5 yüzde puan sağlar.
+Mossnug 25, Fangsy 30 ve Puffina 30 Gold karşılığında açılır. On petin günlük toplam mama maliyeti 20 Gold’dur. Savaş petlerinde seviye sınırı yoktur. Her yükseltme mevcut seviye × 15 Gold tutar. Ekip için hızlı iyileşme 15 Gold’dur.
+
+Her kat 2 Gold ve kat numarasındaki her tam onluk için 1 Gold verir. 10’un katlarında toplam ödül 3 katına, 100’ün katlarında 6 katına çıkar. Push ve Farm aynı ödülü verir.
+
+`TRAINING` kademeleri 20, 40, 60 ve 80 Gold. Her kademe Dewbun için +2 sulama puanı, Pippo için 1 saniye büyüme indirimi, Figgy için 10 hasatta 1 ek ürün, Miso için 1 ek taşıma kapasitesi ve Toastuft için kuluçka hızına 5 yüzde puan sağlar.
 
 Fiyatlar `BUY` ve `SELL` tablolarından okunur. Hasat tohum vermez. Her satış türü gelir, her satın alma türü gider olarak kaydedilir. Hiç ekili tarh, tohum ve satılabilir ürün kalmadıysa ve Gold bir Sunroot tohumuna yetmiyorsa Shop tek ücretsiz Sunroot tohumu sunar.
 
@@ -87,7 +91,7 @@ Fiyatlar `BUY` ve `SELL` tablolarından okunur. Hasat tohum vermez. Her satış 
 - **Sulama** isteğe bağlıdır. Ürün başına tek uygulama, çapa etkisi sonrası toplam büyüme süresini kısaltır. İlk seviye %5, ikinci %7, üçüncü %9 avantaj sağlar. Deneme değerleri `WATER_START_PERCENT`, `WATER_POINTS_PER_LEVEL` ve `WATER_TOOL_CAP` ile belirlenir. Kap tek başına en fazla %40 kazandırır.
 - **Örnek** İlk ekimde 30 saniye sulamayla 28,5 saniyeye iner. Sonraki ekimlerde çapa süreyi 27 saniyeye düşürür. Seviye 1 sulama 1,35 saniye daha kazandırır ve ürün 25,65 saniyede olgunlaşır. Geç sulamada süre dolarsa ürün hemen hasada hazır olur. İkinci sulama, aracı yükseltme veya oyuna yeniden girme aynı ürünün bonusunu artırmaz.
 - **Dewbun** ilk Pet Food ile büyür. O gün beslenmiş bir yetişkin sulamaya `DEWBUN_POINTS` kadar katkı verir. İlk seviyede %5 + 5 puan = %10. Toplam sınır `WATER_TOTAL_CAP` ile %60.
-- **Cindercub** diğer petlerle aynı mamayı yer. İlk yumurta anında açılır. Sonraki kuluçkalar normalde 30 saniye sürer. Tok ve görevdeki Cindercub kuluçka hızını başlangıçta %25, son kademede %45 artırır. Yeni petin çalışabilmesi için mama gerekir.
+- **Toastuft** diğer petlerle aynı mamayı yer. İlk yumurta anında açılır. Sonraki kuluçkalar normalde 30 saniye sürer. Tok ve görevdeki Toastuft kuluçka hızını başlangıçta %25, son kademede %45 artırır. Yeni petin çalışabilmesi için mama gerekir.
 - **Pippo** tarh başına bir tohum harcar. **Figgy** olgun tarhlardaki tüm ürünleri toplar. Ürünler Figgy’nin çantasından elle alındığında veya Miso sandığa teslim ettiğinde satışa açılır. Taşıma kapasitesi LOAD_LIMIT, tek yön süresi TRIP_SECONDS değerinden gelir.
 - **Kılıç** saldırı, **kalkan, kask, göğüslük, eldiven ve bot** savunma sağlar. Her parça için `STAT_PER_LEVEL` seviye başına 1 puan verir. Toplam savunma başlangıçta 5, kalkan dahil beş parça da seviye 2 olduğunda 10 olur. Aynı kılıç seviye 1000 olduğunda örneğin 1000 saldırı gösterir. 1000 bir üst sınır değildir. Savaş ve gerçek hasar hesabı sonraki aşamada ele alınacak.
 - Gold ile yükseltme ve maliyet eğrisi deneme amaçlıdır. Pet seviyesi yalnızca Gold ile yükselir.
@@ -102,12 +106,12 @@ Aşağıdaki han, dükkân ve zindan değerleri henüz oynanabilir ekonomiye dah
 
 **Normal servis** — Oyuncu menüye hazır yemek ve içecek ayırır. Konuklar stoktan otomatik satın alır. Menüye ayrılmamış ürünler, yemlik ve sefer erzağı korunur. Stok bittiğinde servis durur, borç oluşmaz.
 
-**Özel masa** — Defterde gezginin silueti, tarif ipucu, eksik malzemenin nereden geldiği ve karşılaşılacak yumurta görünür. Servis oyuncunun onayıyla yapılır. İlk konuk garantidir. Sonraki konuklar için keşfedilen yollar ve hazırlanan menü kullanılabilir. Oyuncu kaçırdığı konuğu defterden tekrar davet edebilir.
+**Özel masa** — Defterde gezginin silueti, tarif ipucu, eksik malzemenin nereden geldiği ve verilecek shard görünür. Servis oyuncunun onayıyla yapılır. İlk konuk garantidir. Sonraki konuklar için keşfedilen yollar ve hazırlanan menü kullanılabilir. Oyuncu kaçırdığı konuğu defterden tekrar davet edebilir.
 
 | Tarif | Girdi | Ekibe verilirse | Handa sunulursa |
 | --- | --- | --- | --- |
 | Berry Fizz | 2 Berrybean | Henüz belirlenmedi | Normal satıştan 12 Gold |
-| Lantern Broth | 1 Sunroot ve 1 Mooncap | Bir sefer boyunca zehir direnci | Normal satıştan 24 Gold veya Mara’ya özel servis ve yumurta teklifi |
+| Lantern Broth | 1 Sunroot ve 1 Mooncap | Bir sefer boyunca zehir direnci | Normal satıştan 24 Gold veya Mara’ya özel servis ve shard ödülü |
 
 Özel servis satış gelirini de verir. Yemek tek porsiyondur. Aynı porsiyonu hem satıp hem ekibe veremeyiz. Sipariş ekranında son porsiyon uyarısı ve iki eylemin sonucu yan yana görünür.
 
@@ -123,19 +127,11 @@ Aşağıdaki han, dükkân ve zindan değerleri henüz oynanabilir ekonomiye dah
 
 **Tekrar alışveriş.** Oyuncu tohumcuyla tanıştıktan sonra daha önce aldığı tohumu tarhın ekim menüsünden aynı Gold fiyatıyla yeniden sipariş edebilir. Yeni çeşitleri keşfetmek için tezgâha uğrar. Ücretsiz tohum için Farm Shop koşulları uygulanır.
 
-## İlk özel yumurtayı satın almak
+## Özel pet shard’ları
 
-Bu örnekte “parayla” ifadesi oyun içinde kazanılan **Gold** anlamında kullanılıyor. Temel türler Nest içinde açılır. Özel türler ileride han müşterilerinden gelir.
+Her özel savaş peti için ayrı bir sayaç tutulur. Unlock aynı türden 6 shard tüketir. Shard’lar satılmaz ve türler arasında dönüştürülmez. Fazlası saklanır. [Katlar ve oranlar](README.md#battle-collection) ilk denge değerleridir. Altı özel petin tamamını beslemek günlük 6 mama daha gerektirir. 16 petin tamamı için günlük toplam 32 Gold gerekir.
 
-| İşlem | Değişim | Bakiye |
-| --- | ---: | ---: |
-| First steps tamamlandı | +100 | 100 |
-| İlk üç katın ilk tamamlama ödülleri | +15, +20, +25 | 160 |
-| İsteğe bağlı ekipman geliştirme | −30 | 130 |
-| Mara’ya çorba servisi | +24 | 154 |
-| Mossbell Egg | −110 | 44 |
-
-Geliştirme alan oyuncu da örnek rotada yumurtayı alabiliyor. Başka alışveriş yapmışsa yumurta defterde aynı fiyata bekler. Üç yükseltmeye toplam 90 Gold harcarsa aynı rotada yumurta için 16 Gold eksik kalır. Han testinde tekrar eden gelirle bu açığın ne kadar sürede kapandığını ölçelim.
+Han açıldığında özel servisler aynı sayaçlara katkı sağlayabilir. Örneğin Mara’ya Lantern Broth vermek 1 Briaruff shard’ı kazandırabilir. Şu anda yalnızca zindan shard verir.
 
 ## Kaynakların dolaşımı
 
@@ -153,5 +149,5 @@ Geliştirme alan oyuncu da örnek rotada yumurtayı alabiliyor. Başka alışver
 - Kesinleşen model ücretsiz erişim, oyun içi satın almalar ve isteğe bağlı ödüllü reklamlar.
 - İlk ürün adayları han cephesi, yaratık aksesuarları ve mevsimlik tarh görünümleri. Bir ürünün ne verdiği satın almadan önce görünür.
 - Ödüllü reklam için örnek teklif, normal servis kazancını aldıktan sonra tek seferlik ek bahşiş. Reklam reddedilirse veya yüklenmezse temel kazanç korunur.
-- Özel konuk yumurtalarını oynayarak elde edilebilir tutalım. Ücretli rastgele yumurta, zorunlu reklam ve açlık cezasını kaldırmak için ödeme bu taslakta yok.
+- Özel pet shard’larını oynayarak elde edilebilir tutalım. Ücretli rastgele yumurta, zorunlu reklam ve açlık cezasını kaldırmak için ödeme bu taslakta yok.
 - Önce reklamsız ve satın almasız akışı test edelim. Ürün fiyatları, reklam sıklığı ve sağlayıcılar daha sonra değerlendirilecek.

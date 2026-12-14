@@ -1,5 +1,6 @@
 extends Node2D
 
+const Battle = preload("res://expedition.gd")
 const Progress = preload("res://progress.gd")
 const Art = preload("res://item_art.gd")
 const BODY := [
@@ -121,6 +122,9 @@ static func donkey(c: CanvasItem, feet: Vector2, px: float, t: float, walking: b
 		pixels(c,SADDLE,ASH,at,px,side==1)
 
 static func portrait(c: CanvasItem,kind: String, feet: Vector2, px: float, t: float, lift: float=0.0) -> void:
+	if Battle.slot(kind)>=0:
+		battle_pet(c,kind,feet,px,t)
+		return
 	if kind in Progress.TRADERS:
 		trader(c,kind,feet,px,t)
 		return
@@ -195,6 +199,10 @@ func _init() -> void:
 		delivery_length += DELIVERY_PATH[i-1].distance_to(DELIVERY_PATH[i])
 
 func pet_at(point: Vector2) -> int:
+	for i in 3:
+		var kind: String = state.dungeon.team[i]
+		if not state.deployed(kind) and point.distance_to(CAMP[i]-Vector2(0,24))<34:
+			return state.pet_index(kind)
 	for kind in Progress.TRADERS:
 		var index := state.worker(kind)
 		if index>=0 and point.distance_to(market_point(state.nest.pets[index])-Vector2(0,24))<=32:
@@ -218,6 +226,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	draw_party()
 	draw_market()
 	draw_rect(Rect2(CHEST.position+Vector2(0,46),Vector2(72,9)),Color("321c3466"))
 	pixels(self,BOX,WOOD,CHEST.position+Vector2(4,3),4)
@@ -234,9 +243,9 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,26,Color("321c3477"))
 		draw_set_transform(Vector2.ZERO)
 		if state.fed(carrier):
-			donkey(self,at,2.35 if carrier.grown else 2.0,clock,carrier.get("travel",0)>0,loaded,loaded)
+			donkey(self,at,2.35,clock,carrier.get("travel",0)>0,loaded,loaded)
 		else:
-			pet_pose(self,carrier,at,2.35 if carrier.grown else 2.0,clock,true)
+			pet_pose(self,carrier,at,2.35,clock,true)
 	for kind in POSTS:
 		var idx := state.worker(kind)
 		if idx<0:
@@ -247,11 +256,11 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,24,Color("321c3477"))
 		draw_set_transform(Vector2.ZERO)
 		if not state.fed(pet):
-			pet_pose(self,pet,feet,2.35 if pet.grown else 2.0,clock,true)
+			pet_pose(self,pet,feet,2.35,clock,true)
 			continue
 		if kind==Progress.CUB:
 			warmth(feet)
-		var px := 2.5 if pet.grown else 2.1
+		var px := FIELD_SCALE
 		feet.y -= roundf(absf(sin(clock*3))*4)
 		var lift := 0.0
 		for effect in effects:
@@ -323,12 +332,12 @@ const CHEEK := [
 	"#LL#LL#LLL#LL#LM#","#LLL##LLLLL##LLM#","#LPPPLWWWLLPPPLM#",
 	".#LLLWW#WWWLLLMM#",".#MMLWWWWWWLLMM#.","..##MMMMMMMMM##..",
 	"....#########...."]
-const NAP_COLORS := {Progress.ROCCO:RACCOON,Progress.NIBBY:SQUIRREL,"dewbun_egg":PALETTE[0],"cindercub_egg":PALETTE[1],
+const NAP_COLORS := {Battle.TANK:MOSS,Battle.FIGHTER:FROST,Battle.HEALER:WOOL,Progress.ROCCO:RACCOON,Progress.NIBBY:SQUIRREL,"dewbun_egg":PALETTE[0],"cindercub_egg":PALETTE[1],
 	Progress.ELEPHANT:LILAC,Progress.MONKEY:TOFFEE,Progress.DONKEY:ASH}
 const PAW := [".####.","#LWWM#",".####."]
 
 static func rest_pose(c: CanvasItem, kind: String, feet: Vector2, px: float, t: float, loaded: bool) -> void:
-	var ink: Dictionary = NAP_COLORS[kind]
+	var ink: Dictionary = special_ink(kind) if kind in Battle.SPECIAL else NAP_COLORS[kind]
 	var head := (feet-Vector2(13,13)*px).round()
 	var back := head+Vector2(12,2)*px
 	var breath := roundf((1+sin(t*2.8))*px*0.4)
@@ -479,3 +488,145 @@ func draw_market() -> void:
 			var phase := 1-sale_time
 			var at := MARKET.position+Vector2(64+(i-1)*phase*68,153-90*sin(phase*PI)-phase*25)
 			pixels(self,[".###.","#YYY#","#YHY#","#YYD#",".###."],MARKET_INK,at,3)
+
+const MOSS := {"#":"203746","W":"fff5b8","L":"9add87","M":"4faf72","D":"227668","P":"ff976d","G":"b1ea5f","g":"498642"}
+const FROST := {"#":"252343","W":"fff3e3","L":"94c8f5","M":"5287c6","D":"38508e","P":"f48799","R":"ed5254","Y":"ffcd57"}
+const WOOL := {"#":"4a2949","W":"fffbe2","L":"ffe4de","M":"eea1b4","D":"a5538d","P":"ff86a3","G":"50dcaf","Y":"ffcf61"}
+const SHELL := [".....######....","...##GgggGG##..","..#GGgDDGggG#..",".#GGgDDDDgggG#.","#GgggDDDDgDDg#.","#gDDGgggggDDg#.","#gDDgDDDDgggg#.","#ggggDDDDgDDg#.","#WGGGgggggggG#.",".#WWWWWWWWWW#..","..##########..."]
+const POINT := ["##......","#L#.....","#LL#....","#LPL#...","#LPPM#..","#LPPPM#.","#LMMPPM#","#MMMMMM#"]
+const FLOOF := ["..####..",".#WWWW#.","#WWWWLL#","#WWWLLL#","#LWLLLM#",".#LLLM#.","..####.."]
+const HORN := ["..####..",".#YYYY#.","#YMMYYY#","#YM##MY#","#YYM#YY#",".#YYYMM#","..####.."]
+
+static func battle_pet(c: CanvasItem,kind: String,feet: Vector2,px: float,t: float) -> void:
+	if kind in Battle.SPECIAL:
+		special_pose(c,kind,feet,px,t)
+		return
+	var at := (feet-Vector2(10,20)*px).round()
+	var ink: Dictionary = special_ink(kind) if kind in Battle.SPECIAL else NAP_COLORS[kind]
+	var wave := roundf(sin(t*4))
+	for x in [3,11]:
+		pixels(c,PAW,ink,at+Vector2(x,17)*px,px)
+	match kind:
+		Battle.TANK:
+			pixels(c,SHELL,ink,at+Vector2(-5,7)*px,px)
+		Battle.FIGHTER:
+			pixels(c,["##......","#W##....","#WWW##..",".#WLML#.",".#LMMLL#","..#MMLL#","...####."],ink,at+Vector2(-4,9+wave)*px,px)
+			for x in [0,12]:
+				pixels(c,POINT,ink,at+Vector2(x,-4)*px,px,x==12)
+		Battle.HEALER:
+			for x in [-3,15]:
+				pixels(c,FLOOF,ink,at+Vector2(x,10+wave)*px,px)
+	pixels(c,BODY,ink,at,px,false,fmod(t,3.2)>3.05)
+	match kind:
+		Battle.TANK:
+			pixels(c,SPROUT,ink,at+Vector2(5,-4)*px,px)
+			pixels(c,[".######.","#GggggG#","#gDDDDg#","#GggggG#",".######."],ink,at+Vector2(-1,11)*px,px)
+		Battle.FIGHTER:
+			pixels(c,["WW....WW",".WW..WW.","..WWWW..","...WW..."],ink,at+Vector2(6,1)*px,px)
+			pixels(c,["#RRRRRRRRRRRR#",".#RRRRYYRRRR#.","..####YY####..",".....####....."],ink,at+Vector2(3,13)*px,px)
+		Battle.HEALER:
+			for x in [0,6,12]:
+				pixels(c,FLOOF,ink,at+Vector2(x,-3 if x==6 else -1)*px,px)
+			for x in [-3,15]:
+				pixels(c,HORN,ink,at+Vector2(x,2)*px,px,x==15)
+			pixels(c,[".####.","#GWWG#","#WWWW#",".#GG#.","..##.."],ink,at+Vector2(7,13)*px,px)
+
+const FIELD_SCALE := 2.5
+const CAMP := [Vector2(1140,635),Vector2(1224,647),Vector2(1308,635)]
+const MARCH := [Vector2(1432,572),Vector2(1532,517),Vector2(1532,364),Vector2(1480,298),Vector2(1480,237)]
+
+func draw_party() -> void:
+	var run: Dictionary = state.dungeon.run
+	var now := Time.get_unix_time_from_system()
+	var hurt := state.recovery_left(now)>0
+	for i in 3:
+		var kind: String = state.dungeon.team[i]
+		var idx := state.pet_index(kind)
+		if idx<0: continue
+		var pet: Dictionary = state.nest.pets[idx]
+		var at: Vector2 = CAMP[i]
+		var away := state.deployed(kind)
+		if away:
+			var elapsed := now-float(run.started)
+			var fraction := clampf(elapsed/(Battle.WALK-i*0.6),0,1)
+			if fraction>=1: continue
+			var pos := fraction*MARCH.size()
+			var j := floori(pos)
+			var prev: Vector2 = CAMP[i] if j==0 else MARCH[j-1]
+			at = prev.lerp(MARCH[j],pos-j)
+		draw_rect(Rect2(at-Vector2(19,5),Vector2(38,8)),Color("39223d77"))
+		if hurt or not state.fed(pet,now):
+			pet_pose(self,pet,at,FIELD_SCALE,clock,true)
+			if hurt:
+				pixels(self,["WWRRWW","WRRRRW","WWRRWW"],{"W":"fff7df","R":"ee435c"},at-Vector2(20,36),3)
+		else:
+			var lift := absf(sin(clock*(10 if away else 3)+i))*(6 if away else 2)
+			battle_pet(self,kind,at-Vector2(0,lift),FIELD_SCALE,clock)
+
+# The six companions share the same pose anchors as the farm pets.
+const COATS := [
+	["b6eb68","619953","356140","ffa05b"],
+	["64e4de","398fbd","345184","ffabb8"],
+	["dbafff","9264d4","613e99","62f4fa"],
+	["ffac58","e75a45","942f55","ffec65"],
+	["d3f8ff","7ebce9","486298","67e0ec"],
+	["aea2ee","645499","3e356a","ffcd4b"]]
+const LEAF := ["....##","..##L#",".#LLM#","#LLMD#","#MMD#.","#DD#..","###..."]
+const FIN := ["#......","#L##...","#LWW##.","#MMLLL#",".#LLMM#","..#MMD#","...###."]
+const JEWEL := ["..#..",".#W#.","#WLY#","#LYM#",".#D#.","..#.."]
+const DIADEM := ["#....#....#","#Y#.#W#.#Y#","#YY#YYY#YY#",".#YYWYYYY#.",".#########."]
+const PLATE := ["##.....","#L##...","#WLL##.","#LLLMM#",".#MMMD#","..#DD#.","...##.."]
+
+static func special_ink(kind: String) -> Dictionary:
+	var colors: Array = COATS[Battle.SPECIAL.find(kind)]
+	return {"#":"25203e","L":colors[0],"M":colors[1],"D":colors[2],"Y":colors[3],"P":"ff8c94","W":"fff7e6"}
+
+static func special_pose(c: CanvasItem,kind: String,feet: Vector2,px: float,t: float,shadow: bool=false) -> void:
+	var ink := special_ink(kind)
+	if shadow:
+		for key in ink: ink[key] = "17132b"
+	var at := (feet-Vector2(10,20)*px).round()
+	var wave := roundf(sin(t*4))
+	for side in 2:
+		var flip := side==1
+		var x := -3+side*19
+		match kind:
+			"briaruff":
+				pixels(c,EAR,ink,at+Vector2(x,-1)*px,px)
+				pixels(c,LEAF,ink,at+Vector2(3+side*8,-5+wave)*px,px,not flip)
+			"tidewhim":
+				pixels(c,FIN,ink,at+Vector2(x-1+side,2+wave)*px,px,flip)
+				pixels(c,FIN,ink,at+Vector2(x-1+side,9-wave)*px,px,flip)
+			"glimclaw":
+				pixels(c,POINT,ink,at+Vector2(side*12,-4)*px,px,flip)
+				pixels(c,JEWEL,ink,at+Vector2(x+1,8+wave)*px,px)
+			"flaruffin":
+				pixels(c,FIRE,ink,at+Vector2(x,7-wave)*px,px,flip)
+				pixels(c,FIN,ink,at+Vector2(x,-1-wave)*px,px,flip)
+			"rimepuff":
+				pixels(c,FLOOF,ink,at+Vector2(x,0)*px,px)
+				pixels(c,PLATE,ink,at+Vector2(x,10)*px,px,flip)
+			"crowndusk":
+				pixels(c,FIN,ink,at+Vector2(x-1,7+wave)*px,px,flip)
+				pixels(c,POINT,ink,at+Vector2(12*side,-3)*px,px,flip)
+		pixels(c,PAW,ink,at+Vector2(3+side*8,17)*px,px)
+	pixels(c,BODY,ink,at,px,false,not shadow and fmod(t,3.2)>3.05)
+	match kind:
+		"briaruff":
+			for side in 2: pixels(c,LEAF,ink,at+Vector2(4+side*6,11)*px,px,side==0)
+			pixels(c,[".YY.","YWWY",".YY."],ink,at+Vector2(8,12)*px,px)
+		"tidewhim":
+			pixels(c,JEWEL,ink,at+Vector2(8,-3+wave)*px,px)
+			pixels(c,["WW..WW..WW",".WWWWWWWW.","..MMMMMM.."],ink,at+Vector2(5,12)*px,px)
+		"glimclaw":
+			pixels(c,JEWEL,ink,at+Vector2(8,-1)*px,px)
+			for side in 2: pixels(c,["Y.Y.Y","W.W.W"],ink,at+Vector2(3+side*8,16)*px,px)
+		"flaruffin":
+			pixels(c,FIRE,ink,at+Vector2(6,-5+wave)*px,px)
+			pixels(c,["YYYY",".MM."],ink,at+Vector2(8,9)*px,px)
+		"rimepuff":
+			for x in [3,9]: pixels(c,FLOOF,ink,at+Vector2(x,11)*px,px)
+			pixels(c,["Y.Y.Y",".YYY.","YYYYY",".YYY.","Y.Y.Y"],ink,at+Vector2(8,0)*px,px)
+		"crowndusk":
+			pixels(c,DIADEM,ink,at+Vector2(5,-4)*px,px)
+			pixels(c,JEWEL,ink,at+Vector2(8,12)*px,px)

@@ -93,6 +93,8 @@ func run() -> void:
 	farm.request_target(Vector2(1480,213))
 	travel(farm)
 	check(farm.hero.position.distance_to(Vector2(1480,312))<=16, "Cave access")
+	check(hud.management.page=="dungeon","Cave opens expeditions")
+	hud.management.close()
 	farm.toggle_mode()
 	farm.hero.position = Vector2(840,384)
 	farm.state.planted[0] -= 31

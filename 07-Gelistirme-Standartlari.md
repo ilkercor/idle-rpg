@@ -1,6 +1,6 @@
 # Geliştirme ve üretim standartları
 
-**14 Aralık 2026 · Çiftlik v0.18.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
+**14 Aralık 2026 · IdleRPG v0.20.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
 
 ## Motor karşılaştırması · 12 Aralık 2026
 
@@ -24,7 +24,7 @@
 - **Görevler** — Quests her açılışta etkin görevi seçer. Menü oyun açıldığında kapalıdır. First Helper ve Gear Up, First Steps ödendiğinde birlikte açılır. Pippo’nun ilk ekimi pippo_planted olarak kaydedilir. TARGETS eşikleri kayıt yüklenirken ve seviye değişirken kontrol edilir. Ödül ve son yükseltme aynı kayda yazılır. First Steps dört bağımsız hedefi gösterir. İki ekim, Berrybean seçimi ve her iki türün hasadı ayrı ayrı izlenir. Aynı türü iki kere toplamak son görevi bitirmez. Panel ve çubuk üzerindeki dokunuşlar dünyaya hareket komutu göndermez.
 - **Ekonomi** — [game/economy.gd](game/economy.gd) etkin tutarları ve güç artışlarını tanımlar. [Ekonomi belgesi](04-Han-ve-Ekonomi.md) gelir ve gider kaynaklarını açıklar. Görev grubuna verilen sabit kimlik aynı zamanda ödeme anahtarıdır. Görevlerin sırasını değiştirmek ödeme anahtarını değiştirmez. Yeni gruplar eski grubun koşullarını genişletmemelidir.
 - **Ekipman** — Oyuncu bir ekipmanın tek örneğine sahiptir. Gear yükseltilebilen yedi eşyayı gösterir. Çapanın etkisi sabittir ve Gear listesi dışındadır. Kask, göğüslük, eldiven ve bot sürekli kuşanılır. Savunma, kalkan ve dört zırh parçasının katkılarından hesaplanır. Onaydan sonra bakiye ve seviye birlikte yazılır. Kayıt başarısızsa yükseltme geri alınır.
-- **Yuva** — game/progress.gd içindeki nest_action açma, büyüme, günlük beslenme ve eğitim işlemlerini stok ve Gold ile birlikte kaydeder. fed_day oyun gününü tutar. worker atamayı, awake_worker o gün çalışan peti bulur. Çanta ve konum uyurken korunur. game/companion.gd karakterleri, görev efektlerini ve uyku animasyonunu çizer.
+- **Yuva** — game/progress.gd içindeki nest_action açma, günlük beslenme ve eğitim işlemlerini stok ve Gold ile birlikte kaydeder. fed_day son beslenme gününü tutar. Sıfır henüz beslenmediği anlamına gelir. worker atamayı, awake_worker o gün çalışan peti bulur. Çanta ve konum uyurken korunur. game/companion.gd karakterleri, görev efektlerini ve uyku animasyonunu çizer.
 - **Kayıt** Geliştirme aşamasında yalnızca güncel kayıt biçimini destekle. Önce user://farm-v12.json, sonra aynı dosyanın .backup yedeği okunur. Sürüm ve veri doğrulaması yüklemeden önce yapılır. Yayına kadar eski test kayıtlarına özel dönüşüm veya iade kodu ekleme.
 - **Görseller** — İlk sabah konseptinden AI ile türetilen game/art/meadow.png arka planda oyuncuyu ve tarhları içermez. game/art/ranger.png şeffaf 4 × 4 atlasında aşağı, sol, sağ ve yukarı yürüyüş için dörder kare bulunur. Kare sınırları farm.gd içinde belirlenir.
 
@@ -33,6 +33,10 @@
 Ev çizimi game/art/cabin.png dosyasında tutulur. Çizim değişirse cabin.gd içindeki yatak ve paspas alanlarını, cabin.gdshader içindeki pencere ve ışık konumlarını birlikte güncelle.
 
 ### Test kaydı
+
+14 Aralık 2026 · v0.20.0. Godot headless ile 730 kontrol geçti. Collection için 59 kontrol, altı yeteneği, çevrimdışı ödülleri, takım değişimini, kilit açmayı, önceki kayıtları ve kayıt hatasında geri almayı kapsar. Grafik penceresinde ve mobil cihazda görsel kontrol bekliyor.
+
+14 Aralık 2026 · v0.19.0. Godot headless ile 648 kontrol geçti. Zindana ait 48 kontrol arasında dokunmatik giriş, sefer, iyileşme, 383. katta yenilgi ve tekrar, çevrimdışı ilerleme, kayıt hatasında geri alma ve tek seferlik ödeme var.
 
 14 Aralık 2026 · v0.18.0. 593 kontrol geçti. Pet görevi, paralel ekipman görevi, önceki ekim, ödülün tek sefer ödenmesi ve kayıt hatası kontrol edildi.
 
@@ -54,7 +58,7 @@ Ev çizimi game/art/cabin.png dosyasında tutulur. Çizim değişirse cabin.gd i
 
 13 Aralık 2026 · v0.12.0. Godot 4.8 penceresiz çalışmada 482 kontrol geçti. Figgy ve Miso ürünleri kendi çantalarında tutar. Miso’nun yol üzerindeki konumu kayda dahil edilir. Teslim alma ve bırakma sırasında kayıt başarısızsa stok değişimi geri alınır. v10 geçişinde bir ücretsiz Miso yumurtası eklenir.
 
-13 Aralık 2026 · v0.11.0. Godot 4.8 penceresiz çalışmada 462 kontrol geçti. v9 geçişinde Cindercub’ın görevi kaldırılır ve tohumları stoğa döner. Ad ve XP korunur. Pippo ve Figgy yumurtaları bir kez verilir. Otomatik hasat, ekim ve sulama tek kayıtta işlenir. Püskürtme ve toplama animasyonları kayıt yüklenirken tekrarlanmaz.
+13 Aralık 2026 · v0.11.0. Godot 4.8 penceresiz çalışmada 462 kontrol geçti. v9 geçişinde Toastuft’un görevi kaldırılır ve tohumları stoğa döner. Ad ve XP korunur. Pippo ve Figgy yumurtaları bir kez verilir. Otomatik hasat, ekim ve sulama tek kayıtta işlenir. Püskürtme ve toplama animasyonları kayıt yüklenirken tekrarlanmaz.
 
 13 Aralık 2026 · v0.10.0. Godot 4.8 penceresiz çalışmada 437 kontrol geçti. v8 kayıtları boş pet çantalarıyla, görev atanmadan ve seviye 1 ile açılır. Fiziksel mobil cihazda görsel kontrol bekliyor.
 

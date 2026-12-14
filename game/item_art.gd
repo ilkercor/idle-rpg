@@ -105,6 +105,24 @@ const GEAR_ART := {
 		"...#aHHyyHHa#...","...#aaHHHHaa#...","...#baaHHaab#...",
 		"...#bbbaabbb#...","..#HHHyyyyHHH#..","..#aabbbbbbaa#..","...##########...","................"]
 }
+const DUNGEON := [
+	".....######.....",
+	"...##HH##HH##...",
+	"..#Ha#HaaH#aH#..",
+	".#Haab#bb#baaH#.",
+	".#ab##XXXX##ba#.",
+	"#HH#XbXbbXbX#HH#",
+	"#aa#XbXbbXbX#aa#",
+	"###XXXXXXXXXX###",
+	"#Hy#XXXXXXXX#yH#",
+	"#yWyXXXXXXXXyWy#",
+	"#by#XXXXXXXX#yb#",
+	"##D#XXXXXXXX#D##",
+	"#Ha#XXXXXXXX#aH#",
+	"#ab#XaaaaaaX#ba#",
+	"####HHHHHHHH####",
+	"...##########..."]
+
 const STEEL := {"H":Color("9ed5e5"),"a":Color("508ab7"),"b":Color("37517b"),"y":Color("ffc653")}
 
 const INK := {"#":Color("381f30"), "W":Color("fff5cd"), "L":Color("edba72"),
@@ -118,6 +136,9 @@ static func icon(canvas: CanvasItem, item: String, center: Vector2, pixels: floa
 	var berry := item in [Progress.BERRY_SEED,Progress.BERRY]
 	var palette := BERRY if berry else SUN
 	var rows := PACKET if Progress.SEEDS.has(item) else (FRUIT if berry else CARROT)
+	if item=="dungeon":
+		rows = DUNGEON
+		palette = {"H":Color("cfdae9"),"a":Color("8c8dbb"),"b":Color("585683"),"X":Color("17132b"),"y":Color("ff9a33")}
 	if item==Progress.FOOD:
 		rows = KIBBLE
 		palette = {"H":Color("95efe1"),"a":Color("49bda8"),"b":Color("137473")}
@@ -125,6 +146,9 @@ static func icon(canvas: CanvasItem, item: String, center: Vector2, pixels: floa
 		rows = EGG
 		match item:
 			"dewbun_egg": palette = STEEL
+			Progress.Battle.TANK: palette = {"H":Color("f9e893"),"a":Color("66c88b"),"b":Color("25695a")}
+			Progress.Battle.FIGHTER: palette = {"H":Color("fff3d2"),"a":Color("72a5dc"),"b":Color("344e94")}
+			Progress.Battle.HEALER: palette = {"H":Color("ffeedc"),"a":Color("ffb2cc"),"b":Color("aa5586")}
 			Progress.ELEPHANT: palette = {"H":Color("dacafa"),"a":Color("a48de2"),"b":Color("7865ad")}
 			Progress.ROCCO: palette = {"H":Color("ffb89b"),"a":Color("ed6959"),"b":Color("683e55")}
 			Progress.NIBBY: palette = {"H":Color("ffec9b"),"a":Color("dfa151"),"b":Color("995138")}

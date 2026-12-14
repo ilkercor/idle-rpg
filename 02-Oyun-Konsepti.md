@@ -5,7 +5,7 @@ Oyuncu vaadi önerisi — *Raise tiny monsters, grow their favorite food, and re
 
 ## Oyuncu neyin hayalini kuracak?
 
-Sabah çiftliğe döndüğünde dün yumurtadan çıkardığın yaratığı ilk kez kendi başına iş yaparken görüyorsun. Hemen yanında, müşteri girişine yıllardır tahta çakılmış bir han var. Mağaranın içinden geçen eski ticaret yolunu açtıkça gezginler geri geliyor. Her birinin yanında başka bir diyardan getirdiği bir yumurta var. Bir gün bu gezginlerin hepsini ağırlamak istiyorsun.
+Sabah çiftliğe döndüğünde dün yumurtadan çıkardığın yaratığı ilk kez kendi başına iş yaparken görüyorsun. Hemen yanında, müşteri girişine yıllardır tahta çakılmış bir han var. Mağaranın içinden geçen eski ticaret yolunu açtıkça gezginler geri geliyor. Her birinin yanında başka bir diyardan getirdiği bir shard var. Bir gün bu gezginlerin hepsini ağırlamak istiyorsun.
 
 **Ana öneri** — Yaratık yetiştiriciliği oyunun merkezinde olsun. Tarla neyle besleyeceğini, zindan nerelere ulaşacağını, han da sırada kimi yetiştireceğini belirlesin.
 
@@ -47,7 +47,7 @@ v0.6 sürümünde temel alışveriş çiftlikteki Shop düğmesiyle yapılır. �
 
 İki yerel satıcı vadinin bu tarafında yaşadığı için ilk gün de tezgâhlarını açabilir. Üçüncü kattaki geçit temizlenince karşı vadiden kervanlar gelir. Önceden boş duran raflar dolar ve ilk gezgin hana doğru yürür. Böylece aynı ilerlemeyi hem pazarda hem çiftlikte görürüz.
 
-[Tezgâhların stokları ve hanın özel yumurtaları](04-Han-ve-Ekonomi.md) ayrı tutulur. Daha önce temizlenen kata hızlı sefer göndermek için oyuncunun lobiden tekrar geçmesi gerekmez.
+[Tezgâhların stokları ve hanın shard ödülleri](04-Han-ve-Ekonomi.md) ayrı tutulur. Daha önce temizlenen kata hızlı sefer göndermek için oyuncunun lobiden tekrar geçmesi gerekmez.
 
 ## Oyunun akılda kalacak anı
 
@@ -58,7 +58,7 @@ Bir gezgin kapıdaki deftere küçük bir mantar çizip şu notu bırakmış.
 
 Çiftlikte **Sunroot** var. Eksik **Mooncap** mağarada yetişiyor. Tekrar sefere çıkıp mantarı getiriyor, **Lantern Broth** pişiriyorsun. Önünde iki makul seçenek var. Çorbayı ekibine verip sıradaki zehirli katta avantaj kazanabilir veya Mara’nın masasına koyabilirsin.
 
-Mara çorbayı içince heybesinden yosunlu, küçük bir yumurta çıkarıyor. Fiyatını ve hangi türün çıkacağını görüyorsun. Altının yetmiyorsa senin için ayırıyor. Ertesi gelişinde o yumurtadan çıkan **Mossbell** çiftlikte ilk kez başını sallıyor. Boynundaki çanın sesiyle olgun ürünleri topluyor. Mağaradaki tek bir mantarın çiftlikte kalıcı bir etkisi oldu.
+Mara çorbayı içince sana bir Briaruff shard’ı veriyor. Zindandan beş tane topladıysan artık Collection ekranında Briaruff’ı açabilirsin.
 
 ## İlk oturum için kâğıt üzerinde oynanış
 
@@ -71,9 +71,9 @@ Süreler ve miktarlar deneme değerleri. Aşağıdaki sıra önce çiftliğe yö
 | 3–5 dk | Kahraman giriş pazarından geçip merdivenlerden ilk kata iner. Savaş otomatik işler. | Döndüğünde bir tarhın sulandığını görür. Kat haritası üçüncü kattaki engeli gösterir. |
 | 5–8 dk | İlk kattan getirdiği kirişi takar. Figgy için Gold biriktirir. | Antrenman sahası tamamlanır. Oyuncu isterse antrenmanı hemen kesip ekibiyle ikinci kata çıkar. |
 | 8–12 dk | İkinci kattan Mooncap getirir. Üçüncü katta yol bekçisini geçer. | Ticaret yolu açılır. Hanın salonu aydınlanır ve mutfak kullanılabilir hâle gelir. |
-| 12–15 dk | İlk siparişi tamamlar. | Mara yumurtasını gösterir. Sonraki hedef, oyuncunun verdiği bir karar olur. |
+| 12–15 dk | İlk siparişi tamamlar. | Mara bir shard verir. Sonraki hedef, oyuncunun verdiği bir karar olur. |
 
-**Başlangıç sandığı önerisi** — 6 Sunroot ve 3 Berrybean tohumu, 4 tarh, sabit çapa, seviye 1 sulama kabı, kılıç, kalkan, kask, göğüslük, eldiven ve bot. v0.5 sıfır Gold ile başlar. Dört tarım görevini tamamlayan oyuncu tek seferde 100 Gold alır. İlk üç katta tekrar gerektirmeden han açılabilsin. İlk özel yumurtaya para biriktirme fırsatı [ekonomi örneğinde](04-Han-ve-Ekonomi.md) gösteriliyor.
+**Başlangıç sandığı önerisi** — 6 Sunroot ve 3 Berrybean tohumu, 4 tarh, sabit çapa, seviye 1 sulama kabı, kılıç, kalkan, kask, göğüslük, eldiven ve bot. v0.5 sıfır Gold ile başlar. Dört tarım görevini tamamlayan oyuncu tek seferde 100 Gold alır. İlk üç katta tekrar gerektirmeden han açılabilsin. İlk özel pet için shard toplama önerisi [ekonomi örneğinde](04-Han-ve-Ekonomi.md) gösteriliyor.
 
 ## İlk denemede ne yeterli?
 
