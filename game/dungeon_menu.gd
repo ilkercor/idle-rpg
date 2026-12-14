@@ -79,15 +79,13 @@ func press(ui,pos: Vector2) -> void:
 			ui.open("bag",index)
 		return
 	if action_box(ui).has_point(pos):
-		if s.recovery_left(now)>0:
-			if confirm!="heal":
-				confirm = "heal"
-				return
-			message = s.expedition_action("heal",0,now)
-		elif confirm!="heal":
-			message = s.expedition_action(mode,selected,now)
-			watching = not s.dungeon.run.is_empty()
-			if watching: ui.hud.traded.emit()
+		if s.recovery_left(now)>0 and s.party(now).max()==0:
+			ui.close()
+			ui.hud.center_requested.emit()
+			return
+		message = s.expedition_action(mode,selected,now)
+		watching = not s.dungeon.run.is_empty()
+		if watching: ui.hud.traded.emit()
 		confirm = ""
 		return
 	confirm = ""
@@ -131,7 +129,7 @@ func draw(ui) -> void:
 		var index := s.pet_index(kind)
 		var box := member_box(ui,i)
 		var c := box.get_center()
-		var ready := s.awake_worker(kind)>=0
+		var ready: bool = s.party(now)[i]>0
 		h.panel(box,CARD,h.GREEN if ready else EDGE)
 		h.label(Progress.JOBS[kind],c+Vector2(0,-84),17,h.GOLD)
 		Pet.battle_pet(h,kind,c+Vector2(0,6),2.9,h.nest_time)
@@ -141,8 +139,8 @@ func draw(ui) -> void:
 			var pet: Dictionary = s.nest.pets[index]
 			name = "%s  ·  Lv. %d" % [pet.name,s.pet_level(pet)]
 			status = ui.job_status(pet)
-		elif s.nest.egg==kind:
-			status = "Open Nest"
+		elif s.pending_egg(kind):
+			status = "Incubating"
 		h.label(name,c+Vector2(0,29),17 if name.length()>17 else 20)
 		h.label(Battle.skill(kind),c+Vector2(0,55),14,MUTED)
 		h.label(status,c+Vector2(0,83),17,h.GREEN if ready else h.GOLD)
@@ -161,11 +159,9 @@ func draw(ui) -> void:
 	var rest := s.recovery_left(now)
 	var caption := "Send team  ·  Floor %d" % stage
 	var hint := "Tap a pet to hatch or upgrade. Team returns at 6 AM."
-	if rest>0:
-		caption = ("Confirm" if confirm=="heal" else "Heal now")+"  ·  %d G" % Economy.HEAL_COST
-		hint = "Recovering  ·  "+duration(rest)
-	elif confirm=="heal":
-		confirm = ""
+	if rest>0 and s.party(now).max()==0:
+		caption = "Visit Pet Center"
+		hint = "Recovering  ·  "+duration(rest)+"  ·  Visit the infirmary for instant care."
 	h.journal_line(Battle.REGIONS[Battle.region(stage)]+"  ·  "+Battle.enemy(stage),top+Vector2(31,440),h.GOLD,20)
 	h.journal_line(message if message!="" else hint,top+Vector2(31,478),RED if message else MUTED,17)
 	h.shop_choice(action_box(ui),caption,true)

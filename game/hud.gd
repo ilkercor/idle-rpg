@@ -12,6 +12,7 @@ var time_minutes := 360
 var sleep_prompt := false
 var fade := 0.0
 signal traded
+signal center_requested
 signal nest_requested
 signal pet_opened
 var management = preload("res://management.gd").new()
@@ -413,8 +414,8 @@ func journal_press(pos: Vector2) -> void:
 			open_helper_step()
 
 const HELPER_LINKS := {
-	"nest":["Open Nest","Select Pippo’s egg for %d Gold, then confirm." % Economy.UNLOCK[Progress.ELEPHANT]],
-	"hatch":["Open Nest","Hatch the egg in the Nest when the timer ends."],
+	"nest":["Egg shop","Select Pippo’s egg for %d Gold, then confirm." % Economy.UNLOCK[Progress.ELEPHANT]],
+	"hatch":["Egg shop","Pippo will hatch automatically in the Pet Center."],
 	"feed":["Open Pets","Tap Feed All. You can buy missing food there."],
 	"resume":["Open Pippo","Tap Paused to resume planting."],
 	"shop":["Buy seeds","Buy seeds, then tap Pippo in Pets to give him one."],
@@ -425,7 +426,7 @@ const HELPER_LINKS := {
 func helper_step() -> String:
 	var i := inventory.pet_index(Progress.ELEPHANT)
 	if i<0:
-		return "nest" if inventory.nest.egg=="" else "hatch"
+		return "hatch" if inventory.pending_egg(Progress.ELEPHANT) else "nest"
 	var pet: Dictionary = inventory.nest.pets[i]
 	if not inventory.fed(pet):
 		return "feed"
@@ -618,7 +619,7 @@ func _draw() -> void:
 	label("Shop",shop_button().get_center(),22)
 	var message := message_area()
 	panel(message)
-	var title: String = "Home" if inventory.indoors else Progress.NAMES[inventory.held()]
+	var title: String = "Pet Center" if inventory.in_center else ("Home" if inventory.indoors else Progress.NAMES[inventory.held()])
 	label(title,message.get_center()-Vector2(0,13),21,GOLD)
 	var font := ThemeDB.fallback_font
 	var px := 19
@@ -843,11 +844,8 @@ func nest_rect(x: float,y: float,w: float,h: float) -> Rect2:
 func egg_button(i: int) -> Rect2:
 	return nest_rect(38+(i%2)*212,159+floori(i/2.0)*67,206,61)
 
-func hatch_button() -> Rect2:
-	return nest_rect(72,330,340,64)
-
 func pets_link() -> Rect2:
-	return nest_rect(564,414,304,60)
+	return nest_rect(564,424,304,60)
 
 func show_nest(value: bool, kind: String="") -> void:
 	if value:
@@ -889,7 +887,7 @@ func nest_do(action_name: String, value: String="") -> void:
 			reveal = 1.1
 			preview_kind = inventory.companion().kind
 		elif action_name=="start":
-			feedback = "Incubating "+Progress.SPECIES[value]
+			feedback = ""
 		traded.emit()
 	queue_redraw()
 
@@ -901,16 +899,16 @@ func nest_press(pos: Vector2) -> void:
 		show_nest(false)
 		management.open("pets")
 		return
-	if inventory.nest.egg!="":
-		if hatch_button().has_point(pos):
-			nest_do("hatch")
+	if nest_rect(564,368,304,44).has_point(pos):
+		show_nest(false)
+		center_requested.emit()
 		return
 	for i in Progress.EGGS.size():
 		if not egg_button(i).has_point(pos):
 			continue
 		preview_kind = Progress.EGGS[i]
 		reveal = 0
-		if inventory.pet_index(preview_kind)>=0:
+		if inventory.pet_index(preview_kind)>=0 or inventory.pending_egg(preview_kind):
 			confirming = ""
 			feedback = ""
 		elif confirming==preview_kind or inventory.gold()<Economy.UNLOCK[preview_kind]:
@@ -925,38 +923,34 @@ func draw_nest() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("120b1bbd"))
 	panel(gear_area())
 	var top := gear_area().position
-	journal_line("Nest",top+Vector2(36,54),CREAM,31)
+	journal_line("Egg shop",top+Vector2(36,54),CREAM,31)
 	label(feedback if feedback!="" else "%d Gold" % inventory.gold(),top+Vector2(510,42),19,GOLD)
 	panel(close_button(),Color("60333b"))
 	label("×",close_button().get_center(),29)
 	for i in 2:
 		panel(nest_rect(22+474*i,84,450,422),Color("403043"),Color("79584e"))
 	var heat := inventory.nest_heat(Time.get_unix_time_from_system())
-	var heating: bool = heat>0 and (inventory.nest.egg=="" or last_timer>0)
-	label("%s  ·  +%d%% speed" % [Progress.SPECIES[Progress.CUB],heat] if heating else "Unlock pets",top+Vector2(244,116),22,GOLD)
-	var egg: String = inventory.nest.egg
-	if egg=="":
-		var seconds := inventory.incubation_time()
-		label("First hatch is instant" if seconds==0 else "Hatch time  ·  %ds" % seconds,top+Vector2(244,145),17)
-		for i in Progress.EGGS.size():
-			var kind: String = Progress.EGGS[i]
-			var owned := inventory.pet_index(kind)>=0
-			var box := egg_button(i)
-			panel(box,Color("22594f") if owned else DARK,GOLD if preview_kind==kind else (GREEN if owned else Color("796476")))
-			Art.icon(self,kind,box.position+Vector2(23,30),2)
-			journal_line(Progress.SPECIES[kind],box.position+Vector2(46,22),CREAM,16)
-			journal_line(Progress.JOBS[kind],box.position+Vector2(46,46),GOLD,14)
-			var cost: int = Economy.UNLOCK[kind]
-			var caption := "Owned" if owned else ("Confirm" if confirming==kind else "Unlock")
-			if not owned:
-				label("%d G" % cost,box.position+Vector2(168,41),15,GOLD)
-			label(caption,box.position+Vector2(168,30 if owned else 17),15,GREEN if owned else GOLD)
-	else:
-		var left := inventory.hatch_left(Time.get_unix_time_from_system())
-		Art.icon(self,egg,top+Vector2(244+sin(nest_time*8)*3,218),8)
-		label(Progress.NAMES[egg],top+Vector2(244,303),20)
-		shop_choice(hatch_button(),"Hatch now" if left==0 else "Ready in %ds" % left,left==0)
-	var kind: String = egg if egg!="" else preview_kind
+	label("Incubators  %d / 5    ·    Queue  %d" % [inventory.nest.pods.size(),inventory.nest.basket.size()],top+Vector2(244,113),20,GOLD)
+	var seconds := inventory.incubation_time()
+	label("First hatch is instant" if seconds==0 else "Auto hatch  ·  %ds     Heat  +%d%%" % [seconds,heat],top+Vector2(244,142),16)
+	for i in Progress.EGGS.size():
+		var kind: String = Progress.EGGS[i]
+		var owned := inventory.pet_index(kind)>=0
+		var box := egg_button(i)
+		panel(box,Color("22594f") if owned else DARK,GOLD if preview_kind==kind else (GREEN if owned else Color("796476")))
+		Art.icon(self,kind,box.position+Vector2(23,30),2)
+		journal_line(Progress.SPECIES[kind],box.position+Vector2(46,22),CREAM,16)
+		journal_line(Progress.JOBS[kind],box.position+Vector2(46,46),GOLD,14)
+		var cost: int = Economy.UNLOCK[kind]
+		var caption := "Owned" if owned else ("Confirm" if confirming==kind else "Unlock")
+		var pod: Dictionary = inventory.pod_for(kind)
+		if not pod.is_empty():
+			caption = "%ds" % maxi(0,ceili(pod.ready-Time.get_unix_time_from_system()))
+		elif inventory.nest.basket.has(kind): caption = "Queued"
+		elif not owned:
+			label("%d G" % cost,box.position+Vector2(168,41),15,GOLD)
+		label(caption,box.position+Vector2(168,30 if owned or inventory.pending_egg(kind) else 17),15,GREEN if owned else GOLD)
+	var kind: String = preview_kind
 	var center := top+Vector2(717,0)
 	label(Progress.SPECIES[kind],center+Vector2(0,132),27,GOLD)
 	var bounce := sin(reveal*PI*3)*reveal*10
@@ -968,8 +962,9 @@ func draw_nest() -> void:
 		for i in 9:
 			var at := center+Vector2(0,236)+Vector2.from_angle(i*TAU/9.0)*(97-40*reveal)
 			draw_rect(Rect2(at,Vector2.ONE*5*reveal),GOLD)
-	label(Progress.JOBS[kind],center+Vector2(0,330),23,GREEN)
-	label("Feed in Pets, then send from Dungeon" if kind in Progress.Battle.TEAM else "Starts work automatically when fed",center+Vector2(0,369),18)
+	label(Progress.JOBS[kind],center+Vector2(0,319),21,GREEN)
+	label("Feed in Pets, then send from Dungeon" if kind in Progress.Battle.TEAM else "Starts work automatically when fed",center+Vector2(0,348),17)
+	shop_choice(nest_rect(564,368,304,44),"Pet Center",false)
 	shop_choice(pets_link(),"Open Pets",false)
 
 func clock_area() -> Rect2:

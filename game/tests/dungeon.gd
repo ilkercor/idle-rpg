@@ -23,6 +23,7 @@ func tap(pos: Vector2) -> void:
 		event.pressed = down
 		root.push_input(event,true)
 
+const Companion = preload("res://companion.gd")
 const Battle = preload("res://expedition.gd")
 
 func run() -> void:
@@ -49,8 +50,8 @@ func run() -> void:
 		check(h.gear_area().encloses(box),"Egg fits")
 		tap(box.get_center())
 		tap(box.get_center())
-		if s.nest.egg!="":
-			s.nest_action("hatch","",s.nest.ready+1)
+		if not s.nest.pods.is_empty():
+			s.nest_action("hatch","",s.nest.pods[0].ready+1)
 		check(s.pet_index(kind)==i,"Hatch "+kind)
 		check(not s.nest.pets[i].has("grown") and not s.fed(s.nest.pets[i]),"Adult and hungry at hatch")
 		tap(h.pets_link().get_center())
@@ -58,16 +59,37 @@ func run() -> void:
 		tap(ui.dungeon_button().get_center())
 		await process_frame
 	check(ui.page=="dungeon" and s.gold()==415,"Team cost and dungeon shortcut")
+	for i in 3:
+		var pillow := Companion.Yard.feet(i,false,0)
+		check(f.stations.pet_at(pillow-Vector2(0,14))==i,"Select sleeping teammate")
+		check(f.stations.pet_at(Companion.Yard.feet(i,true,0))==-1,"Empty training lane")
 	check(s.expedition_action("push")!="","Hungry team stays home")
 	tap(ui.rect(27,15,126,51).get_center())
 	tap(ui.feed_all_button().get_center())
 	tap(ui.feed_all_button().get_center())
 	check(s.gold()==409 and s.hungry().is_empty(),"Feed all includes battle team")
+	for i in 3:
+		check(f.stations.pet_at(Companion.Yard.feet(i,false,0))==-1,"Vacated pillow")
+		for t in [0.0,0.5,1.2]:
+			f.stations.clock=t
+			var feet := Companion.Yard.feet(i,true,t)
+			check(Companion.Paths.TRAINING.has_point(feet) and f.stations.pet_at(feet-Vector2(0,24))==i,"Moving teammate selectable")
+		check(Companion.Yard.feet(i,true,0)!=Companion.Yard.feet(i,true,0.5),"Distinct exercise frames")
+		check(Companion.march_feet(i,Battle.WALK)==Vector2(1480,237),"Reach cave in walk time")
+	var now_yard := Time.get_unix_time_from_system()
+	s.nest.forge.worker=Battle.TANK
+	check(not f.stations.yard_layout(now_yard).any(func(p): return p.index==0),"No duplicate shard worker")
+	s.nest.forge.erase("worker")
+	preload("res://care.gd").admit(s.dungeon.ward,Battle.HEALER,now_yard,180)
+	check(not f.stations.yard_layout(now_yard).any(func(p): return p.index==2),"No training during recovery")
+	s.dungeon.ward.clear()
 	tap(ui.dungeon_button().get_center())
 	check(s.expedition_action("farm",1)!="","No farming uncleared floors")
 	tap(menu.action_box(ui).get_center())
 	await process_frame
 	check(s.dungeon.run.levels==[1,1,1] and s.dungeon.run.floor==1,"Start Push")
+	for i in 3:
+		check(f.stations.pet_at(Companion.Yard.feet(i,true,f.stations.clock)-Vector2(0,24))==-1,"Departed teammate leaves lane")
 	check(s.nest_action("upgrade","",Time.get_unix_time_from_system(),1)!="" and not s.pet_action(1,"toggle"),"Lock deployed levels")
 	check(s.expedition_action("push")!="","Only one team")
 	tap(ui.rect(26,422,244,67).get_center())
@@ -95,14 +117,23 @@ func run() -> void:
 	check(not menu.report and s.expedition_action("push",0,start+159)!="","Injury prevents relaunch")
 	var coins := s.gold()
 	tap(menu.action_box(ui).get_center())
-	check(s.gold()==coins,"Heal prompts first")
-	tap(menu.action_box(ui).get_center())
-	check(s.gold()==coins-Economy.HEAL_COST and s.recovery_left(start+159)==0,"Paid recovery")
+	check(s.gold()==coins and s.in_center and ui.page=="" and not s.dungeon.ward.is_empty(),"Dungeon can only visit Pet Center")
+	check(s.expedition_action("heal")!="" and s.gold()==coins,"No healing through expedition")
+	f.use_station("Ward")
+	var heal_all: Vector2 = ui.center.action(ui).get_center()
+	var cost: int = s.dungeon.ward.size()*Economy.HEAL_PER_PET
+	tap(heal_all)
+	check(s.gold()==coins and not ui.center.pending_heal.is_empty(),"Heal prompts first")
+	tap(heal_all)
+	check(s.gold()==coins-cost and s.dungeon.ward.is_empty(),"Paid recovery from infirmary")
+	ui.close()
+	f.use_station("Exit")
+	ui.open("dungeon")
 	var best := int(s.dungeon.best)
 	tap(menu.member_box(ui,1).get_center())
 	tap(ui.train_button().get_center())
 	tap(ui.train_button().get_center())
-	check(s.nest.pets[1].training==1 and s.gold()==coins-30,"Upgrade fighter")
+	check(s.nest.pets[1].training==1 and s.gold()==coins-cost-15,"Upgrade fighter")
 	tap(ui.rect(320,14,150,52).get_center())
 	check(not menu.report,"Return from upgrade directly to team")
 	tap(menu.action_box(ui).get_center())

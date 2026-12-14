@@ -37,13 +37,14 @@ func run() -> void:
 	s.income.first_steps=100
 	tap(h.management.button().get_center())
 	tap(h.management.nest_button().get_center())
+	tap(f.get_canvas_transform()*Vector2(240,350))
 	await process_frame
 	check(h.nest_open and not f.is_physics_processing(),"Nest shortcut")
 	tap(h.egg_button(0).get_center())
 	check(s.gold()==100 and s.nest.pets.is_empty(),"Confirm unlock")
 	tap(h.egg_button(0).get_center())
 	await process_frame
-	check(s.companion().kind==bun and s.nest.egg=="" and s.gold()==70,"Immediate hatch")
+	check(s.companion().kind==bun and s.nest.pods.is_empty() and s.gold()==70,"Immediate hatch")
 	check(s.nest_action("start",bun)!="" and s.nest.pets.size()==1,"No duplicate")
 	var ui = h.management
 	tap(h.pets_link().get_center())
@@ -66,19 +67,22 @@ func run() -> void:
 	tap(h.close_button().get_center())
 	f._physics_process(0.05)
 	check(s.worker(bun)==0 and f.is_physics_processing(),"Active at hatch")
-	var from: Vector2 = f.hero.position
-	f.request_target(Vector2(1220,420))
+	f.use_station("Exit")
+	f.hero.position=f.HOME
+	var clearing := Vector2(1220,420)
+	f.request_target(clearing)
 	for i in 600:
 		f._physics_process(1.0/60)
-		if h.nest_open:
-			break
-	check(h.nest_open and from.distance_to(f.hero.position)>100,"Walk to nest")
-	tap(h.close_button().get_center())
+		if f.route.is_empty(): break
+	check(not h.nest_open and f.hero.position.distance_to(clearing)<16,"Walk freely through former egg shop")
+	check(f.field.can_step(Vector2(1416,456)),"Former pen has no fence collision")
 	f.toggle_mode()
 	f.hero.position=Vector2(1224,552)
 	f.update_prompt()
 	tap(h.use_pos())
-	check(h.nest_open and h.action=="Nest","Joystick nest")
+	check(not h.nest_open and h.action!="Nest","No outdoor nest prompt")
+	f.use_station("Eggs")
+	check(h.nest_open,"Pet Center egg station opens shop")
 	tap(h.pets_link().get_center())
 	check(ui.page=="pets" and not h.nest_open,"Open Pets from Nest")
 	tap(ui.job_card(4).get_center())
@@ -89,8 +93,8 @@ func run() -> void:
 	check(s.nest_action("hatch","",329.99)!="","No early hatch")
 	f.free()
 	var r := Progress.new(path)
-	r.restore()
-	check(r.nest.egg==cub and r.companion().name=="Drop" and r.companion().fed_day>0,"Persist nest")
+	r.restore(301)
+	check(r.pending_egg(cub) and r.companion().name=="Drop" and r.companion().fed_day>0,"Persist nest")
 	check(r.hatch_left(330)==0 and r.nest_action("hatch","",330)=="","Offline hatch")
 	check(r.nest_action("hatch","",331)!="" and r.nest.pets.size()==2,"Only one cub")
 	check(r.companion().kind==cub and r.watering_percent()==10,"Browsing keeps feeding bonus")
@@ -156,13 +160,13 @@ func run() -> void:
 		check(ui.job_card(i).end.y < nest_box.position.y,"Pet cards above shortcuts")
 		check(menu.gear_area().encloses(ui.job_card(i)) and not ui.job_card(i).intersects(ui.feed_all_button()),"Job card fits")
 	tap(menu.close_button().get_center())
-	var garden: Vector2 = ui_farm.stations.POSTS[cub]
-	ui_farm.hero.position=Vector2(1260,540)
+	ui_farm.enter_center()
+	var garden: Vector2 = ui_farm.clinic.ZONES["Helper"].get_center()
 	ui_farm.frame_camera()
 	await process_frame
 	check(again.worker(cub)==1 and again.incubation_time()==24,"Incubation assignment")
-	tap(ui_farm.get_canvas_transform()*(garden-Vector2(0,24)))
-	check(ui.page=="bag" and ui.index==1,"Garden pet takes priority over Nest")
+	tap(ui_farm.get_canvas_transform()*garden)
+	check(ui.page=="bag" and ui.index==1,"Open Toastuft in the Pet Center")
 	tap(menu.close_button().get_center())
 	ui_farm.free()
 
@@ -181,7 +185,7 @@ func run() -> void:
 	heat.pet_action(0,"toggle","",1014)
 	check(heat.hatch_left(1014)==12,"Reassign cannot stack bonuses")
 	var resume := Progress.new(path)
-	resume.restore()
+	resume.restore(1025)
 	check(resume.hatch_left(1025)==1 and resume.nest_action("hatch","",1026)=="","Heated timer persists offline")
 	check(resume.pet_level(resume.nest.pets[0])==1,"Heating never levels up the cub")
 	resume.nest_action("start",Progress.ELEPHANT,1712)
@@ -189,10 +193,10 @@ func run() -> void:
 	resume.nest_action("feed","",1720,0)
 	check(resume.hatch_left(1720)==16,"Feeding resumes heat")
 	resume.nest_action("upgrade","",1720,0)
-	check(resume.nest_heat(1720)==30 and is_equal_approx(resume.nest.ready,1720+20.0/1.3),"Training affects current incubation")
-	var due := float(resume.nest.ready)
+	check(resume.nest_heat(1720)==30 and is_equal_approx(resume.nest.pods[0].ready,1720+20.0/1.3),"Training affects current incubation")
+	var due := float(resume.nest.pods[0].ready)
 	resume.path=path+"/missing"
-	check(not resume.pet_action(0,"toggle","",1721) and resume.nest.ready==due and resume.worker(cub)==0,"Rollback ETA and assignment")
+	check(not resume.pet_action(0,"toggle","",1721) and resume.nest.pods[0].ready==due and resume.worker(cub)==0,"Rollback ETA and assignment")
 	resume.path=path
 	resume.indoors=true
 	check(resume.sleep_to_dawn(1722) and resume.hatch_left(1722)==0 and resume.nest_heat(1722)==0,"Sleep skips time and stops heat")

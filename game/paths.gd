@@ -4,11 +4,17 @@ extends RefCounted
 const STEP := 16
 const BEDS := [Vector2(840,456), Vector2(968,456), Vector2(840,568), Vector2(968,568)]
 const MARKET := Rect2(106,610,192,152)
+const CENTER := Rect2(730,43,462,308)
+const CENTER_DOOR := Vector2(968,360)
+const TRAINING := Rect2(1146,616,440,220)
+const TRAINING_GATE := TRAINING.position + Vector2(220,240)
 const OBSTACLES := [
+	Rect2(TRAINING.position+Vector2(48,-6),Vector2(344,46)),
+	Rect2(TRAINING.position+Vector2(12,39),TRAINING.size-Vector2(24,52)),
 	Rect2(MARKET.position + Vector2(0,58), Vector2(192,94)),
-	Rect2(569,395,147,119), Rect2(1107,367,410,149),
+	Rect2(569,395,147,119),
 	Rect2(194,514,126,80), Rect2(313,804,175,90),
-	Rect2(1296,790,138,98), Rect2(1460,639,166,96), Rect2(1484,515,116,62),
+	Rect2(1484,515,116,62),
 	Rect2(44,334,142,29), Rect2(295,324,163,35), Rect2(531,312,165,34)
 ]
 var grid := AStarGrid2D.new()
@@ -27,7 +33,7 @@ func _init() -> void:
 			grid.set_point_solid(id, blocked(grid.get_point_position(id)))
 
 func blocked(p: Vector2) -> bool:
-	if p.x < 106 or p.x > 1540 or p.y > 825:
+	if p.x < 106 or p.x > 1540 or (p.y > 825 and not Rect2(1080,825,328,59).has_point(p)):
 		return true
 	if p.y < 338 and not Rect2(1392,284,142,72).has_point(p):
 		return true

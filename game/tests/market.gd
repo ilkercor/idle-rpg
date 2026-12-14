@@ -67,12 +67,13 @@ func run() -> void:
 	s._add(Progress.FOOD,3)
 	tap(h.management.button().get_center())
 	tap(h.management.nest_button().get_center())
+	tap(f.get_canvas_transform()*Vector2(240,350))
 	for i in [5,6,2]:
 		var kind: String = Progress.EGGS[i]
 		tap(h.egg_button(i).get_center())
 		tap(h.egg_button(i).get_center())
-		if s.nest.egg!="":
-			s.nest_action("hatch","",s.nest.ready+1)
+		if not s.nest.pods.is_empty():
+			s.nest_action("hatch","",s.nest.pods[0].ready+1)
 		check(s.pet_index(kind)>=0,"Unlock "+kind)
 	check(s.gold()==215,"Unlock prices")
 	s.nest_action("feed_all")
@@ -146,7 +147,7 @@ func run() -> void:
 	# Follow the same four crops from the field to payment.
 	for kind in [Progress.MONKEY,Progress.DONKEY]:
 		s.nest_action("start",kind)
-		s.nest_action("hatch","",s.nest.ready+1)
+		s.nest_action("hatch","",s.nest.pods[0].ready+1)
 		s._add(Progress.FOOD,1)
 		s.nest_action("feed")
 	s.configure_trade(R,Progress.BERRY,2)

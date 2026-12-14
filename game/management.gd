@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Battle = preload("res://expedition.gd")
+var center = preload("res://pet_center.gd").new()
 var collection = preload("res://collection.gd").new()
 var expedition = preload("res://dungeon_menu.gd").new()
 const Progress = preload("res://progress.gd")
@@ -54,7 +55,7 @@ func draw_button() -> void:
 	hud.panel(button(),Color("275c54"))
 	Pet.portrait(hud,Progress.EGGS[0],button().position+Vector2(34,45),1.5,hud.nest_time)
 	var center := button().get_center()+Vector2(8,0)
-	var incubating: bool = hud.inventory.nest.egg!=""
+	var incubating: bool = not hud.inventory.nest.pods.is_empty()
 	hud.label("Pets",center-Vector2(0,10 if incubating else 0),21)
 	if incubating:
 		hud.label("Egg ready!" if hud.last_timer<=0 else "Egg  ·  %ds" % hud.last_timer,center+Vector2(0,13),15,hud.GOLD)
@@ -193,6 +194,8 @@ func detail_press(pos: Vector2) -> bool:
 		rename.show()
 		rename.grab_focus()
 		rename.select_all()
+	elif pause_button().has_point(pos) and state.producing(pet.kind):
+		notice = "Release from the forge first"
 	elif pause_button().has_point(pos):
 		change(index,"toggle")
 	elif Battle.slot(pet.kind)>=0 and rect(320,14,150,52).has_point(pos):
@@ -233,13 +236,16 @@ func press(pos: Vector2) -> void:
 	if page=="collection":
 		collection.press(self,pos)
 		return
+	if page=="center":
+		center.press(self,pos)
+		return
 	if page=="pets":
 		if collection_button().has_point(pos):
 			open("collection")
 			return
 		if nest_button().has_point(pos):
 			close()
-			hud.show_nest(true)
+			hud.center_requested.emit()
 			return
 		if dungeon_button().has_point(pos):
 			open("dungeon")
@@ -301,6 +307,9 @@ func draw() -> void:
 		return
 	if page=="collection":
 		collection.draw(self)
+		return
+	if page=="center":
+		center.draw(self,top)
 		return
 	if page=="pets":
 		draw_pets(top)
@@ -422,8 +431,10 @@ func draw_pets(top: Vector2) -> void:
 			ink = hud.GREEN if status=="Working" else hud.GOLD
 		else:
 			Art.icon(hud,kind,center-Vector2(0,37),3.3)
-			if kind==state.nest.egg:
-				status = "Hatch now" if hud.last_timer==0 else "Hatching  ·  %ds" % hud.last_timer
+			if state.nest.basket.has(kind):
+				status = "In basket"
+			elif state.pending_egg(kind):
+				status = "Hatching  ·  %ds" % maxi(0,ceili(state.pod_for(kind).ready-Time.get_unix_time_from_system()))
 		var font := ThemeDB.fallback_font
 		var px := 17
 		while px>10 and font.get_string_size(title_text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>158:
@@ -441,9 +452,9 @@ func draw_pets(top: Vector2) -> void:
 	hud.label("%d ready to unlock" % ready if ready else "Shards & team",book.get_center()+Vector2(19,14),16,hud.CREAM)
 	var nest := nest_button()
 	hud.panel(nest,Color("22594f"),hud.GREEN)
-	Art.icon(hud,state.nest.egg if state.nest.egg!="" else Progress.EGGS[0],nest.get_center()-Vector2(90,0),3.5)
-	hud.label("Open Nest",nest.get_center()+Vector2(26,-12),21,hud.GOLD)
-	hud.label("Hatch eggs",nest.get_center()+Vector2(26,14),16,hud.CREAM)
+	Art.icon(hud,state.nest.pods[0].kind if not state.nest.pods.is_empty() else Progress.EGGS[0],nest.get_center()-Vector2(90,0),3.5)
+	hud.label("Pet Center",nest.get_center()+Vector2(26,-12),21,hud.GOLD)
+	hud.label("Eggs & care",nest.get_center()+Vector2(26,14),16,hud.CREAM)
 	var cave := dungeon_button()
 	hud.panel(cave,Color("38355e"),hud.GOLD)
 	Art.icon(hud,"dungeon",cave.get_center()-Vector2(90,0),3.0)
@@ -453,7 +464,8 @@ func draw_pets(top: Vector2) -> void:
 
 func job_status(pet: Dictionary) -> String:
 	if state.deployed(pet.kind): return "On expedition"
-	if Battle.slot(pet.kind)>=0 and state.recovery_left(Time.get_unix_time_from_system())>0: return "Recovering"
+	if not state.patient(pet.kind).is_empty(): return "Recovering"
+	if state.producing(pet.kind): return "Shard forge" if state.fed(pet) else "Forge · Hungry"
 	if not state.fed(pet):
 		return "Hungry" if pet.working else "Paused · Hungry"
 	if not pet.working:

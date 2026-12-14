@@ -128,10 +128,11 @@ func run() -> void:
 	check(f.stations.effects.is_empty(),"Effects expire")
 	tap(h.management.button().get_center())
 	tap(h.management.nest_button().get_center())
+	tap(f.get_canvas_transform()*Vector2(240,350))
 	tap(h.egg_button(4).get_center())
 	tap(h.egg_button(4).get_center())
-	check(s.nest.egg==Progress.DONKEY,"Fifth starter egg")
-	s.nest_action("hatch","",s.nest.ready+1)
+	check(s.pending_egg(Progress.DONKEY),"Fifth starter egg")
+	s.nest_action("hatch","",s.nest.pods[0].ready+1)
 	s.nest_action("feed")
 	tap(h.close_button().get_center())
 	tap(ui.button().get_center())
@@ -186,7 +187,7 @@ func run() -> void:
 	farm._add(Progress.FOOD,4)
 	for kind in [elephant,Progress.MONKEY,bun]:
 		farm.nest_action("start",kind,100)
-		if farm.nest.egg!="":
+		if not farm.nest.pods.is_empty():
 			farm.nest_action("hatch","",131)
 		farm.nest_action("feed")
 	farm.pet_action(0,"toggle")

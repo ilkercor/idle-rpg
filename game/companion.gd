@@ -152,7 +152,7 @@ static func portrait(c: CanvasItem,kind: String, feet: Vector2, px: float, t: fl
 const Paths = preload("res://paths.gd")
 const POSTS := {
 	Progress.EGGS[0]:Vector2(746,511), Progress.ELEPHANT:Vector2(1064,562),
-	Progress.MONKEY:Vector2(904,680), Progress.CUB:Vector2(1392,470)
+	Progress.MONKEY:Vector2(904,680)
 }
 const CHEST := Rect2(323,352,72,59)
 const WOOD := {"#":"392134","L":"ffc669","M":"c57439","D":"81412d","G":"ffe588","S":"fff7bb"}
@@ -199,10 +199,17 @@ func _init() -> void:
 		delivery_length += DELIVERY_PATH[i-1].distance_to(DELIVERY_PATH[i])
 
 func pet_at(point: Vector2) -> int:
-	for i in 3:
-		var kind: String = state.dungeon.team[i]
-		if not state.deployed(kind) and point.distance_to(CAMP[i]-Vector2(0,24))<34:
-			return state.pet_index(kind)
+	var nearest := -1
+	var best := INF
+	for pose in yard_layout(Time.get_unix_time_from_system()):
+		if pose.mode=="march": continue
+		var size: float = pose.scale
+		var center: Vector2 = pose.at-Vector2(0,(6.5 if pose.mode=="sleep" else 10.0)*size)
+		var distance := point.distance_to(center)
+		if distance<maxf(22,13.5*size) and distance<=best:
+			best = distance
+			nearest = pose.index
+	if nearest>=0: return nearest
 	for kind in Progress.TRADERS:
 		var index := state.worker(kind)
 		if index>=0 and point.distance_to(market_point(state.nest.pets[index])-Vector2(0,24))<=32:
@@ -258,8 +265,6 @@ func _draw() -> void:
 		if not state.fed(pet):
 			pet_pose(self,pet,feet,2.35,clock,true)
 			continue
-		if kind==Progress.CUB:
-			warmth(feet)
 		var px := FIELD_SCALE
 		feet.y -= roundf(absf(sin(clock*3))*4)
 		var lift := 0.0
@@ -297,19 +302,6 @@ func droplet(start: Vector2, target: Vector2, t: float, water: bool) -> void:
 	point.y -= 310*t*(1-t)
 	draw_rect(Rect2(point.round(),Vector2(7,8)),Color("3684bf") if water else Color("783e23"))
 	draw_rect(Rect2(point.round()+Vector2.ONE,Vector2(4,5)),Color("a7faff") if water else Color("ffdd75"))
-
-func warmth(feet: Vector2) -> void:
-	var pulse := sin(clock*2.6)
-	var center := feet-Vector2(0,21)
-	for ring in 4:
-		draw_circle(center,56-8*ring+3*pulse,Color(1,0.64,0.19,0.045+0.012*pulse))
-	for i in 3:
-		var phase := fmod(clock*0.56+i*0.33,1.0)
-		var at := center+Vector2((i-1)*25,-20-phase*34)
-		for n in 7:
-			var shift := roundf(2.5*sin(clock*3+n*0.8+i))
-			var alpha := sin(phase*PI)*sin((n+1)*PI/8)*0.76
-			draw_rect(Rect2((at+Vector2(shift,-n*3)).round(),Vector2(3,3)),Color(1,0.87,0.49,alpha))
 
 static func zzz(c: CanvasItem, origin: Vector2, t: float) -> void:
 	for i in 3:
@@ -379,6 +371,12 @@ static func rest_pose(c: CanvasItem, kind: String, feet: Vector2, px: float, t: 
 			pixels(c,["##.....###","#M#...#LL#","#LL###LLM#",".#MMMMMM#.","..######.."],ink,head+Vector2(0,8)*px,px)
 		Progress.DONKEY:
 			pixels(c,SNOUT,ink,head+Vector2(3,8)*px,px*0.8)
+		Battle.TANK:
+			pixels(c,SPROUT,ink,head+Vector2(3,-5)*px,px)
+		Battle.FIGHTER:
+			pixels(c,["WW....WW",".WW..WW.","..WWWW..","...WW..."],ink,head+Vector2(4,1)*px,px)
+		Battle.HEALER:
+			pixels(c,FLOOF,ink,head+Vector2(4,-3)*px,px)
 		Progress.MONKEY:
 			pixels(c,["ggg.","gGGg",".gGG","..gg"],ink,head+Vector2(14,9)*px,px)
 
@@ -532,36 +530,118 @@ static func battle_pet(c: CanvasItem,kind: String,feet: Vector2,px: float,t: flo
 			pixels(c,[".####.","#GWWG#","#WWWW#",".#GG#.","..##.."],ink,at+Vector2(7,13)*px,px)
 
 const FIELD_SCALE := 2.5
-const CAMP := [Vector2(1140,635),Vector2(1224,647),Vector2(1308,635)]
-const MARCH := [Vector2(1432,572),Vector2(1532,517),Vector2(1532,364),Vector2(1480,298),Vector2(1480,237)]
+const YARD := Paths.TRAINING.position
+const Yard = preload("res://training_yard.gd")
+# Depart through the front gate, then follow the west fence towards the cave.
+const MARCH := [Paths.TRAINING_GATE,Vector2(1120,856),Vector2(1120,600),
+	Vector2(1432,480),Vector2(1480,298),Vector2(1480,237)]
+
+func draw_drill(i: int, at: Vector2) -> void:
+	var floor_y := YARD.y+147
+	var base := Vector2(at.x,floor_y)
+	draw_rect(Rect2(base-Vector2(20,4),Vector2(40,8)),Color("82442a55"))
+	match i:
+		0:
+			var age := fposmod(clock,2.4)-1.04
+			if age<0 or age>0.42: return
+			for side in [-1,1]:
+				for n in 3:
+					var dust := base+Vector2(side*(20+age*48+n*4),-sin(PI*age/0.42)*(6+4*n))
+					draw_rect(Rect2(dust.round(),Vector2(5,4)),Color(1,0.95,0.72,1-age/0.42))
+		1:
+			# Painted low hurdle, seen end-on.
+			var pole := YARD+Vector2(Yard.LANES[i],147)
+			draw_rect(Rect2(pole-Vector2(6,4),Vector2(12,8)),Color("66372a"))
+			draw_rect(Rect2(pole-Vector2(4,19),Vector2(8,20)),Color("643336"))
+			for n in 4:
+				draw_rect(Rect2(pole+Vector2(-2,-17+4*n),Vector2(4,4)),Color("fff1bf" if n%2 else "ec5844"))
+		2:
+			for n in 3:
+				var angle := clock*2.3+n*TAU/3
+				var glint := (at+Vector2(cos(angle)*39,-26+sin(angle)*31)).round()
+				draw_rect(Rect2(glint-Vector2(6,2),Vector2(12,4)),Color("26b485"))
+				draw_rect(Rect2(glint-Vector2(2,6),Vector2(4,12)),Color("26b485"))
+				draw_rect(Rect2(glint-Vector2(2,2),Vector2(4,4)),Color("ffffbd"))
+
+static func march_feet(i: int, elapsed: float) -> Vector2:
+	var start := Yard.feet(i,true,0)
+	var distance := 0.0
+	var prev := start
+	for p in MARCH:
+		distance += prev.distance_to(p)
+		prev = p
+	var remaining := distance*clampf((elapsed-i*0.55)/(Battle.WALK-i*0.55),0,1)
+	prev = start
+	for p in MARCH:
+		var segment := prev.distance_to(p)
+		if remaining<=segment: return prev.move_toward(p,remaining)
+		remaining -= segment
+		prev = p
+	return MARCH.back()
+
+# Build one layout for rendering and touch selection, including reserves.
+func yard_layout(now: float) -> Array:
+	var sleepers := []
+	var awake := []
+	var result := []
+	for index in state.nest.pets.size():
+		var pet: Dictionary = state.nest.pets[index]
+		var role := Battle.slot(pet.kind)
+		if role<0 or state.producing(pet.kind) or not state.patient(pet.kind,now).is_empty():
+			continue
+		if state.deployed(pet.kind):
+			var elapsed := now-float(state.dungeon.run.started)
+			if elapsed<Battle.WALK:
+				result.append({"index":index,"mode":"march","scale":FIELD_SCALE,"at":march_feet(role,elapsed)})
+		elif state.fed(pet,now):
+			awake.append(index)
+		else:
+			sleepers.append(index)
+	for n in sleepers.size():
+		var pose := Yard.sleeper(n,sleepers.size())
+		pose.mode = "sleep"
+		pose.index = sleepers[n]
+		result.append(pose)
+	# Start with one of each role where possible, regardless of hatch order.
+	for lane in mini(3,awake.size()):
+		for j in range(lane,awake.size()):
+			if Battle.slot(state.nest.pets[awake[j]].kind)==lane:
+				var previous: int = awake[lane]
+				awake[lane] = awake[j]
+				awake[j] = previous
+				break
+	for n in awake.size():
+		var pose := Yard.active(n,awake.size(),clock)
+		pose.index = awake[n]
+		result.append(pose)
+	result.sort_custom(func(a,b): return a.at.y<b.at.y)
+	return result
 
 func draw_party() -> void:
-	var run: Dictionary = state.dungeon.run
-	var now := Time.get_unix_time_from_system()
-	var hurt := state.recovery_left(now)>0
-	for i in 3:
-		var kind: String = state.dungeon.team[i]
-		var idx := state.pet_index(kind)
-		if idx<0: continue
-		var pet: Dictionary = state.nest.pets[idx]
-		var at: Vector2 = CAMP[i]
-		var away := state.deployed(kind)
-		if away:
-			var elapsed := now-float(run.started)
-			var fraction := clampf(elapsed/(Battle.WALK-i*0.6),0,1)
-			if fraction>=1: continue
-			var pos := fraction*MARCH.size()
-			var j := floori(pos)
-			var prev: Vector2 = CAMP[i] if j==0 else MARCH[j-1]
-			at = prev.lerp(MARCH[j],pos-j)
-		draw_rect(Rect2(at-Vector2(19,5),Vector2(38,8)),Color("39223d77"))
-		if hurt or not state.fed(pet,now):
-			pet_pose(self,pet,at,FIELD_SCALE,clock,true)
-			if hurt:
-				pixels(self,["WWRRWW","WRRRRW","WWRRWW"],{"W":"fff7df","R":"ee435c"},at-Vector2(20,36),3)
-		else:
-			var lift := absf(sin(clock*(10 if away else 3)+i))*(6 if away else 2)
-			battle_pet(self,kind,at-Vector2(0,lift),FIELD_SCALE,clock)
+	for pose in yard_layout(Time.get_unix_time_from_system()):
+		var pet: Dictionary = state.nest.pets[pose.index]
+		var at: Vector2 = pose.at
+		var t: float = clock+pose.index*0.6
+		match pose.mode:
+			"sleep":
+				rest_pose(self,pet.kind,at,pose.scale,t,false)
+				# Keep the sleep bubbles below the spectators.
+				draw_set_transform(at-Vector2(12,11)*float(pose.scale),0,Vector2.ONE*0.55)
+				zzz(self,Vector2.ZERO,t)
+				draw_set_transform(Vector2.ZERO)
+				continue
+			"march":
+				draw_rect(Rect2(at-Vector2(19,5),Vector2(38,8)),Color("39223d77"))
+				at.y -= absf(sin(t*10))*6
+			"train":
+				draw_drill(pose.lane,at)
+			"pair":
+				draw_rect(Rect2(Vector2(at.x-18,YARD.y+143),Vector2(36,8)),Color("82442a55"))
+				if pose.lane==1 and at.x<YARD.x+199:
+					var star := YARD+Vector2(168,99)
+					draw_rect(Rect2(star-Vector2(7,2),Vector2(14,4)),Color("ffb32e"))
+					draw_rect(Rect2(star-Vector2(2,7),Vector2(4,14)),Color("fffbd2"))
+		battle_pet(self,pet.kind,at,pose.scale,t)
 
 # The six companions share the same pose anchors as the farm pets.
 const COATS := [

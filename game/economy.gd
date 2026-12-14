@@ -62,7 +62,7 @@ static func water_percent(level: int, helper_points: int = 0) -> int:
 	return mini(WATER_TOTAL_CAP, power("watering_can",level) + maxi(0,helper_points))
 
 const BATTLE_UPGRADE := 15
-const HEAL_COST := 15
+const HEAL_PER_PET := 5
 
 static func floor_reward(stage: int) -> int:
 	var base := 2+floori(stage/10.0)

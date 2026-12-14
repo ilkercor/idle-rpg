@@ -2,7 +2,7 @@
 
 ## Oynanabilir bölüm · 13 Aralık 2026
 
-**Nest** ekranında temel türler bir kez Gold karşılığında açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra Hatch now ile açılır. Altı özel savaş peti [Collection](README.md#battle-collection) içinde kendi türüne ait 6 shard ile açılır.
+**Egg shop** ekranında temel türler bir kez Gold karşılığında açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra kendiliğinden açılır. [Pet Center](README.md#pet-center) aynı anda beş yumurtayı ısıtır ve beş yaralıyı tedavi eder. Altı özel savaş peti [Collection](README.md#battle-collection) içinde kendi türüne ait 6 shard ile açılır.
 
 | Tür | Açma bedeli | Görev ve bonus |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Aşağıdaki ek görevler, savaş ve evrim fikirleri henüz oyuna eklenmedi.
 
 ## Yumurtadan evrime
 
-1. **Yumurta.** İlk on tür bellidir. Yumurtanın deseninden petin özelliği anlaşılır. Temel türler Nest ekranında açılır. Özel savaş petleri yumurta kullanmaz.
+1. **Yumurta.** İlk on tür bellidir. Yumurtanın deseninden petin özelliği anlaşılır. Temel türler Egg shop üzerinden alınır. Özel savaş petleri yumurta kullanmaz.
 2. **Yetişkin.** Her pet yumurtadan yetişkin ve aç çıkar. Görev yerinde uyur. Adı Pets ekranından değiştirilebilir. Beslenince boyutu değişmez.
 3. **Eğitim.** Petin seviyesi eğitimle artar. Günlük beslenme seviyeyi değiştirmez.
 4. **Evrim.** İlk örnekte yetişkin Dewbun 5. seviyeye ulaşınca ve yol açılınca evrim önizlemesi belirir. Oyuncu onayladığında aynı isim ve kulak deseni korunur. Önceden bir tarhı sularken artık yan yana iki tarhı sulayabilir. Daha büyük sayı yanında sahnede görünür bir yenilik kazanır.

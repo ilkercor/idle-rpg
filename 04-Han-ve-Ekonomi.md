@@ -75,9 +75,9 @@ Tallywhisk yalnızca izin verilen ürünlerin sandıktaki fazlasını yükler. S
 | Berrybean | 4 | 7 | 3 |
 | Pet Food | 2 | — | — |
 
-Temel yumurtalar Nest ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Toastuft için 25, Tallywhisk için 100 ve Nibby için 150 Gold. Yedi çiftlik petinin günlük mama gideri 14 Gold. Yedi Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
+Temel yumurtalar Egg shop ekranında tür başına bir defa açılır. `UNLOCK` fiyatları Dewbun için 30, Pippo için 35, Figgy için 50, Miso için 60, Toastuft için 25, Tallywhisk için 100 ve Nibby için 150 Gold. Yedi çiftlik petinin günlük mama gideri 14 Gold. Yedi Sunroot satışının tohum maliyeti sonrası net geliri bu tutarı karşılar.
 
-Mossnug 25, Fangsy 30 ve Puffina 30 Gold karşılığında açılır. On petin günlük toplam mama maliyeti 20 Gold’dur. Savaş petlerinde seviye sınırı yoktur. Her yükseltme mevcut seviye × 15 Gold tutar. Ekip için hızlı iyileşme 15 Gold’dur.
+Mossnug 25, Fangsy 30 ve Puffina 30 Gold karşılığında açılır. On petin günlük toplam mama maliyeti 20 Gold’dur. Savaş petlerinde seviye sınırı yoktur. Her yükseltme mevcut seviye × 15 Gold tutar. Revirde otomatik iyileşme ücretsizdir. Anında iyileştirme yaralı pet başına 5 Gold’dur. Toplu işlemde bekleyenler dahil toplam yaralı sayısı üzerinden ücret alınır.
 
 Her kat 2 Gold ve kat numarasındaki her tam onluk için 1 Gold verir. 10’un katlarında toplam ödül 3 katına, 100’ün katlarında 6 katına çıkar. Push ve Farm aynı ödülü verir.
 
@@ -122,7 +122,7 @@ Aşağıdaki han, dükkân ve zindan değerleri henüz oynanabilir ekonomiye dah
 | Satıcı | İlk karşılaşma | İlerledikçe |
 | --- | --- | --- |
 | Seed Shop | Sunroot ve Berrybean tohumları | Açılan yollardan yeni bitki çeşitleri gelir. |
-| Pet Food | Tüm petlere uygun tek mama | Temel yumurtalar Nest ekranında açılır. |
+| Pet Food | Tüm petlere uygun tek mama | Temel yumurtalar Egg shop ekranında açılır. |
 | Handaki özel konuk | Han açılınca Mara sipariş verir. | Mossbell gibi konuklara özel türler ilgili siparişle açılır ve normal tezgâha girmez. |
 
 **Tekrar alışveriş.** Oyuncu tohumcuyla tanıştıktan sonra daha önce aldığı tohumu tarhın ekim menüsünden aynı Gold fiyatıyla yeniden sipariş edebilir. Yeni çeşitleri keşfetmek için tezgâha uğrar. Ücretsiz tohum için Farm Shop koşulları uygulanır.
@@ -131,7 +131,7 @@ Aşağıdaki han, dükkân ve zindan değerleri henüz oynanabilir ekonomiye dah
 
 Her özel savaş peti için ayrı bir sayaç tutulur. Unlock aynı türden 6 shard tüketir. Shard’lar satılmaz ve türler arasında dönüştürülmez. Fazlası saklanır. [Katlar ve oranlar](README.md#battle-collection) ilk denge değerleridir. Altı özel petin tamamını beslemek günlük 6 mama daha gerektirir. 16 petin tamamı için günlük toplam 32 Gold gerekir.
 
-Han açıldığında özel servisler aynı sayaçlara katkı sağlayabilir. Örneğin Mara’ya Lantern Broth vermek 1 Briaruff shard’ı kazandırabilir. Şu anda yalnızca zindan shard verir.
+Han açıldığında özel servisler aynı sayaçlara katkı sağlayabilir. Örneğin Mara’ya Lantern Broth vermek 1 Briaruff shard’ı kazandırabilir. İlk shard zindandan gelir. Pet Center içinde tok bir savaş peti, keşfedilmiş bir tür için her 300 saniyede 1 shard üretebilir. Bu sırada sefere katılamaz.
 
 ## Kaynakların dolaşımı
 

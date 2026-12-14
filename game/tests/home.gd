@@ -74,7 +74,7 @@ func run() -> void:
 	now=Time.get_unix_time_from_system()
 	check(s.day_number(now)==2 and s.hour(now)<6.1 and h.fade==0,"Wake up")
 	check(s.remaining(0,now)==0 and s.hatch_left(now)==0,"Timers advance")
-	check(s.counts.sunroot==0 and s.nest.pets.size()==1,"No auto collection")
+	check(s.counts.sunroot==0 and s.nest.pets.size()==2 and s.nest.pods.is_empty(),"Auto hatch without crop collection")
 	var load_state:=Progress.new(path)
 	load_state.restore()
 	check(load_state.indoors and load_state.dawn==s.dawn and load_state.day_number(now)==2,"Remember morning and room")

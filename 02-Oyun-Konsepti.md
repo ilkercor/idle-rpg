@@ -23,7 +23,7 @@ Oyuncu ilk ürünlerini elle yetiştirip satar. İlk kazancıyla ekim ve sulamay
 
 ## Başlangıç arsası ve oyuncunun evi
 
-**K09 · Kesinleşti.** Oyuncu kendi arsasında başlar. Antrenman sahasının inşaatı yarım kalmıştır. Zindana ilk andan itibaren tek başına girebilir. İlk yumurtayı açmak, ürün yetiştirmek veya inşaatı tamamlamak giriş koşulu değildir. Mağaraya giriş açıktır, içerideki ticaret yolu ise henüz güvenli değildir.
+**K09 · Kesinleşti.** Oyuncu kendi arsasında başlar. Antrenman sahası açıktır. Zindana ilk andan itibaren tek başına girebilir. İlk yumurtayı açmak, ürün yetiştirmek veya inşaatı tamamlamak giriş koşulu değildir. Mağaraya giriş açıktır, içerideki ticaret yolu ise henüz güvenli değildir.
 
 | Ev seçeneği | Oyuncunun kazanacağı şey | Tasarımda dikkat edilecek nokta |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Oyuncu ilk ürünlerini elle yetiştirip satar. İlk kazancıyla ekim ve sulamay
 
 **Öneri · İki kapılı tek bina.** Oyuncu ilk sabah küçük ev kapısından avluya çıkar. Evde yatağı, sandığı ve ilk yumurtası için bir sepet vardır. Yandaki büyük salonun kepenkleri kapalıdır. Oyuncu salonun kapısını incelerse “The inn will reopen when the road is safe.” yazısını görür. Yol açıldığında ilk müşteri büyük kapıya gelir. Evin girişi ve oyuncunun eşyaları yerinde kalır.
 
-**İlk sefer için öneri.** Antrenman sahasındaki koşu engelinin tek kirişi eksiktir. İlk katın ilk tamamlanışında altına ek olarak bu kiriş kesin düşer. Oyuncu dönüp yerine takınca saha kullanıma açılır. Kiriş satılmaz, ek ücret veya bekleme süresi gerekmez. Oyuncu önce zindana giderse sahayı hazırlayıp ilk yaratığını daha sonra getirebilir.
+**Antrenman sahası.** Görevde olmayan savaş petleri beslenince 24 saniyelik turlarla çalışma ve izleme sırasını paylaşır. Acıkanlar minderlerde veya köşelerdeki çimlerde uyur.
 
 ## Zindan girişinde küçük bir pazar
 
@@ -69,7 +69,7 @@ Süreler ve miktarlar deneme değerleri. Aşağıdaki sıra önce çiftliğe yö
 | İlk dakika | Sunroot ve Berrybean eker, ikisini de toplar. | First Steps ödülüyle 100 Gold kazanır. |
 | 1–3 dk | Nest’te Dewbun ve Pippo’yu açar, iki mama alır. | Sulama ve ekim için 69 Gold harcar, 31 Gold kalır. |
 | 3–5 dk | Kahraman giriş pazarından geçip merdivenlerden ilk kata iner. Savaş otomatik işler. | Döndüğünde bir tarhın sulandığını görür. Kat haritası üçüncü kattaki engeli gösterir. |
-| 5–8 dk | İlk kattan getirdiği kirişi takar. Figgy için Gold biriktirir. | Antrenman sahası tamamlanır. Oyuncu isterse antrenmanı hemen kesip ekibiyle ikinci kata çıkar. |
+| 5–8 dk | Takımını sahada kontrol eder. Figgy için Gold biriktirir. | Hazır ekibiyle ikinci kata çıkabilir. |
 | 8–12 dk | İkinci kattan Mooncap getirir. Üçüncü katta yol bekçisini geçer. | Ticaret yolu açılır. Hanın salonu aydınlanır ve mutfak kullanılabilir hâle gelir. |
 | 12–15 dk | İlk siparişi tamamlar. | Mara bir shard verir. Sonraki hedef, oyuncunun verdiği bir karar olur. |
 

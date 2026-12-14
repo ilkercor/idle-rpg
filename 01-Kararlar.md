@@ -14,7 +14,7 @@
 | K06 | İlk aşama fikir geliştirme ve Markdown belgeleriyle sınırlıydı. Teknik hazırlığa geçiş K10’da kayıtlı. | İlk aşamanın kapsamı |
 | K07 | Çiftlikte karakteri sanal joystick ile yönetmek veya hedefe dokunup işi otomatik yaptırmak mümkün olacak. Oyuncu ayarlardan iki mod arasında geçiş yapabilecek. | 12 Aralık 2026 · Oyuncu kendi oynama tarzını seçebilsin. |
 | K08 | İlk Android sürümünde oyun ve menüler yatay ekranda (Landscape) tasarlanacak. | 12 Aralık 2026 · Çiftliği geniş bir kadrajda göstermek ve iki kontrol moduna da yer açmak. |
-| K09 | Oyuncu kendi arsasında başlar. Zindanın ilk katına hemen girilebilir. Antrenman sahası başlangıçta inşaat hâlindedir. | 12 Aralık 2026 · Başlangıç arsası için oyuncu tercihi. [İlk oturum](02-Oyun-Konsepti.md) ve [sahne düzeni](06-Gorsel-Tasarim.md) güncellendi. |
+| K09 | Oyuncu kendi arsasında başlar. Zindanın ilk katına hemen girilebilir. Antrenman sahası başlangıçtan itibaren açıktır (K42). | 12 Aralık 2026 · Başlangıç arsası için oyuncu tercihi. [İlk oturum](02-Oyun-Konsepti.md) ve [sahne düzeni](06-Gorsel-Tasarim.md) güncellendi. |
 | K10 | Genel konsept planlamasından teknik hazırlığa geçildi. Oyun bölüm bölüm tasarlanıp sınanacak. | 12 Aralık 2026 · [İlk çiftlik denemesi](07-Gelistirme-Standartlari.md) için kapsam önerisi hazırlandı. |
 | K11 | Godot 4.8 Stable (Apple Silicon), GDScript ve Compatibility ile ilk çiftlik denemesi oluşturuldu. K02’nin motor ve dil seçiminin yerini alır. | 12 Aralık 2026 · Izgarada yol bulma, sahne düzenleme ve otomatik test desteği. |
 | K12 | Çiftlikte seçili tohum ekilir. v0.2 denemesinde 9 yuvalı alt çubuk ve sol üstte katlanabilir First steps listesi kullanılıyor. | 12 Aralık 2026 · İki tohumla seçimin sonucunu göstermek ve [temel eylemleri](README.md) oyunu durdurmadan öğretmek. |
@@ -46,6 +46,8 @@
 | K38 | Pets tüm türleri, beslemeyi ve pet ayarlarını tek yerde toplar. Yeni petler otomatik aktiftir. | 14 Aralık 2026 · Nest yumurta ve kuluçka içindir. Eksik mama onayla alınır. |
 | K39 | Savaş petleri ilk kattan itibaren bağımsız sefere çıkar. Kahraman ileride isteğe bağlı katılabilir. | 14 Aralık 2026 · Push ve Farm, Gold ile seviye, sabah dönüşü ve çevrimdışı savaş. |
 | K40 | Özel petler kendilerine ait 6 shard ve Unlock ile doğrudan açılır. | 14 Aralık 2026 · K32 güncellendi. İlk altı özel pet zindanda savaşır. Han ileride ek shard kaynağı olabilir. |
+| K41 | Hanın sağında Pet Center, çiftliğin sağ altında antrenman sahası bulunur. Beş cihaz ve beş yatak dolunca geliş sırası korunur. Tek üretim yuvasına atanan pet sefere çıkamaz. | 14 Aralık 2026 · K34 ve K38 güncellendi. Yumurta alışverişi Egg shop üzerinden yapılır. |
+| K42 | Tüm boşta olan savaş petleri sağ alttaki sahada uyur, tribünden izler veya dönüşümlü çalışır. Saha yükseltilmez ve güç kazandırmaz. | 14 Aralık 2026 · K09 güncellendi. |
 
 K07 ile çiftlikteki kontrol seçimi kesinleşti. [Oynanış](03-Yaratiklar-ve-Oynanis.md) ve [mobil arayüz](06-Gorsel-Tasarim.md) belgelerinde iki modun ayrıntıları yer alıyor. Varsayılan mod hâlâ açık.
 
@@ -72,7 +74,6 @@ Bunlar ilk konseptin parçaları. Ayrıntılar tartışmaya açık.
 | 6 | İlk açılışta hangi kontrol modu seçili gelsin? | Dokunarak otomatik iş yapma | İlk öğretici ve ekranda görünen düğmeler |
 | 7 | Çiftlikte hangi kamera açısını kullanalım? | 12 Aralık 2026 · İki konsept incelendi. [Hafif yukarıdan klasik 2D](06-Gorsel-Tasarim.md) ilk tercih. | Görsel fark sınırlı bulundu. Kare ızgaranın AI ile parça üretimini ve geliştirmeyi kolaylaştırması bekleniyor. |
 | 8 | Oyuncu nerede yaşasın? | [Tek çatı altında ayrı ev ve han girişleri](02-Oyun-Konsepti.md) öneriliyor. Ayrı ev ve hanın üst katında oda seçenekleri de açık. | Arsa kullanımı ve han kapalıyken eve erişim |
-| 9 | Antrenman sahası nasıl tamamlansın? | İlk katın garantili ödülüyle son eksik parçayı yerine takmak | İlk seferin çiftlikteki etkisi |
 
 İleride kısa işlemler için [isteğe bağlı dikey menüler](06-Gorsel-Tasarim.md) değerlendirilebilir. Bu fikir ilk sürüm kapsamına alınmadı.
 

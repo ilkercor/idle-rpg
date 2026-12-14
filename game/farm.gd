@@ -1,7 +1,9 @@
 extends Node2D
 
 const Economy = preload("res://economy.gd")
+const CenterArt = preload("res://center_art.gd")
 const Companion = preload("res://companion.gd")
+const Signs = preload("res://map_signs.gd")
 const Paths = preload("res://paths.gd")
 const Progress = preload("res://progress.gd")
 const Beds = preload("res://beds.gd")
@@ -9,6 +11,7 @@ const Hand = preload("res://hand.gd")
 const Cabin = preload("res://cabin.gd")
 const HOME := Vector2(248,376)
 var cabin := Cabin.new()
+var clinic := CenterArt.new()
 var lighting := CanvasModulate.new()
 var minute := -1
 const SPEED := 245.0
@@ -16,9 +19,8 @@ const REACH := 124.0
 const INTEREST := [
 	[Rect2(122,155,185,173), Vector2(248,376), "home"],
 	[Rect2(308,130,355,193), Vector2(504,360), "Inn closed  ·  The road is blocked"],
-	[Rect2(768,150,395,158), Vector2(904,360), "Training grounds  ·  Under construction"],
+	[Paths.TRAINING, Paths.TRAINING_GATE, "Training grounds  ·  Feed your team to wake them up"],
 	[Rect2(1365,70,255,216), Vector2(1480,312), "dungeon"],
-	[Rect2(1122,345,379,162), Vector2(1224,552), "nest"],
 	[Rect2(590,358,111,147), Vector2(648,552), "Well  ·  Fresh spring water"]
 ]
 @onready var hero: Sprite2D = $Ranger
@@ -42,6 +44,10 @@ var last_bed_tick := -1
 func _ready() -> void:
 	state.restore()
 	add_child(lighting)
+	clinic.state = state
+	clinic.z_index = -1
+	add_child(clinic)
+	move_child(clinic,1)
 	add_child(cabin)
 	move_child(cabin,1)
 	hud.sleep_requested.connect(sleep_now)
@@ -57,6 +63,7 @@ func _ready() -> void:
 	hud.pet_opened.connect(cancel)
 	hud.traded.connect(refresh)
 	hud.nest_requested.connect(cancel)
+	hud.center_requested.connect(enter_center)
 	hud.slot_chosen.connect(choose_slot)
 	hud.slots_swapped.connect(swap_items)
 	hud.toggle_tasks.connect(toggle_tasks)
@@ -65,7 +72,7 @@ func _ready() -> void:
 	hud.use_action.connect(near_action)
 	hud.ground.connect(walk_to)
 	hud.manual = state.manual
-	set_room(state.indoors,false)
+	set_room(state.indoors,false,state.in_center)
 	if state.new_reward > 0 or not FileAccess.file_exists(state.path):
 		persist()
 	update_prompt()
@@ -76,7 +83,7 @@ func _ready() -> void:
 
 func frame_camera() -> void:
 	var view := get_viewport_rect().size
-	if state.indoors:
+	if state.indoors or state.in_center:
 		camera.zoom = Vector2.ONE
 		camera.position = Cabin.CENTER
 		camera.force_update_scroll()
@@ -84,7 +91,11 @@ func frame_camera() -> void:
 	var zoom := maxf(0.92, maxf(view.x / 1672.0, view.y / 941.0))
 	camera.zoom = Vector2.ONE * zoom
 	var half := view / (2.0 * zoom)
-	camera.position = hero.position.clamp(half, Vector2(1672,941) - half)
+	# Leave room for the rooftop plaques below the fixed HUD near the north road.
+	var focus := hero.position.clamp(half, Vector2(1672,941) - half)
+	var margin := clampf((hud.message_area().end.y+9)/zoom-Signs.face(Signs.INN).position.y,0,96)
+	focus.y = lerpf(half.y-margin,focus.y,smoothstep(392,550,hero.position.y))
+	camera.position = focus
 	camera.force_update_scroll()
 
 func refresh() -> void:
@@ -154,11 +165,29 @@ func closest_bed() -> int:
 func near_dungeon() -> bool:
 	return hero.position.distance_to(Vector2(1480,312))<110
 
-func near_nest() -> bool:
-	return hero.position.distance_to(Vector2(1224,552))<108
+func near_center() -> bool:
+	return hero.position.distance_to(Paths.CENTER_DOOR)<82
+
+func enter_center() -> void:
+	if not state.in_center: set_room(false,true,true)
+
+func use_station(key: String) -> void:
+	cancel()
+	match key:
+		"Exit": set_room(false)
+		"Eggs": hud.show_nest(true)
+		"Shards": hud.management.open("collection")
+		"Helper": hud.management.open("bag",state.pet_index(Progress.CUB))
+		"Basket","Ward","Forge":
+			hud.management.center.enter(key.to_lower())
+			hud.management.open("center")
+		_: tell("Move closer to a station")
 
 func near_action() -> void:
 	cancel()
+	if state.in_center:
+		use_station(clinic.nearby(hero.position))
+		return
 	if state.indoors:
 		match room_action():
 			"Sleep": hud.show_sleep(true)
@@ -171,8 +200,8 @@ func near_action() -> void:
 	var bed := closest_bed()
 	if near_dungeon():
 		hud.management.open("dungeon")
-	elif near_nest():
-		hud.show_nest(true)
+	elif near_center():
+		enter_center()
 	elif bed != -1:
 		tend(bed)
 	else:
@@ -180,11 +209,26 @@ func near_action() -> void:
 
 func walk_to(screen_point: Vector2) -> void:
 	var world := get_canvas_transform().affine_inverse() * screen_point
+	if state.in_center:
+		var key := clinic.station(world)
+		if key!="" and key!="Exit": use_station(key)
+		elif not state.manual or key=="Exit": request_target(world)
+		return
 	if not state.indoors:
+		match Signs.hit(world):
+			Signs.CENTER: world = Paths.CENTER.get_center()
+			Signs.DUNGEON: world = INTEREST[3][0].get_center()
+			Signs.SHOP: world = Paths.MARKET.get_center()
+			Signs.INN:
+				request_target(INTEREST[1][0].get_center())
+				return
 		if INTEREST[3][0].has_point(world):
 			hud.management.open("dungeon")
 			return
 		var index := stations.pet_at(world)
+		if Paths.CENTER.has_point(world):
+			request_target(world)
+			return
 		if index<0 and Companion.MARKET.has_point(world):
 			cancel()
 			hud.show_shop(true)
@@ -198,6 +242,11 @@ func walk_to(screen_point: Vector2) -> void:
 func request_target(world: Vector2) -> void:
 	cancel()
 	note_left = 0
+	if state.in_center:
+		var key := clinic.station(world)
+		route = clinic.steps(hero.position,world,key)
+		destination_text = key
+		return
 	if state.indoors:
 		var target := cabin.floor_point(world)
 		if Cabin.BED.has_point(world):
@@ -210,7 +259,10 @@ func request_target(world: Vector2) -> void:
 		return
 	pending = field.bed_at(world)
 	var goal := world
-	if pending != -1:
+	if Paths.CENTER.has_point(world):
+		goal = Paths.CENTER_DOOR
+		destination_text = "clinic"
+	elif pending != -1:
 		goal = Paths.BEDS[pending]
 	else:
 		for info in INTEREST:
@@ -287,13 +339,22 @@ func _physics_process(delta: float) -> void:
 		cancel()
 		var shift := move.limit_length() * minf(delta * SPEED, 7.0)
 		for part in [Vector2(shift.x,0),Vector2(0,shift.y)]:
-			if Cabin.FLOOR.has_point(hero.position + part) if state.indoors else field.can_step(hero.position + part):
+			var next: Vector2 = hero.position+part
+			var allowed := Cabin.FLOOR.has_point(next) if state.indoors else field.can_step(next)
+			if state.in_center: allowed = clinic.can_walk(next)
+			if allowed:
 				hero.position += part
 	elif not route.is_empty():
 		hero.position = hero.position.move_toward(route[0], delta * SPEED)
 		if hero.position.is_equal_approx(route[0]):
 			route.remove_at(0)
 			if route.is_empty():
+				if state.in_center and destination_text!="":
+					use_station(destination_text)
+					return
+				if destination_text=="clinic":
+					enter_center()
+					return
 				if pending >= 0:
 					tend(pending)
 				elif destination_text == "home":
@@ -306,8 +367,6 @@ func _physics_process(delta: float) -> void:
 					hud.show_sleep(true)
 				elif destination_text == "dungeon":
 					hud.management.open("dungeon")
-				elif destination_text == "nest":
-					hud.show_nest(true)
 				elif destination_text != "":
 					tell(destination_text)
 				cancel()
@@ -335,6 +394,10 @@ func animate(motion: Vector2, delta: float) -> void:
 	hand.update_pose(hero.position,direction,(hero.offset.y + 130.0)*hero.scale.y,delta)
 
 func update_prompt() -> void:
+	if state.in_center:
+		var guide := "Eggs left  ·  Forge above  ·  Care right  ·  Rug to exit"
+		hud.prompt(note if note_left>0 else guide,clinic.nearby(hero.position))
+		return
 	if state.indoors:
 		var tip := "Tap the bed to sleep or the rug to leave"
 		if state.manual:
@@ -385,9 +448,9 @@ func update_prompt() -> void:
 	if state.manual and near_dungeon():
 		action = "Dungeon"
 		hint = "Manage expeditions"
-	if state.manual and near_nest():
-		action = "Nest"
-		hint = "Open the nest to hatch eggs"
+	if state.manual and near_center():
+		action = "Center"
+		hint = "Manage eggs, shards and recovery"
 	if pending >= 0:
 		hint = "Walking to the garden"
 	elif note_left > 0:
@@ -409,19 +472,25 @@ func room_action() -> String:
 		return "Exit"
 	return "Use"
 
-func set_room(inside: bool, change: bool=true) -> void:
+func set_room(inside: bool, change: bool=true, center: bool=false) -> void:
 	cancel()
 	hud.reset_inputs()
 	note_left = 0
+	var leaving_center := state.in_center
 	state.indoors = inside
+	state.in_center = center
 	cabin.visible = inside
-	$Meadow.visible = not inside
-	beds.visible = not inside
-	if inside:
+	clinic.visible = center
+	var outside := not inside and not center
+	$Meadow.visible = outside
+	beds.visible = outside
+	stations.visible = outside
+	if center:
+		hero.position = Vector2(640,501)
+	elif inside:
 		hero.position = Cabin.ENTRY-Vector2(0,80)
 	elif change:
-		hero.position = HOME
-	stations.visible = not inside
+		hero.position = Paths.CENTER_DOOR if leaving_center else HOME
 	direction = 0
 	animate(Vector2.ZERO,0)
 	frame_camera()
@@ -447,6 +516,15 @@ var harvest_delay := 0.0
 func _process(delta: float) -> void:
 	var now := Time.get_unix_time_from_system()
 	update_time(now)
+	var previous: int = state.nest.pets.size()
+	if state.advance_center(now):
+		if state.nest.pets.size()>previous:
+			var count: int = state.nest.pets.size()-previous
+			tell("Hatched  ·  "+state.companion().name if count==1 else "%d pets hatched" % count)
+			if hud.nest_open and state.pet_index(hud.preview_kind)>=previous:
+				hud.feedback = "Welcome, "+Progress.SPECIES[hud.preview_kind]+"!"
+				hud.reveal = 1.1
+		refresh()
 	if state.advance_dungeon(now):
 		if state.dungeon.run.is_empty():
 			tell("Team home  ·  Open Dungeon for the report")
@@ -468,7 +546,7 @@ func _process(delta: float) -> void:
 			if state.new_reward>0:
 				tell(state.reward_notice())
 	if not state.field_events.is_empty():
-		if not state.indoors:
+		if stations.visible:
 			stations.play_work(state.field_events)
 		state.field_events.clear()
 
@@ -484,7 +562,7 @@ func update_time(now: float) -> void:
 	hud.queue_redraw()
 	var sun := smoothstep(4.8,8.0,h)*(1.0-smoothstep(17.0,20.5,h))
 	var amber := 4.0*sun*(1-sun)
-	var night := Color("ffce9b") if state.indoors else Color("526197")
+	var night := Color("ffce9b") if state.indoors or state.in_center else Color("526197")
 	lighting.color = night.lerp(Color.WHITE,sun).lerp(Color("ffb179"),amber*0.48)
 	if state.indoors:
 		cabin.daylight = sun

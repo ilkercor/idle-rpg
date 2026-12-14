@@ -95,7 +95,7 @@ func draw(ui) -> void:
 		else:
 			Pet.special_pose(h,key,c+Vector2(0,3),2.25,0,true)
 		h.label(Progress.SPECIES[key],c+Vector2(0,20),18,h.CREAM)
-		var status := "In team" if equipped else ("Owned" if owned else "Nest")
+		var status := "In team" if equipped else ("Owned" if owned else "Egg shop")
 		if i>=3 and not owned: status = "Unlock!" if ready else "%d / 6 shards" % count
 		h.label(status,c+Vector2(0,46),16,h.GREEN if equipped or ready else MUTED)
 	h.panel(ui.rect(583,86,360,426),CARD,EDGE)
@@ -108,7 +108,7 @@ func draw(ui) -> void:
 	h.label(title,center+Vector2(0,120),26,h.GOLD)
 	h.label(role,center+Vector2(0,154),18,h.GREEN)
 	h.label(Battle.skill(kind),center+Vector2(0,186),16)
-	var caption := "Open Nest"
+	var caption := "Egg shop"
 	var enabled := true
 	if zone>=0:
 		var count := int(s.dungeon.shards.get(kind,0))
@@ -123,7 +123,7 @@ func draw(ui) -> void:
 		if idx<0: h.label("1 guaranteed per new boss floor",center+Vector2(0,389),16,h.GREEN)
 	else:
 		Pet.battle_pet(h,kind,center+Vector2(0,310),4,h.nest_time)
-		h.label("Standard   ·   Nest",center+Vector2(0,344),18,MUTED)
+		h.label("Standard   ·   Egg shop",center+Vector2(0,344),18,MUTED)
 	if idx>=0:
 		h.shop_choice(manage(ui),"Manage pet",false)
 		enabled = not s.dungeon.team.has(kind) and s.dungeon.run.is_empty()

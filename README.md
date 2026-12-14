@@ -1,6 +1,6 @@
 # IdleRPG
 
-**IdleRPG v0.20.0 · Battle Collection · 14 Aralık 2026**
+**IdleRPG v0.21.0 · Pet Center · 14 Aralık 2026**
 Godot 4.8 · GDScript · Android öncelikli · iOS ikinci aşama · ABD pazarı · İngilizce · 2D pixel art
 
 **Üzerinde konuştuğumuz fikir** — Yumurta çatlat, çiftliğinde yetiştirdiğin ürünlerle küçük bir ekip büyüt ve zindandan geçen ticaret yolunu aç. Hanında ağırladığın gezginler sana yeni türler getirsin.
@@ -11,12 +11,12 @@ Saat 06.00’da başlar. Bir gün 12 gerçek dakika sürer ve oyun kapalıyken d
 
 Binanın solundaki eve, ardından yatağa dokun. Sleep bir sonraki 06.00’ya geçirir. Stay awake ile vazgeçebilirsin. Çıkmak için kırmızı paspasa dokun. Joystick modunda hedefe yaklaşıp etkileşim düğmesini kullanabilirsin.
 
-Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Hasadı ve yumurtadan çıkarmayı sen yaparsın.
+Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Süresi dolan yumurtalar kendiliğinden açılır.
 
 ## İlk petini çıkar
 
-1. **Pets → Open Nest** yolunu kullan, N tuşuna bas veya çiftliğin sağındaki yuvaya git. Kuluçka süresi Pets düğmesinde görünür.
-2. **Nest** ekranında bir temel türü seçip Gold tutarını onayla. Her tür bir kez açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra **Hatch now** ile açılır.
+1. **Pets → Pet Center → Egg shop** yolunu kullan, N tuşuna bas veya Pet Center’ın solundaki kuluçka bölümüne git. Kuluçka süresi Pets düğmesinde görünür.
+2. **Egg shop** ekranında bir temel türü seçip Gold tutarını onayla. Her tür bir kez açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra kendiliğinden açılır.
 3. Pet yumurtadan çıkınca görev yerine gider. **Pets → Feed All** her aç pete bir mama verir. Eksik mama varsa kaç adet alınacağını ve toplam bedeli gösterir. Onaylayınca yalnızca eksik miktar tanesi 2 Gold’dan alınır. Tüm petler yetişkin çıkar. Mama onları o gün çalışmaları veya sefere çıkmaları için uyandırır.
 4. Saat 06.00’da yeni oyun günü başlayınca tüm petler acıkır. Bir gün 12 gerçek dakikadır. Yatakta uyursan sabaha geçilir. Petler görev yerlerinde yan yatar, nefes alır ve üzerlerinde Zzz görünür. Besleyince görevleri, çantaları ve taşımadaki konumları korunarak devam ederler.
 5. **Pets** ekranında petin kartına dokun. **Rename** ile isim ver. Çiftlik petlerinin **Upgrade** düğmesi önce yeni etkiyi gösterir. Onaylayınca Gold harcanır. Dört kademenin fiyatı 20, 40, 60 ve 80 Gold’dur. Çiftlik petleri 1. seviyede başlar ve yalnızca Gold ile 5. seviyeye kadar yükselir.
@@ -33,9 +33,25 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Hasadı ve yumurtadan �
 
 ![Uyku pozları](docs/sleeping-pets.png)
 
+## Pet Center
+
+Hanın sağındaki turkuaz çatılı, pati armalı binaya dokun. Karakter kapıya yürür ve merkeze girer. **Pets → Pet Center** doğrudan aynı odayı açar. Zemin üzerinde yürüyebilir, istasyonlara dokunabilir ve alttaki pati desenli paspastan çiftliğe dönebilirsin. Joystick ile istasyona yaklaş ve etkileşim düğmesine bas. Eski yuva ve N tuşu yumurta mağazasını açar.
+
+- **Solda** beş cihaz aynı anda çalışır. **Egg shop** üzerinden alınan yumurta boş cihaza gider. Tüm cihazlar doluysa sepete girer. Sırayı görmek için sepete dokun. Soldaki küçük kristale dokunarak koleksiyona geç.
+- **Üst ortada** büyük kristale dokunarak tok ve aktif bir savaş peti ve daha önce keşfettiğin özel bir shard seç. **Start** üretimi başlatır. Her 5 gerçek dakikada 1 shard otomatik eklenir. Pet o sırada sefere çıkamaz. Şafakta acıkınca ilerleme korunur. **Manage pet** ile besleyince kaldığı yerden devam eder. **Release pet** tamamlanmamış shard ilerlemesini siler.
+- **Sağda** sağlıkçı pet beş yatağı yönetir. Sıfır canla dönen petler otomatik tedaviye alınır. Yataklar doluysa önce gelen ilk boşalan yatağa geçer. Yataklara dokunarak **Infirmary** ekranını aç. Ücretsiz tedaviyi bekleyebilir veya petin altındaki **Heal** ile 5 Gold karşılığında hemen iyileştirebilirsin. Sağ alttaki **Heal All** sırada bekleyenler dahil tüm yaralıları kapsar. Ücreti kontrol edip aynı düğmeye tekrar dokunarak onayla. Sağlıklı petlerle yeni bir sefer başlatabilirsin.
+
+Üç bölüm de oyun kapalıyken ilerler. Yatakta sabaha atlamak yalnızca kuluçkayı ve tarlayı hızlandırır.
+
 ## Dungeon
 
 ![Mossnug, Fangsy ve Puffina](docs/battle-pets.png)
+
+**Antrenman sahası** çiftliğin sağ altında tüm savaş petlerinin bekleme alanıdır. Seferdeki, revirdeki ve shard üreten petler sahada görünmez. Saha yükseltilmez ve antrenman güç veya deneyim kazandırmaz.
+
+- Aç petler önce üç ayrı mindere yerleşir. Dördüncüden itibaren minderleri ikişerli paylaşırlar. Yedinci, sekizinci ve dokuzuncu pet köşelerdeki çimlerde uyur.
+- Aynı anda en fazla üç tok pet çalışır. Kalanlar tribünden izler. Her 24 saniyede sıradakiler sahaya geçer. Bazı hareketleri iki pet karşılıklı yapar.
+- Uyuyan, çalışan veya tribünde oturan bir pete dokunarak kartını açabilirsin. Sıra değişimi zindan takımını etkilemez.
 
 **Pets → Dungeon** ekranını aç, haritada mağara girişine dokun veya **K** tuşuna bas. Karttan bir yumurta seç, peti çıkar ve **Pets → Feed All** ile besle. **Send team** ile 1–3 tok ve aktif savaş petini gönder. Kahraman çiftlikte kalır.
 
@@ -48,7 +64,7 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Hasadı ve yumurtadan �
 - **Push** geçemediğin kattan devam eder. Her 10 katta bir boss, her 100 katta bir büyük boss gelir. Bölge 50 katta bir değişir.
 - **Farm** geçtiğin bir katı seçip tekrar tekrar Gold kazanmanı sağlar. Ekip her zaferden sonra kalan canıyla devam eder. Ayakta kalanlar azami canlarının %10’unu geri kazanır.
 - **Back to farm** ile çiftliğe dönüp çalışabilirsin. Savaş oyun kapalıyken de sürer. Ekip yenilince, geri çağrılınca veya saat 06.00 olduğunda döner. Yatakta sabaha geçersen sefer o anda biter. Kazanılan Gold her zaferde kaydedilir.
-- **Last report** son seferi gösterir. Yenilgi sonrası ekip 3 dakika, boss yenilgisinde 5 dakika dinlenir. İstersen 15 Gold ile hemen iyileştirebilirsin. Ekip döndüğünde pet kartına dokunup **Upgrade** ile seviyesini artırabilirsin. Ücret mevcut seviyenin 15 katı kadar Gold’dur.
+- **Last report** son seferi gösterir. Yenilgide yaralılar 3 dakika, boss yenilgisinde 5 dakika tedavi görür. Geri çağırma veya şafakta sıfır canla dönenler 1 dakika tedavi görür. Yaralı ekip sefere çıkamıyorsa **Visit Pet Center** ile merkeze gidip sağdaki reviri açabilirsin. Ekip döndüğünde pet kartına dokunup **Upgrade** ile seviyesini artırabilirsin. Ücret mevcut seviyenin 15 katı kadar Gold’dur.
 
 ## Battle Collection
 
@@ -86,15 +102,13 @@ Sandığın solundaki patika kütüğün sağından dolaşıp pazar tezgâhına 
 
 ![Dewbun, Pippo dinlenirken ve ekerken, Figgy](docs/farm-pets.png)
 
-1. Sol üstten veya P ile **Pets** ekranını aç. Kırmızı rozet aç pet sayısını gösterir. Kilitli karta dokununca Nest açılır. Pet detayındaki **Active / Paused** düğmesi işi durdurur ve yeniden başlatır.
+1. Sol üstten veya P ile **Pets** ekranını aç. Kırmızı rozet aç pet sayısını gösterir. Kilitli temel pet kartına dokununca Egg shop açılır. Pet detayındaki **Active / Paused** düğmesi işi durdurur ve yeniden başlatır.
 2. Menüde portreye veya tarladaki pete dokun. Sağda ortak stok, solda petin çantası görünür. Pippo için tohumlar önce listelenir. Sağdan bir tohuma dokunarak bir adet ver, soldan dokunarak geri al. Dewbun malzeme istemez. Pet ve Feed düğmeleri de burada.
 3. Pippo boş tarhları çantasındaki tohumlarla eker. Yalnızca ekim anında hortumundan tohum püskürtür. Figgy görevdeyse olgun ürünleri kendi çantasında biriktirir. Çantasındaki ürüne dokunarak bir adet alabilirsin. Görevde değilse kendin hasat edebilirsin. Tohum kaldıysa toprağı hazırlayıp yeniden eker. Dewbun elle veya otomatik ekilmiş her büyüyen ürünü bir kez sular.
 4. Miso görevdeyken Figgy’nin çantasında ürün varsa sandıktan yola çıkar. İlk seviyede en fazla dört ürünü heybesine alıp sandığa taşır. Ürünler teslim edilince satılabilir. Duraklatılınca heybesini korur ve yeniden açıldığında devam eder.
 5. Evin önündeki sandığı aç. **Global Inventory** içinde ada göre ara. **Pin to bar** ve **Unpin** ile kısayolları değiştir. Çubuk doluysa seçili kısayol değişir. Stok sandıkta kalır.
 
-Toastuft yuvanın sağındaki bahçede ısı yayar. Tokken kuluçka hızını %25 artırır. Böylece 30 saniyelik süre 24 saniyeye iner. Dört yükseltmeyle hız bonusu %45 olur. Sabah acıkınca veya görevden ayrılınca önceki ilerleme korunur.
-
-![Toastuft yuvanın bahçesinde](docs/cindercub.png)
+Toastuft merkezde beş kuluçka cihazını birlikte ısıtır. Tokken kuluçka hızını %25 artırır. Böylece 30 saniyelik süre 24 saniyeye iner. Dört yükseltmeyle hız bonusu %45 olur. Sabah acıkınca veya görevden ayrılınca önceki ilerleme korunur.
 
 ![Figgy ve Miso, boş ve dolu heybeler](docs/miso.png)
 

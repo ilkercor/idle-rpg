@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Care = preload("res://care.gd")
 const Battle = preload("res://expedition.gd")
 const Economy = preload("res://economy.gd")
 const GROW_SECONDS := Economy.GROW_SECONDS
@@ -47,15 +48,16 @@ const NAMES := {
 }
 const QUEST_NAMES := {"first_steps":"First Steps", "first_helper":"First Helper", "gear_up":"Gear Up"}
 const TARGETS := {CAN:3,CHEST:2,HELMET:2}
-const HELPER_TASKS := ["Hatch Pippo in the Nest", "Feed Pippo in Pets", "Let Pippo plant a seed"]
+const HELPER_TASKS := ["Hatch Pippo in the Pet Center", "Feed Pippo in Pets", "Let Pippo plant a seed"]
 const TASKS := ["Plant Sunroot", "Equip Berrybean seeds", "Plant Berrybean", "Harvest both crops"]
 const GOALS := ["plant_sunroot", "equip_berrybean", "plant_berrybean", "harvest_sunroot", "harvest_berrybean"]
 
 var dungeon := Battle.fresh()
 var battle_event := {}
-var nest := {"egg":"","ready":0,"pets":[],"active":-1}
+var nest := {"pods":[],"basket":[],"forge":{},"pets":[],"active":-1}
 var dawn := Time.get_unix_time_from_system()
 var indoors := false
+var in_center := false
 var manual := false
 var planted: Array[float] = [0, 0, 0, 0]
 var crops: Array[String] = ["","","",""]
@@ -323,7 +325,7 @@ func harvest(i: int, collector: int=-1) -> void:
 	needs_till[i] = true
 	watered[i] = 0
 
-func restore() -> void:
+func restore(now: float=Time.get_unix_time_from_system()) -> void:
 	for file_name in [path,path+".backup"]:
 		if not FileAccess.file_exists(file_name):
 			continue
@@ -331,7 +333,8 @@ func restore() -> void:
 		if data is Dictionary and _load_data(data):
 			recovered = file_name != path
 			settle_tasks()
-			advance_dungeon(Time.get_unix_time_from_system())
+			advance_dungeon(now)
+			advance_center(now)
 			return
 
 func _positive_or_zero(n: Variant) -> bool:
@@ -343,11 +346,21 @@ func _number(n: Variant) -> bool:
 func _load_data(data: Dictionary) -> bool:
 	if data.get("version")!=SAVE_VERSION or not _positive_or_zero(data.get("dawn")):
 		return false
+	if not data.get("in_center",false) is bool or (data.get("in_center",false) and data.get("indoors")==true): return false
 	if not data.get("indoors") is bool or not data.get("manual") is bool:
 		return false
 	var times: Variant = data.get("planted")
 	if not times is Array or times.size()!=4 or not times.all(_positive_or_zero):
 		return false
+	# Upgrade the previous single incubator without interrupting its timer.
+	if data.get("nest") is Dictionary and not data.nest.has("pods") and data.nest.has("egg"):
+		var old: Dictionary = data.nest
+		if not _positive_or_zero(old.get("ready")) or (old.egg=="")!=(old.ready==0): return false
+		old.pods = [] if old.egg=="" else [{"kind":old.egg,"ready":old.ready}]
+		old.basket = []
+		old.forge = {}
+		old.erase("egg")
+		old.erase("ready")
 	if not valid_nest(data.get("nest")) or not _valid_inventory(data,times) or not _valid_economy(data,times):
 		return false
 
@@ -355,6 +368,21 @@ func _load_data(data: Dictionary) -> bool:
 	if not Battle.valid(expedition):
 		return false
 	var team: Array = expedition.get("team",Battle.TEAM)
+	var fighters := []
+	for pet in data.nest.pets:
+		if Battle.slot(pet.kind)>=0: fighters.append(pet.kind)
+	if not expedition.has("ward"):
+		expedition.ward = []
+		if expedition.get("heal_until",0)>0:
+			for kind in team:
+				if kind in fighters: Care.admit(expedition.ward,kind,0,expedition.heal_until)
+		expedition.erase("heal_until")
+	if not Care.valid_ward(expedition.ward,fighters): return false
+	var forge: Dictionary = data.nest.forge
+	if not forge.is_empty():
+		if forge.get("worker") not in fighters or forge.get("target") not in Battle.SPECIAL: return false
+		if not _positive_or_zero(forge.get("since")) or not _positive_or_zero(forge.get("progress")) or forge.progress>=Care.CYCLE: return false
+		if not Care.patient(expedition.ward,forge.worker,0).is_empty(): return false
 	for member in team:
 		if member in Battle.SPECIAL and not data.nest.pets.any(func(p): return p.kind==member):
 			return false
@@ -363,6 +391,7 @@ func _load_data(data: Dictionary) -> bool:
 			var level := int(expedition.run.levels[i])
 			if level==0: continue
 			var kind: String = team[i]
+			if kind==forge.get("worker") or not Care.patient(expedition.ward,kind,0).is_empty(): return false
 			if not data.nest.pets.any(func(p): return p.kind==kind and p.working and pet_level(p)==level):
 				return false
 	dungeon = expedition.duplicate(true)
@@ -381,6 +410,7 @@ func _load_data(data: Dictionary) -> bool:
 			dungeon.report[key] = int(dungeon.report[key])
 	dawn = data.dawn
 	indoors = data.indoors
+	in_center = data.get("in_center",false)
 	manual = data.manual
 	selected = int(data.selected)
 	slots.assign(data.slots)
@@ -477,7 +507,7 @@ func save() -> bool:
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify({"version": SAVE_VERSION, "dungeon":dungeon, "dawn":dawn, "indoors":indoors, "nest": nest, "needs_till": needs_till, "levels": levels, "income": income,
+	file.store_string(JSON.stringify({"version": SAVE_VERSION, "dungeon":dungeon, "dawn":dawn, "indoors":indoors,"in_center":in_center, "nest": nest, "needs_till": needs_till, "levels": levels, "income": income,
 		"spending": spending, "tilled": tilled, "watered": watered, "slots": slots, "counts": counts,
 		"selected": selected, "planted": planted, "crops": crops, "manual": manual,
 		"goals": goals},"",true,true))
@@ -497,10 +527,18 @@ func save() -> bool:
 func valid_nest(data: Variant) -> bool:
 	if not data is Dictionary or not data.get("pets") is Array:
 		return false
-	if (data.get("egg")!="" and data.get("egg") not in EGGS) or not _positive_or_zero(data.get("ready")):
-		return false
-	if (data.egg=="") != (data.ready==0):
-		return false
+	if not data.get("pods") is Array or not data.get("basket") is Array or not data.get("forge") is Dictionary: return false
+	if data.pods.size()>Care.PODS or (not data.basket.is_empty() and data.pods.size()!=Care.PODS): return false
+	var pending := []
+	var last_ready := 0.0
+	for pod in data.pods:
+		if not pod is Dictionary or pod.get("kind") not in EGGS or pod.kind in pending: return false
+		if not _positive_or_zero(pod.get("ready")) or pod.ready==0 or pod.ready<last_ready: return false
+		last_ready = pod.ready
+		pending.append(pod.kind)
+	for kind in data.basket:
+		if kind not in EGGS or kind in pending: return false
+		pending.append(kind)
 	if data.pets.is_empty():
 		if data.get("active")!=-1:
 			return false
@@ -516,7 +554,7 @@ func valid_nest(data: Variant) -> bool:
 			return false
 		if not _number(pet.get("crop_remainder",0)) or pet.get("crop_remainder",0)>=10:
 			return false
-		if pet.kind==data.egg or pet.kind in kinds or (pet.working and pet.kind not in JOBS):
+		if pet.kind in pending or pet.kind in kinds or (pet.working and pet.kind not in JOBS):
 			return false
 		kinds.append(pet.kind)
 		for item in pet.bag:
@@ -600,14 +638,23 @@ func incubation_time(now: float=Time.get_unix_time_from_system()) -> int:
 
 # Convert the old ETA back to unfinished work before applying a new rate.
 func retime_egg(now: float, old_heat: int) -> void:
-	if nest.ready<=now or old_heat==nest_heat(now):
-		return
-	var warm_time := minf(nest.ready,dawn+day_number(now)*DAY_SECONDS)-now
-	var work: float = nest.ready-now+warm_time*old_heat/100.0
-	nest.ready = now+hatch_duration(work,now)
+	if old_heat==nest_heat(now): return
+	for pod in nest.pods:
+		if pod.ready<=now: continue
+		var warm_time := minf(pod.ready,dawn+day_number(now)*DAY_SECONDS)-now
+		var work: float = pod.ready-now+warm_time*old_heat/100.0
+		pod.ready = now+hatch_duration(work,now)
+
+func pod_for(kind: String) -> Dictionary:
+	for pod in nest.pods:
+		if pod.kind==kind: return pod
+	return {}
+
+func pending_egg(kind: String) -> bool:
+	return nest.basket.has(kind) or not pod_for(kind).is_empty()
 
 func hatch_left(now: float) -> int:
-	return maxi(0,ceili(nest.ready-now))
+	return 0 if nest.pods.is_empty() else maxi(0,ceili(nest.pods[0].ready-now))
 
 func remove_stock(item: String, amount: int=1) -> void:
 	counts[item] -= amount
@@ -616,6 +663,8 @@ func remove_stock(item: String, amount: int=1) -> void:
 
 # Nest, inventory and companion selection commit together.
 func nest_action(action: String, value: String = "", now: float = Time.get_unix_time_from_system(), index: int = -1, approved_cost: int = 0) -> String:
+	if action in ["feed","feed_all"] and not nest.forge.is_empty():
+		if forge_work(now)>=Care.CYCLE and not advance_center(now): return "Save failed"
 	var before := field_snapshot()
 	var old_heat := nest_heat(now)
 	if index>=nest.pets.size():
@@ -623,21 +672,20 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 	var pet: Dictionary = companion() if index<0 else nest.pets[index]
 	match action:
 		"start":
-			if nest.egg!="" or value not in EGGS or pet_index(value)>=0:
+			if pending_egg(value) or value not in EGGS or pet_index(value)>=0:
 				return "Egg unavailable"
 			var cost: int = Economy.UNLOCK[value]
 			if gold()<cost:
 				return "Not enough Gold"
 			spending[value] = spending.get(value,0)+cost
-			nest.egg = value
 			if nest.pets.is_empty():
-				hatch()
+				hatch(value)
+			elif nest.pods.size()<Care.PODS:
+				nest.pods.append({"kind":value,"ready":now+hatch_duration(Economy.HATCH_SECONDS,now)})
 			else:
-				nest.ready = now + hatch_duration(Economy.HATCH_SECONDS,now)
+				nest.basket.append(value)
 		"hatch":
-			if nest.egg=="" or hatch_left(now)>0:
-				return "No egg ready"
-			hatch()
+			if not finish_eggs(now): return "No egg ready"
 		"feed","feed_all":
 			var meals := hungry(now)
 			if action=="feed":
@@ -657,6 +705,9 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 				counts[FOOD] += missing
 			for target in meals:
 				remove_stock(FOOD)
+				if producing(target.kind):
+					nest.forge.progress = forge_work(now)
+					nest.forge.since = now
 				target.fed_day = day_number(now)
 			work_fields(now)
 		"upgrade":
@@ -680,12 +731,19 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 	retime_egg(now,old_heat)
 	return "" if commit_fields(before) else "Save failed. No changes made."
 
-func hatch() -> void:
-	var kind: String = nest.egg
+func hatch(kind: String) -> void:
 	nest.active = nest.pets.size()
 	add_pet(kind)
-	nest.egg = ""
-	nest.ready = 0
+
+func finish_eggs(now: float) -> bool:
+	var changed := false
+	while not nest.pods.is_empty() and nest.pods[0].ready<=now:
+		var pod: Dictionary = nest.pods.pop_front()
+		hatch(pod.kind)
+		changed = true
+		if not nest.basket.is_empty():
+			nest.pods.append({"kind":nest.basket.pop_front(),"ready":pod.ready+hatch_duration(Economy.HATCH_SECONDS,pod.ready)})
+	return changed
 
 func add_pet(kind: String) -> void:
 	nest.pets.append({"kind":kind,"name":SPECIES[kind],"fed_day":0,"training":0,"working":true,"bag":{}})
@@ -725,20 +783,26 @@ func sleep_to_dawn(now: float) -> bool:
 		Battle.finish(dungeon,"Dawn",now)
 	var old := dawn
 	var times := planted.duplicate()
-	var ready := float(nest.ready)
+	var old_nest := nest.duplicate(true)
+	if not nest.forge.is_empty():
+		var work := forge_work(now)
+		var target: String = nest.forge.target
+		dungeon.shards[target] = int(dungeon.shards.get(target,0))+floori(work/Care.CYCLE)
+		nest.forge.progress = fmod(work,Care.CYCLE)
+		nest.forge.since = now
 	var skip := dawn+day_number(now)*DAY_SECONDS-now
-	dawn -= skip
 	for i in planted.size():
 		if planted[i]>0:
 			planted[i] = maxf(1.0,planted[i]-skip)
-	if nest.egg!="":
-		nest.ready = maxf(1.0,ready-skip)
+	finish_eggs(now+skip)
+	dawn -= skip
+	for pod in nest.pods: pod.ready -= skip
 	if save():
 		return true
 	dawn = old
 	dungeon = old_run
 	planted.assign(times)
-	nest.ready = ready
+	nest = old_nest
 	return false
 
 # The bar contains shortcuts. All player-owned stacks live in counts.
@@ -827,7 +891,7 @@ func pet_action(index: int, action: String, item: String="", now: float=Time.get
 	if index<0 or index>=nest.pets.size():
 		return false
 	var pet: Dictionary = nest.pets[index]
-	if deployed(pet.kind): return false
+	if deployed(pet.kind) or producing(pet.kind): return false
 	if pet.kind not in JOBS or action not in ["toggle","give","take"]:
 		return false
 	if action=="take" and (pet.kind==DONKEY or pet.kind in TRADERS or not can_store(pet.kind,item)):
@@ -1032,25 +1096,28 @@ func deployed(kind: String) -> bool:
 	return slot>=0 and not dungeon.run.is_empty() and dungeon.run.levels[slot]>0
 
 func recovery_left(now: float) -> int:
-	return maxi(0,ceili(dungeon.heal_until-now))
+	var left := 0
+	for kind in dungeon.team:
+		var patient := Care.patient(dungeon.ward,kind,now)
+		if not patient.is_empty(): left = maxi(left,ceili(patient.end-now))
+	return left
 
 func party(now: float) -> Array:
 	var result := []
 	for kind in dungeon.team:
 		var i := awake_worker(kind,now)
-		result.append(0 if i<0 else pet_level(nest.pets[i]))
+		result.append(0 if i<0 or producing(kind) or not Care.patient(dungeon.ward,kind,now).is_empty() else pet_level(nest.pets[i]))
 	return result
 
 func expedition_action(action: String, stage: int=0, now: float=Time.get_unix_time_from_system()) -> String:
 	if not dungeon.run.is_empty() and action!="recall":
 		return "Team already away"
 	var before := dungeon.duplicate(true)
-	var old_spending := spending.duplicate()
 	match action:
 		"push","farm":
-			if recovery_left(now)>0: return "Team is recovering"
+			Care.discharge(dungeon.ward,now)
 			var members := party(now)
-			if members.max()==0: return "Hatch and feed at least one active battle pet"
+			if members.max()==0: return "No ready fighters. Check Pets and Pet Center."
 			if action=="push":
 				stage = dungeon.best+1
 			elif stage<1 or stage>dungeon.best:
@@ -1061,18 +1128,12 @@ func expedition_action(action: String, stage: int=0, now: float=Time.get_unix_ti
 		"recall":
 			if dungeon.run.is_empty(): return "Team already home"
 			Battle.finish(dungeon,"Recall",now)
-		"heal":
-			if recovery_left(now)==0: return "Already recovered"
-			if gold()<Economy.HEAL_COST: return "Not enough Gold"
-			spending.healing = spending.get("healing",0)+Economy.HEAL_COST
-			dungeon.heal_until = 0
 		_:
 			return "Unknown expedition action"
 	if save():
 		battle_event = {}
 		return ""
 	dungeon = before
-	spending = old_spending
 	return "Save failed. No changes made."
 
 func advance_dungeon(now: float) -> bool:
@@ -1094,3 +1155,65 @@ func advance_dungeon(now: float) -> bool:
 		return false
 	battle_event = event
 	return true
+
+func producing(kind: String) -> bool:
+	return nest.forge.get("worker")==kind
+
+func heal_patients(kinds: Array, now: float) -> String:
+	if not in_center: return "Visit the Pet Center"
+	if kinds.is_empty(): return "No patients"
+	var checked := []
+	for kind in kinds:
+		if kind in checked or patient(kind,now).is_empty(): return "Patient list changed"
+		checked.append(kind)
+	var cost := Economy.HEAL_PER_PET*kinds.size()
+	if gold()<cost: return "Not enough Gold"
+	var prior: Array = dungeon.ward.duplicate(true)
+	var old_spending := spending.duplicate()
+	Care.discharge(dungeon.ward,now,kinds)
+	spending.healing = spending.get("healing",0)+cost
+	if save(): return ""
+	dungeon.ward = prior
+	spending = old_spending
+	return "Save failed. No changes made."
+
+func patient(kind: String,now: float=Time.get_unix_time_from_system()) -> Dictionary:
+	return Care.patient(dungeon.ward,kind,now)
+
+func discovered(kind: String) -> bool:
+	return kind in Battle.SPECIAL and (pet_index(kind)>=0 or dungeon.shards.get(kind,0)>0)
+
+func assign_forge(kind: String,target: String,now: float=Time.get_unix_time_from_system()) -> String:
+	if not nest.forge.is_empty(): return "Slot occupied"
+	if not discovered(target): return "Find a shard in the dungeon first"
+	if Battle.slot(kind)<0 or awake_worker(kind,now)<0: return "Feed and activate a battle pet first"
+	if deployed(kind) or not patient(kind,now).is_empty(): return "Pet unavailable"
+	var prior := dungeon.ward.duplicate(true) as Array
+	Care.discharge(dungeon.ward,now)
+	nest.forge = {"worker":kind,"target":target,"since":now,"progress":0.0}
+	if save(): return ""
+	nest.forge = {}
+	dungeon.ward = prior
+	return "Save failed"
+
+func forge_work(now: float) -> float:
+	var job: Dictionary = nest.forge
+	if job.is_empty(): return 0
+	var pet: Dictionary = nest.pets[pet_index(job.worker)]
+	return job.progress+maxf(0,minf(now,dawn+pet.fed_day*DAY_SECONDS)-job.since)
+
+func advance_center(now: float, release: bool=false) -> bool:
+	var work := forge_work(now)
+	var amount := floori(work/Care.CYCLE)
+	if not release and amount==0 and (nest.pods.is_empty() or nest.pods[0].ready>now) and not dungeon.ward.any(func(p): return p.end<=now):
+		return false
+	var before := {"nest":nest.duplicate(true),"dungeon":dungeon.duplicate(true)}
+	finish_eggs(now)
+	Care.discharge(dungeon.ward,now)
+	var job: Dictionary = nest.forge
+	if amount>0:
+		dungeon.shards[job.target] = int(dungeon.shards.get(job.target,0))+amount
+		job.progress = work-amount*Care.CYCLE
+		job.since = now
+	if release: nest.forge = {}
+	return commit_fields(before)

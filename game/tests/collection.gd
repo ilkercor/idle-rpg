@@ -95,7 +95,7 @@ func run() -> void:
 		check(s.dungeon.team[Battle.slot(key)]==key,"Switch "+key)
 		check(s.unlock_special(key)!="" and s.dungeon.shards[key]==zone,"No duplicates")
 		await process_frame
-	check(s.gold()==coins and s.nest.egg==pending.egg and s.nest.ready==pending.ready and s.nest.active==pending.active,"Free and independent of Nest")
+	check(s.gold()==coins and s.nest.pods==pending.pods and s.nest.active==pending.active,"Free and independent of Nest")
 	tap(book.manage(ui).get_center())
 	check(ui.page=="bag" and ui.index==s.pet_index("crowndusk"),"Manage special")
 	await process_frame

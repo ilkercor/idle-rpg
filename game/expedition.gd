@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Economy = preload("res://economy.gd")
+const Care = preload("res://care.gd")
 const TANK := "mosshell_egg"
 const FIGHTER := "fangsy_egg"
 const HEALER := "puffina_egg"
@@ -139,7 +140,10 @@ static func finish(data: Dictionary,reason: String,now: float) -> void:
 		recovery = 300 if run.floor%10==0 else 180
 	elif fallen>0:
 		recovery = 60
-	data.heal_until = now+recovery if recovery>0 else 0
+	Care.discharge(data.ward,now)
+	for i in TEAM.size():
+		if run.levels[i]>0 and run.hp[i]==0:
+			Care.admit(data.ward,run.team[i],now,recovery)
 	data.report = {"shards":run.shards,"reason":reason,"mode":run.mode,"start":run.start,"floor":run.floor,"wins":run.wins,
 		"gold":run.gold,"elapsed":maxi(0,floori(now-run.started)),"recovery":recovery}
 	data.run = {}
@@ -171,7 +175,7 @@ static func advance(data: Dictionary,now: float) -> Dictionary:
 	return event
 
 static func fresh() -> Dictionary:
-	return {"team":TEAM.duplicate(),"shards":{},"best":0,"heal_until":0,"run":{},"report":{}}
+	return {"team":TEAM.duplicate(),"shards":{},"best":0,"ward":[],"run":{},"report":{}}
 
 static func valid_numbers(d: Dictionary,keys: Array) -> bool:
 	for key in keys:
@@ -193,7 +197,7 @@ static func valid(data: Variant) -> bool:
 		if not wallet is Dictionary or not valid_numbers(wallet,wallet.keys()): return false
 		for kind in wallet:
 			if kind not in SPECIAL: return false
-	var until = data.get("heal_until")
+	var until = data.get("heal_until",0)
 	if not (until is float or until is int) or not is_finite(until) or until<0:
 		return false
 	var report: Dictionary = data.report

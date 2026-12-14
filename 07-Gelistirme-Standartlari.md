@@ -1,6 +1,6 @@
 # Geliştirme ve üretim standartları
 
-**14 Aralık 2026 · IdleRPG v0.20.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
+**14 Aralık 2026 · IdleRPG v0.21.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
 
 ## Motor karşılaştırması · 12 Aralık 2026
 
@@ -33,6 +33,8 @@
 Ev çizimi game/art/cabin.png dosyasında tutulur. Çizim değişirse cabin.gd içindeki yatak ve paspas alanlarını, cabin.gdshader içindeki pencere ve ışık konumlarını birlikte güncelle.
 
 ### Test kaydı
+
+14 Aralık 2026 · v0.21.0. Godot headless ile 908 kontrol geçti. Revirde tekli ve toplu tedavi, ücret onayı, hasta listesinin değişmesi ve kayıt hatasında geri alma sınandı. 29 tabela kontrolü iki ekran genişliğinde konumu, dokunmayı ve uzun çevirilere uyumu doğrular. Sahanın 50 kontrolü bir ila dokuz petin paylaşımını, tribünü, dönüşümlü ve eşli çalışmayı kapsar. Antrenman sahası için minderler, hareketli seçim, görev ve sefer durumları sınandı. Eski yumurta alanında serbest yürüyüş ve dışarıdaki yuva etkileşiminin kaldırılması sınandı. Yeni merkez girişine ve taşınan antrenman sahasına erişim de doğrulandı. Merkezin 66 kontrolü arasında beşli kuluçka, sıra, Toastuft hız bonusu, iki seferden altı yaralı, çevrimdışı ilerleme, kayıt hatası ve üretim sırasında sefer kısıtı var. Kapıya yürüyüş, bağımsız oda kaydı, koridorda hareket, paspastan çıkış ve joystick ile revir erişimi de sınanır.
 
 14 Aralık 2026 · v0.20.0. Godot headless ile 730 kontrol geçti. Collection için 59 kontrol, altı yeteneği, çevrimdışı ödülleri, takım değişimini, kilit açmayı, önceki kayıtları ve kayıt hatasında geri almayı kapsar. Grafik penceresinde ve mobil cihazda görsel kontrol bekliyor.
 
@@ -98,6 +100,8 @@ Godot editörü projeyi içe aktardı. Grafik motoru Mac’te başlatıldı. Son
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/shop.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/nest.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/pet.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/yard.gd
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/signs.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/home.gd
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path game --script res://tests/quests.gd
 ```

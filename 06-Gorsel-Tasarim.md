@@ -28,11 +28,15 @@ Oyuncu telefonu dik tutarken çevrimdışı kazancını alabilir, yemliği doldu
 
 **Solda ev ve han.** İki kapılı öneride aynı çatının altında küçük bir ev bölümü ve yüksek tavanlı bir salon var. Evin çiçekli, tek kanatlı kapısı tarhlara bakıyor. Penceresi aydınlık. Yol tarafındaki geniş çift kanatlı han kapısı tahtalarla kapatılmış. Üstündeki ay tabelası eğri duruyor. İki girişin arasına bir pencere genişliğinde boşluk bırakalım. Her kapıya ayrı patika ulaşsın.
 
-**Ortada avlu.** Evden çıkınca dört küçük tarh, kuyu ve kuluçka yuvası görünür. Sulama görevi atanırsa Dewbun burada su damlalarını toprağa silkeler. Alt köşelerde kontrol düğmelerinin altında kalabilecek alanlara çimen ve küçük taşlar yerleştirelim.
+**Bina tabelaları.** INN, PET CENTER, SHOP ve DUNGEON aynı yazısız ahşap levhayı kullanır. game/art/roof_sign.png içindeki altın kenarlar ve ayaklar sabit kalırken levhanın ortası bina genişliğine uyarlanır. game/map_signs.gd metinleri Godot üzerinden çevirir. Tabelalar ayaklarının ortası sabit tutularak %80 ölçekte çizilir. Pet Center levhası 168 dünya pikseli genişliğindedir. Tabelaya dokunmak da binanın etkileşimini başlatır.
 
-**Üst tarafta yarım saha, sağda açık zindan (K09).** Sahanın bitmemiş çitleri, istiflenmiş keresteleri ve koşu engelinin boş iki dikmesi uzaktan seçilsin. Mağaranın iki feneri ilk karede yansın. Avludan mağaraya uzanan patikada inşaat malzemesi veya kilit olmasın.
+**Pet Center.** Hanın sağında küçük bir boşluktan sonra turkuaz çatılı, altın pati armalı bina bulunur. Antrenman sahası çiftliğin sağ altındadır. İçeri girildiğinde ayrı bir oda açılır. Solda kuluçka ve sepet, üst ortada shard üretimi, sağda revir yer alır. Alt ortadaki pati desenli paspas çıkıştır. Oda ve dış cephe için sırasıyla game/art/clinic_room.png ve game/art/clinic.png kullanılır.
 
-**İlerlemeyi aynı kadrajda gösterelim.** Örnek akışta ilk seferden sonra kiriş takılır ve sahadaki malzemeler kalkar. Üçüncü kattaki yol bekçisi geçildiğinde hanın tahtaları sökülür, tabela düzelir, salonun ışıkları yanar. İlk gezgin büyük kapıya yürür. Evin ışığı ve çiçekli kapısı baştan beri aynı kalır.
+**Ortada avlu.** Evden çıkınca dört küçük tarh ve kuyu görünür. Tarhların sağındaki çimenlik boş kalır. Sulama görevi atanırsa Dewbun burada su damlalarını toprağa silkeler. Alt köşelerde kontrol düğmelerinin altında kalabilecek alanlara çimen ve küçük taşlar yerleştirelim.
+
+**Sağ altta antrenman sahası, sağ üstte açık zindan (K09).** Saha bağımsız game/art/training_yard.png görselini kullanır. Üç turkuaz minder arka çit boyunca dizilir. Pati armasının iki yanındaki ahşap tribüne üçer pet oturur. Öndeki kumlukta en fazla üç pet çalışır. Mağaranın iki feneri ilk karede yansın. Avludan mağaraya uzanan patikada inşaat malzemesi veya kilit olmasın.
+
+**İlerlemeyi aynı kadrajda gösterelim.** Takım ön kapıdan ayrılır ve zindana yürür. Üçüncü kattaki yol bekçisi geçildiğinde hanın tahtaları sökülür, tabela düzelir, salonun ışıkları yanar. İlk gezgin büyük kapıya yürür. Evin ışığı ve çiçekli kapısı baştan beri aynı kalır.
 
 ## Çiftlik kamerası için ilk tercih · Klasik 2D
 
