@@ -431,6 +431,7 @@ func _load_data(data: Dictionary) -> bool:
 	nest = data.nest.duplicate(true)
 	nest.active = int(nest.active)
 	for pet in nest.pets:
+		pet.working = true
 		if not pet.get("custom_name",false) and pet.name==OLD_DEFAULT_NAMES.get(pet.kind,""):
 			pet.name = SPECIES[pet.kind]
 		pet.erase("grown")
@@ -720,12 +721,6 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 				return "Not enough Gold"
 			spending.pet_training = spending.get("pet_training",0)+cost
 			pet.training += 1
-		"rename":
-			var clean := value.strip_edges()
-			if pet.is_empty() or clean.is_empty() or clean.length()>14:
-				return "Use a name with 1–14 characters"
-			pet.name = clean
-			pet.custom_name = true
 		_:
 			return "Unknown action"
 	retime_egg(now,old_heat)
@@ -892,7 +887,7 @@ func pet_action(index: int, action: String, item: String="", now: float=Time.get
 		return false
 	var pet: Dictionary = nest.pets[index]
 	if deployed(pet.kind) or producing(pet.kind): return false
-	if pet.kind not in JOBS or action not in ["toggle","give","take"]:
+	if pet.kind not in JOBS or action not in ["give","take"]:
 		return false
 	if action=="take" and (pet.kind==DONKEY or pet.kind in TRADERS or not can_store(pet.kind,item)):
 		return false
@@ -902,10 +897,6 @@ func pet_action(index: int, action: String, item: String="", now: float=Time.get
 		return false
 	var before := field_snapshot()
 	match action:
-		"toggle":
-			var old_heat := nest_heat(now)
-			pet.working = not pet.working
-			retime_egg(now,old_heat)
 		"give":
 			remove_stock(item)
 			pet.bag[item] = pet.bag.get(item,0)+1

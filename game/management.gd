@@ -19,7 +19,6 @@ var index := -1
 var search := LineEdit.new()
 var offset := 0
 var notice := ""
-var rename := LineEdit.new()
 var confirming := ""
 var settings_open := false
 var heart_until := 0.0
@@ -32,18 +31,11 @@ func setup(owner) -> void:
 	search.add_theme_font_size_override("font_size",21)
 	search.text_changed.connect(func(_value): offset = 0)
 	hud.add_child(search)
-	rename.hide()
-	rename.max_length = 14
-	rename.add_theme_font_size_override("font_size",20)
-	rename.text_submitted.connect(func(_text): save_name())
-	hud.add_child(rename)
 
 func layout() -> void:
 	var r := rect(370,87,568,54)
 	search.position = r.position
 	search.size = r.size
-	rename.position = rect(177,14,286,52).position
-	rename.size = Vector2(286,52)
 
 func rect(x: int,y: int,w: int,h: int) -> Rect2:
 	return hud.nest_rect(x,y,w,h)
@@ -68,7 +60,6 @@ func draw_button() -> void:
 func open(target: String, pet_index: int=-1) -> void:
 	state = hud.inventory
 	confirming = ""
-	rename.hide()
 	settings_open = pet_index>=0 and state.nest.pets[pet_index].kind in Progress.TRADERS
 	page = target
 	heart_until = 0.0
@@ -89,7 +80,6 @@ func open(target: String, pet_index: int=-1) -> void:
 func close() -> void:
 	page = ""
 	index = -1
-	rename.hide()
 	search.hide()
 	hud.get_parent().get_parent().set_physics_process(true)
 	hud.queue_redraw()
@@ -123,12 +113,6 @@ func card_kind(j: int) -> String:
 func feed_all_button() -> Rect2:
 	return rect(456,13,420,60)
 
-func name_button() -> Rect2:
-	return rect(480,14,142,52)
-
-func pause_button() -> Rect2:
-	return rect(172,14,140,52)
-
 func train_button() -> Rect2:
 	return rect(635,14,240,52)
 
@@ -155,23 +139,12 @@ func feed() -> void:
 		notice = state.reward_notice() if state.new_reward>0 else "Fed for today!"
 		hud.traded.emit()
 
-func save_name() -> void:
-	notice = state.nest_action("rename",rename.text,Time.get_unix_time_from_system(),index)
-	if notice=="":
-		rename.hide()
-
 func detail_press(pos: Vector2) -> bool:
 	var pet: Dictionary = state.nest.pets[index]
-	if rename.visible:
-		if name_button().has_point(pos):
-			save_name()
-		elif not rename.get_rect().has_point(pos):
-			rename.hide()
-		return true
 	if feed_button().has_point(pos):
 		feed()
 		return true
-	if state.deployed(pet.kind) and (train_button().has_point(pos) or pause_button().has_point(pos)):
+	if state.deployed(pet.kind) and train_button().has_point(pos):
 		notice = "Recall the team first"
 		return true
 	if train_button().has_point(pos) and state.training_cost(pet)>0:
@@ -189,18 +162,7 @@ func detail_press(pos: Vector2) -> bool:
 		return true
 	confirming = ""
 	notice = ""
-	if name_button().has_point(pos):
-		rename.text = pet.name
-		rename.show()
-		rename.grab_focus()
-		rename.select_all()
-	elif pause_button().has_point(pos) and state.producing(pet.kind):
-		notice = "Release from the forge first"
-	elif pause_button().has_point(pos):
-		change(index,"toggle")
-	elif Battle.slot(pet.kind)>=0 and rect(320,14,150,52).has_point(pos):
-		open("dungeon")
-	elif pet.kind in Progress.TRADERS and rect(320,14,150,52).has_point(pos):
+	if pet.kind in Progress.TRADERS and rect(320,14,150,52).has_point(pos):
 		settings_open = not settings_open
 		search.visible = not settings_open
 	elif rect(36,426,101,64).has_point(pos):
@@ -319,13 +281,6 @@ func draw() -> void:
 		hud.label("Global Inventory",top+Vector2(484,40),28,hud.GOLD)
 	else:
 		var current: Dictionary = state.nest.pets[index]
-		hud.shop_choice(name_button(),"Save" if rename.visible else "Rename",rename.visible)
-		if not rename.visible:
-			hud.shop_choice(pause_button(),"Active" if current.working else "Paused",current.working)
-			if Battle.slot(current.kind)>=0:
-				hud.shop_choice(rect(320,14,150,52),"Dungeon",false)
-			if current.kind in Progress.TRADERS:
-				hud.shop_choice(rect(320,14,150,52),"Inventory" if settings_open else "Settings",false)
 		var price := state.training_cost(current)
 		var caption := "Max level" if price==0 else ("Confirm" if confirming=="upgrade" else "Upgrade")+"  ·  %d G" % price
 		hud.shop_choice(train_button(),caption,price>0 and state.gold()>=price)
@@ -466,10 +421,7 @@ func job_status(pet: Dictionary) -> String:
 	if state.deployed(pet.kind): return "On expedition"
 	if not state.patient(pet.kind).is_empty(): return "Recovering"
 	if state.producing(pet.kind): return "Shard forge" if state.fed(pet) else "Forge · Hungry"
-	if not state.fed(pet):
-		return "Hungry" if pet.working else "Paused · Hungry"
-	if not pet.working:
-		return "Paused"
+	if not state.fed(pet): return "Hungry"
 	if Battle.slot(pet.kind)>=0: return "Ready"
 	match pet.kind:
 		Progress.ELEPHANT:

@@ -79,7 +79,6 @@ func run() -> void:
 	s.nest_action("feed_all")
 	tap(h.close_button().get_center())
 	tap(ui.button().get_center())
-	s.pet_action(2,"toggle")
 	tap(ui.job_card(5).get_center())
 	check(ui.editing(R) and not ui.search.visible,"Tallywhisk settings")
 	await process_frame
@@ -108,9 +107,7 @@ func run() -> void:
 	s.advance_market(R,LEG/2)
 	var at: Vector2 = f.stations.market_point(s.nest.pets[0])
 	check(f.stations.pet_at(at-Vector2(0,24))==0,"Tap traveling Tallywhisk")
-	s.pet_action(0,"toggle")
-	check(not s.advance_market(R,LEG) and s.nest.pets[0].travel==0.5,"Unassign freezes cargo")
-	s.pet_action(0,"toggle")
+	check(s.advance_market(R,LEG) and s.nest.pets[0].travel==0.0,"Tallywhisk remains active")
 	var saved := Progress.new(path)
 	saved.restore()
 	check(saved.nest.pets.size()==3 and saved.nest.pets[0].bag.sunroot==5,"Restore cart")
@@ -122,7 +119,6 @@ func run() -> void:
 	f._process(LEG)
 	check(f.stations.sale_time>0,"Coin effect")
 	check(not s.advance_market(N,LEG),"Requires working Pippo")
-	s.pet_action(2,"toggle")
 	check(s.configure_trade(N,"reserve",231),"Gold reserve")
 	check(not s.configure_trade(N,"seed",Progress.FOOD),"Reject nonseed")
 	s.path=path+"/bad"

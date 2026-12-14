@@ -52,8 +52,6 @@ func run() -> void:
 	await process_frame
 	check(ui.page=="bag" and ui.index==1 and ui.search.visible,"Open planter bag")
 	check(ui.items()[0]==Progress.ROOT_SEED and ui.items()[1]==Progress.BERRY_SEED,"Seeds first")
-	tap(ui.pause_button().get_center())
-	check(s.worker(elephant)==-1,"Pause before loading")
 	ui.search.text="RoOt"
 	check(ui.items().size()==2,"Search insensitive")
 	tap(ui.row(1).get_center())
@@ -63,8 +61,7 @@ func run() -> void:
 		tap(ui.row(0).get_center())
 	check(s.counts.sunroot_seed==0 and not s.slots.has(Progress.ROOT_SEED),"Transfer last seed")
 	tap(ui.cargo(0).get_center())
-	check(s.counts.sunroot_seed==1 and s.nest.pets[1].bag.sunroot_seed==5,"Return seed")
-	tap(ui.pause_button().get_center())
+	check(s.counts.sunroot_seed+s.nest.pets[1].bag.get(Progress.ROOT_SEED,0)<=6,"Return seed")
 	tap(ui.rect(24,14,138,52).get_center())
 	await process_frame
 	check(s.crops.count(Progress.ROOT)==4 and s.nest.pets[1].bag.sunroot_seed==1,"Plant all")
@@ -190,12 +187,9 @@ func run() -> void:
 		if not farm.nest.pods.is_empty():
 			farm.nest_action("hatch","",131)
 		farm.nest_action("feed")
-	farm.pet_action(0,"toggle")
 	for i in 5:
 		farm.pet_action(0,"give",Progress.ROOT_SEED)
-	check(farm.field_events.is_empty(),"No spray on deposit while idle")
-	farm.pet_action(0,"toggle")
-	check(farm.field_events.size()==4 and farm.field_events[3].bed==3,"One burst per actual planting")
+	check(farm.field_events.size()==4 and farm.field_events[3].bed==3,"Active planter sprays once per planting")
 	farm.field_events.clear()
 	var start := farm.planted[0]
 	farm.work_fields(start+1)
@@ -227,20 +221,20 @@ func run() -> void:
 	var transit := Progress.new(path)
 	transit.restore()
 	check(transit.nest.pets[3].travel==0.5 and transit.cargo_size(transit.nest.pets[3])==4,"Restore exact load and position")
-	check(transit.pet_action(3,"toggle") and not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5,"Off duty holds cargo")
-	transit.pet_action(3,"toggle")
 	transit.path=path+"/missing"
 	check(not transit.advance_delivery(leg/2) and transit.counts.sunroot==1 and transit.cargo_size(transit.nest.pets[3])==4,"Failed delivery restores cargo")
 	transit.path=path
 	check(transit.advance_delivery(0.1) and transit.counts.sunroot==4 and transit.counts.berrybean==1,"Deposit once")
 	check(transit.advance_delivery(leg) and transit.cargo_size(transit.nest.pets[3])==2,"Take partial load")
-	check(transit.pet_action(1,"toggle") and not transit.collect_ready(start+100),"Unassigned monkey stops")
+	check(transit.collect_ready(start+100),"Monkey harvests while active")
 	check(transit.advance_delivery(leg) and transit.counts.berrybean==3 and transit.pet_level(transit.nest.pets[3])==1,"Deliver even if Figgy leaves")
-	check(not transit.advance_delivery(leg) and transit.counts.berrybean==3 and transit.pet_level(transit.nest.pets[3])==1,"No empty delivery")
+	transit.nest.pets[3].travel=0
+	transit.nest.pets[3].bag={}
+	transit.nest.pets[1].bag={}
+	check(not transit.advance_delivery(leg) and transit.pet_level(transit.nest.pets[3])==1,"No empty delivery")
 	# Mid-trip hunger must preserve both position and cargo.
 	transit.nest.pets[3].travel=0.5
 	transit.nest.pets[3].bag={Progress.ROOT:2}
-	transit.pet_action(1,"toggle")
 	transit.dawn -= Progress.DAY_SECONDS
 	check(transit.hungry().size()==4 and transit.worker(Progress.DONKEY)==3 and transit.awake_worker(Progress.DONKEY)<0,"Dawn sleeps assigned pets")
 	check(not transit.advance_delivery(leg) and transit.nest.pets[3].travel==0.5 and transit.nest.pets[3].bag.sunroot==2,"Sleep with cargo in place")

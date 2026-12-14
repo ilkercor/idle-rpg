@@ -49,12 +49,6 @@ func run() -> void:
 	var ui = h.management
 	tap(h.pets_link().get_center())
 	tap(ui.job_card(0).get_center())
-	tap(ui.name_button().get_center())
-	check(ui.rename.visible,"Name editor")
-	ui.rename.text="  Drop  "
-	tap(ui.name_button().get_center())
-	check(s.companion().name=="Drop" and not ui.rename.visible,"Rename")
-	check(s.nest_action("rename","  ")!="" and s.companion().name=="Drop","No empty name")
 	tap(ui.feed_button().get_center())
 	check(not s.fed(s.companion()) and s.watering_percent()==Economy.water_percent(s.levels[Progress.CAN],0),"Needs food")
 	s.trade(Progress.FOOD,2)
@@ -94,13 +88,13 @@ func run() -> void:
 	f.free()
 	var r := Progress.new(path)
 	r.restore(301)
-	check(r.pending_egg(cub) and r.companion().name=="Drop" and r.companion().fed_day>0,"Persist nest")
+	check(r.pending_egg(cub) and r.companion().name==Progress.SPECIES[r.companion().kind] and r.companion().fed_day>0,"Persist nest")
 	check(r.hatch_left(330)==0 and r.nest_action("hatch","",330)=="","Offline hatch")
 	check(r.nest_action("hatch","",331)!="" and r.nest.pets.size()==2,"Only one cub")
 	check(r.companion().kind==cub and r.watering_percent()==10,"Browsing keeps feeding bonus")
 	check(r.nest_action("feed")=="" and r.incubation_time()==24,"All species use food")
 	check(r.nest_action("start",cub,400)!="" and r.gold()==41,"No repeat purchases")
-	check(r.nest.pets[0].name=="Drop","Retain name after another hatch")
+	check(r.nest.pets[0].name==Progress.SPECIES[r.nest.pets[0].kind],"Retain species name after another hatch")
 	r.nest.active=0
 	check(r.nest_action("upgrade")=="" and r.gold()==21 and r.watering_percent()==12 and r.pet_level(r.companion())==2,"Paid training")
 	check(r.nest_action("upgrade")!="" and r.gold()==21 and r.companion().training==1,"No overdraft")
@@ -180,9 +174,6 @@ func run() -> void:
 	heat.nest_action("start",bun,1000)
 	heat.nest_action("feed","",1010)
 	check(heat.hatch_left(1010)==16,"Waking boosts remaining work only")
-	heat.pet_action(0,"toggle","",1014)
-	check(heat.hatch_left(1014)==15,"Unassign retains four heated seconds")
-	heat.pet_action(0,"toggle","",1014)
 	check(heat.hatch_left(1014)==12,"Reassign cannot stack bonuses")
 	var resume := Progress.new(path)
 	resume.restore(1025)
@@ -196,7 +187,7 @@ func run() -> void:
 	check(resume.nest_heat(1720)==30 and is_equal_approx(resume.nest.pods[0].ready,1720+20.0/1.3),"Training affects current incubation")
 	var due := float(resume.nest.pods[0].ready)
 	resume.path=path+"/missing"
-	check(not resume.pet_action(0,"toggle","",1721) and resume.nest.pods[0].ready==due and resume.worker(cub)==0,"Rollback ETA and assignment")
+	check(resume.nest.pods[0].ready==due and resume.worker(cub)==0,"Active Toastuft assignment")
 	resume.path=path
 	resume.indoors=true
 	check(resume.sleep_to_dawn(1722) and resume.hatch_left(1722)==0 and resume.nest_heat(1722)==0,"Sleep skips time and stops heat")

@@ -19,7 +19,7 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Süresi dolan yumurtala
 2. **Egg shop** ekranında bir temel türü seçip Gold tutarını onayla. Her tür bir kez açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra kendiliğinden açılır.
 3. Pet yumurtadan çıkınca görev yerine gider. **Pets → Feed All** her aç pete bir mama verir. Eksik mama varsa kaç adet alınacağını ve toplam bedeli gösterir. Onaylayınca yalnızca eksik miktar tanesi 2 Gold’dan alınır. Tüm petler yetişkin çıkar. Mama onları o gün çalışmaları veya sefere çıkmaları için uyandırır.
 4. Saat 06.00’da yeni oyun günü başlayınca tüm petler acıkır. Bir gün 12 gerçek dakikadır. Yatakta uyursan sabaha geçilir. Petler görev yerlerinde yan yatar, nefes alır ve üzerlerinde Zzz görünür. Besleyince görevleri, çantaları ve taşımadaki konumları korunarak devam ederler.
-5. **Pets** ekranında petin kartına dokun. **Rename** ile isim ver. Çiftlik petlerinin **Upgrade** düğmesi önce yeni etkiyi gösterir. Onaylayınca Gold harcanır. Dört kademenin fiyatı 20, 40, 60 ve 80 Gold’dur. Çiftlik petleri 1. seviyede başlar ve yalnızca Gold ile 5. seviyeye kadar yükselir.
+5. **Pets** ekranında petin kartına dokun. Çiftlik petlerinin **Upgrade** düğmesi önce yeni etkiyi gösterir. Onaylayınca Gold harcanır. Dört kademenin fiyatı 20, 40, 60 ve 80 Gold’dur. Çiftlik petleri 1. seviyede başlar ve yalnızca Gold ile 5. seviyeye kadar yükselir.
 
 | Pet | Açma bedeli | Her yükseltmenin etkisi |
 | --- | ---: | --- |
@@ -102,7 +102,7 @@ Sandığın solundaki patika kütüğün sağından dolaşıp pazar tezgâhına 
 
 ![Dewbun, Pippo dinlenirken ve ekerken, Figgy](docs/farm-pets.png)
 
-1. Sol üstten veya P ile **Pets** ekranını aç. Kırmızı rozet aç pet sayısını gösterir. Kilitli temel pet kartına dokununca Egg shop açılır. Pet detayındaki **Active / Paused** düğmesi işi durdurur ve yeniden başlatır.
+1. Sol üstten veya P ile **Pets** ekranını aç. Kırmızı rozet aç pet sayısını gösterir. Kilitli temel pet kartına dokununca Egg shop açılır. Petler beslendikten sonra işlerine otomatik olarak devam eder.
 2. Menüde portreye veya tarladaki pete dokun. Sağda ortak stok, solda petin çantası görünür. Pippo için tohumlar önce listelenir. Sağdan bir tohuma dokunarak bir adet ver, soldan dokunarak geri al. Dewbun malzeme istemez. Pet ve Feed düğmeleri de burada.
 3. Pippo boş tarhları çantasındaki tohumlarla eker. Yalnızca ekim anında hortumundan tohum püskürtür. Figgy görevdeyse olgun ürünleri kendi çantasında biriktirir. Çantasındaki ürüne dokunarak bir adet alabilirsin. Görevde değilse kendin hasat edebilirsin. Tohum kaldıysa toprağı hazırlayıp yeniden eker. Dewbun elle veya otomatik ekilmiş her büyüyen ürünü bir kez sular.
 4. Miso görevdeyken Figgy’nin çantasında ürün varsa sandıktan yola çıkar. İlk seviyede en fazla dört ürünü heybesine alıp sandığa taşır. Ürünler teslim edilince satılabilir. Duraklatılınca heybesini korur ve yeniden açıldığında devam eder.

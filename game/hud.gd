@@ -173,7 +173,7 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and event.keycode==KEY_ESCAPE:
 				management.close()
 				get_viewport().set_input_as_handled()
-			elif not management.search.has_focus() and not management.rename.has_focus():
+			elif not management.search.has_focus():
 				get_viewport().set_input_as_handled()
 			return
 		if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT):
