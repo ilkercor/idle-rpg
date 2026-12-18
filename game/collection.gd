@@ -8,17 +8,24 @@ const CARD := Color("40334e")
 const EDGE := Color("80657e")
 const MUTED := Color("e0c8bf")
 const GEM := ["..#..",".#W#.","#WLL#","#LLM#",".#M#.","..#.."]
+var support := false
 var selected := 3
+var reward := ""
 var revealed := -1.0
 var message := ""
 
 func enter(s: Progress) -> void:
 	revealed = -1
 	message = ""
+	reward = ""
+	support = s.dungeon.shards.get(Progress.MEDIC,0)>=Battle.COST
 	for kind in Battle.SPECIAL:
 		if s.pet_index(kind)<0 and s.dungeon.shards.get(kind,0)>=Battle.COST:
 			selected = ORDER.find(kind)
 			return
+
+func tab(ui,is_support: bool) -> Rect2:
+	return ui.rect(430 if is_support else 190,15,222,52)
 
 func card(ui,i: int) -> Rect2:
 	return ui.rect(23+185*(i%3),86+145*floori(i/3.0),175,136)
@@ -31,7 +38,7 @@ func manage(ui) -> Rect2:
 
 func press(ui,pos: Vector2) -> void:
 	var s: Progress = ui.state
-	var kind: String = ORDER[selected]
+	var kind: String = Progress.MEDIC if support else ORDER[selected]
 	var idx := s.pet_index(kind)
 	if revealed>=0:
 		if ui.hud.nest_time-revealed>1.1:
@@ -43,8 +50,17 @@ func press(ui,pos: Vector2) -> void:
 	if ui.rect(702,15,171,52).has_point(pos):
 		ui.open("dungeon")
 		return
+	for side in [false,true]:
+		if tab(ui,side).has_point(pos):
+			support = side
+			message = ""
+			return
+	if support and idx>=0:
+		if action(ui).has_point(pos):
+			ui.open("bag",idx)
+		return
 	for i in ORDER.size():
-		if card(ui,i).has_point(pos):
+		if not support and card(ui,i).has_point(pos):
 			selected = i
 			message = ""
 			return
@@ -62,7 +78,9 @@ func press(ui,pos: Vector2) -> void:
 		return
 	elif s.dungeon.shards.get(kind,0)>=Battle.COST:
 		message = s.unlock_special(kind)
-		if message=="": revealed = ui.hud.nest_time
+		if message=="":
+			revealed = ui.hud.nest_time
+			reward = s.reward_notice() if s.new_reward>0 else ""
 	ui.hud.traded.emit()
 
 func gem(h,kind: String,center: Vector2,px: float,lit: bool) -> void:
@@ -74,13 +92,17 @@ func draw(ui) -> void:
 	var h = ui.hud
 	var s: Progress = ui.state
 	var top: Vector2 = h.gear_area().position
-	var kind: String = ORDER[selected]
+	var kind: String = Progress.MEDIC if support else ORDER[selected]
 	if revealed>=0:
 		celebrate(h,kind,top+Vector2(484,260),h.nest_time-revealed)
 		return
 	h.shop_choice(ui.rect(24,15,138,52),"Pets",false)
-	h.label("Battle Collection",top+Vector2(376,41),27,h.GOLD)
+	h.shop_choice(tab(ui,false),"Battle Pets",not support)
+	h.shop_choice(tab(ui,true),"Support Pets",support)
 	h.shop_choice(ui.rect(702,15,171,52),"Dungeon",false)
+	if support:
+		draw_support(ui,top)
+		return
 	for i in ORDER.size():
 		var key: String = ORDER[i]
 		var box := card(ui,i)
@@ -135,6 +157,37 @@ func draw(ui) -> void:
 		h.panel(action(ui),h.DARK,EDGE)
 		h.label(caption,action(ui).get_center(),20,MUTED)
 
+func draw_support(ui,top: Vector2) -> void:
+	var h = ui.hud
+	var s: Progress = ui.state
+	var level := s.medic_level()
+	var count := int(s.dungeon.shards.get(Progress.MEDIC,0))
+	var ready := count>=Battle.COST
+	h.panel(ui.rect(25,88,391,421),CARD,h.GREEN if ready else h.GOLD)
+	h.label("Mendingpaw",top+Vector2(220,136),28,h.GOLD)
+	h.label("Infirmary  ·  Support",top+Vector2(220,173),19,MUTED)
+	h.draw_circle(top+Vector2(220,292),97,Color("302339"))
+	Pet.medic(h,top+Vector2(220,357),6,h.nest_time)
+	for j in Battle.COST:
+		gem(h,Progress.MEDIC,top+Vector2(220+(j-2.5)*48,425),5,level>0 or j<count)
+	h.label("Owned  ·  Lv. %d" % level if level>0 else "%d / 6 shards" % count,top+Vector2(220,470),21,h.GREEN if ready or level>0 else MUTED)
+	var c := top+Vector2(686,0)
+	h.label("Shorter recovery for every pet",c+Vector2(0,144),23,h.GOLD)
+	h.label("Feed Mendingpaw daily to shorten treatment.",c+Vector2(0,190),18)
+	h.label("Lv. 1   −10%     ·     Lv. 5   −50%",c+Vector2(0,227),21,h.GREEN)
+	h.panel(ui.rect(445,271,482,137),CARD,EDGE)
+	if level>0:
+		h.label("On duty" if s.awake_worker(Progress.MEDIC)>=0 else "Hungry",c+Vector2(0,310),22,h.GOLD)
+		h.label("Feed and upgrade in pet details.",c+Vector2(0,360),18)
+	elif ready:
+		h.label("6 matching shards collected!",c+Vector2(0,310),21,h.GREEN)
+		h.label("Combine them to unlock Mendingpaw.",c+Vector2(0,360),18)
+	else:
+		h.label("Complete Into the Depths",c+Vector2(0,310),21,h.GOLD)
+		h.label("Return from your first dungeon expedition.",c+Vector2(0,360),18)
+	h.shop_choice(action(ui),"Manage pet" if level>0 else ("Unlock" if ready else "Locked"),level>0 or ready)
+	if message!="": h.label(message,top+Vector2(510,77),16,Color("ff9785"))
+
 func celebrate(h,kind: String,c: Vector2,t: float) -> void:
 	var ink := Pet.special_ink(kind)
 	var hue := Color(ink.L)
@@ -151,8 +204,11 @@ func celebrate(h,kind: String,c: Vector2,t: float) -> void:
 		h.draw_line(pos,pos+dir*(3+22*(1-burst)),Color(hue,1-burst*0.8),3)
 	h.draw_circle(c,94,Color(hue,0.16))
 	h.draw_arc(c,97,0,TAU,80,hue,3)
-	Pet.battle_pet(h,kind,c+Vector2(0,64-sin(burst*PI)*18),6,h.nest_time)
-	h.label("New battle pet!",c-Vector2(0,166),29,h.GOLD)
+	var feet := c+Vector2(0,64-sin(burst*PI)*18)
+	if support: Pet.medic(h,feet,6,h.nest_time)
+	else: Pet.battle_pet(h,kind,feet,6,h.nest_time)
+	h.label("New support pet!" if support else "New battle pet!",c-Vector2(0,166),29,h.GOLD)
 	h.label(Progress.SPECIES[kind],c+Vector2(0,154),31,h.CREAM)
-	h.label("Feed your pet and choose it for your team.",c+Vector2(0,191),18,MUTED)
+	if reward!="": h.label(reward,c-Vector2(0,208),20,h.GREEN)
+	h.label("Feed Mendingpaw to shorten recovery." if support else "Feed your pet and choose it for your team.",c+Vector2(0,191),18,MUTED)
 	if t>1.1: h.label("Tap to continue",c+Vector2(0,233),17,h.GOLD)

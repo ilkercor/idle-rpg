@@ -49,12 +49,14 @@ func run() -> void:
 			f.frame_camera()
 			var face: Rect2 = f.get_canvas_transform()*Signs.face(key)
 			var clear := Rect2(Vector2.ZERO,f.get_viewport_rect().size).encloses(face)
-			for panel in [f.hud.switch_area(),f.hud.wallet(),f.hud.shop_button(),f.hud.message_area(),f.hud.task_header(),f.hud.clock_area(),f.hud.management.button()]:
+			for panel in [f.hud.switch_area(),f.hud.wallet(),f.hud.management.build_button(),f.hud.message_area(),f.hud.task_header(),f.hud.clock_area(),f.hud.management.button()]:
 				if face.intersects(panel): clear=false
 			check(clear,"Unobstructed %s at %s"%[key,size])
 			f.walk_to(face.get_center())
 			match key:
-				Signs.INN: check(f.destination_text.begins_with("Inn closed"),"Inn route")
+				Signs.FARM: check(f.hud.management.page=="farm","Open farm upgrades")
+				Signs.INN_UPGRADE: check(f.hud.management.page=="inn" and f.route.is_empty(),"Open inn upgrades directly")
+				Signs.INN: check(f.destination_text=="inn","Inn route")
 				Signs.CENTER: check(f.destination_text=="clinic","Center route")
 				Signs.DUNGEON: check(f.hud.management.page=="dungeon","Open Dungeon")
 				Signs.SHOP: check(f.hud.shop_open,"Open Shop")

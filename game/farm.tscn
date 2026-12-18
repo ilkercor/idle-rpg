@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://farm.gd" id="1_farm"]
 [ext_resource type="Texture2D" path="res://art/meadow.png" id="2_bg"]
@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://farm_landmarks.gd" id="6_landmarks"]
 
 [ext_resource type="Script" path="res://map_signs.gd" id="7_signs"]
+
+[ext_resource type="Script" path="res://street_lamps.gd" id="8_lamps"]
 
 [node name="Farm" type="Node2D"]
 script = ExtResource("1_farm")
@@ -37,7 +39,11 @@ script = ExtResource("5_path")
 [node name="Landmarks" type="Node2D" parent="Meadow"]
 script = ExtResource("6_landmarks")
 
+[node name="StreetLamps" type="Node2D" parent="Meadow"]
+script = ExtResource("8_lamps")
+
 [node name="Signs" type="Node2D" parent="Meadow"]
+z_index = 1
 script = ExtResource("7_signs")
 
 [node name="Ranger" type="Sprite2D" parent="."]

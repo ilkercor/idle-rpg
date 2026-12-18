@@ -7,18 +7,18 @@
 | Tür | Açma bedeli | Görev ve bonus |
 | --- | --- | --- |
 | Dewbun | 30 Gold | Sulamaya 5 yüzde puan ekler. |
-| Toastuft | 25 Gold | Incubation görevinde kuluçkayı %25 hızlandırır. |
+| Toastuft | 25 Gold | 06.00’da mama alıp aç petleri besler. Açken de uyanıktır. |
 | Pippo | 35 Gold | Çantasındaki tohumlarla ekim yapar. |
 | Figgy | 50 Gold | Olgun ürünü kendi çantasında tutar. |
 | Miso | 60 Gold | Figgy’den tek seferde en fazla dört ürün alıp ev önündeki sandığa taşır. |
 | Tallywhisk | 100 Gold | Sandıktaki fazla ürünleri el arabasıyla tezgâha götürür ve satar. |
 | Nibby | 150 Gold | Seçilen tohumu stoktan ve mağazadan Pippo’ya taşır. |
 
-**Pets** ekranında on tür birlikte görünür. Yedi çiftlik peti ilk öğününden sonra kendiliğinden çalışır. Üç savaş petini Dungeon ekranından sefere gönderirsin. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy çalışmıyorsa oyuncu hasat eder. Çalışıyorsa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Çalışma durumu, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Duraklatmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
+**Pets** ekranında on tür birlikte görünür. Toastuft açken de çalışır. Diğer çiftlik petleri ilk öğününden sonra kendiliğinden çalışır. Üç savaş petini Dungeon ekranından sefere gönderirsin. Dewbun tüm büyüyen tarhları sular. Pippo yalnızca çantasındaki tohumları eker, önce Sunroot kullanır. Figgy çalışmıyorsa oyuncu hasat eder. Çalışıyorsa olgun ürünler otomatik toplanır ve Pippo varsa boşalan tarhı yeniden ekebilir. Çalışma durumu, ad, büyüme, çanta ve yükseltmeler her pet için ayrı kaydedilir. Duraklatmak kalan tohumları silmez. Seviye yalnızca Gold harcanarak yükselir. Her yükseltme bir seviye ve türe özel katkı verir.
 
 **Delivery** için Miso aktifken sandıkta bekler. Figgy ürün topladığında yola çıkar. Tek yön dört saniyedir. Heybe dolmasa da ürünü teslim eder. Figgy duraklatılsa bile yüklü Miso teslimatı tamamlar. Oyuncu Figgy’nin çantasından elle de ürün alabilir.
 
-Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da petler uyur. Feed bir Pet Food harcar ve peti uyandırır. Feed All yalnızca aç petleri besler. Eksik mama onayla satın alınabilir. Duraklatılan petin iş bonusu da durur.
+Portreye veya görev başındaki pete dokununca aramalı ortak envanter açılır. Uygun eşya türleri başa gelir. Pet düğmesi kalp gösterir. Her sabah 06.00’da Toastuft dışındaki petler beslenene kadar uyur. Feed bir Pet Food harcar ve peti uyandırır. Feed All yalnızca aç petleri besler. Eksik mama onayla satın alınabilir. Duraklatılan petin iş bonusu da durur.
 
 ## İlerisi için taslak
 
@@ -40,7 +40,7 @@ Aşağıdaki tablo yatkınlıkların esnek olduğu seçeneği örnekliyor. Göre
 | Tür ve kaynağı | Görünüşü | Evdeki davranışı | Seferdeki davranışı |
 | --- | --- | --- | --- |
 | **Dewbun** · İlk yumurta | Su damlası gibi sarkan kulakları olan tavşan | Kulağında biriktirdiği suyu tarha silkeler. | Su baloncuğuyla en zayıf ekip arkadaşını korur. |
-| **Toastuft** · İkinci yumurta | Köz kuyruklu küçük bir ayı | Yuvanın bahçesinden yumurtaları ısıtır. | Sert kabuklu rakiplerin savunmasını düşürür. |
+| **Toastuft** · İkinci yumurta | Köz kuyruklu küçük bir ayı | Pazardan eksik mamayı alır ve tüm petleri sırayla besler. | Sert kabuklu rakiplerin savunmasını düşürür. |
 | **Mossbell** · Mara’nın yumurtası | Sırtı yosunlu, çan taşıyan minik kaplumbağa | Çanını sallayarak olgun ürünleri sepete toplar. | Çan sesiyle zehir etkisini aralıklı temizler. |
 
 Dewbun mağaraya giderse tarla kendi hızında büyür. Sulama büyümeyi hızlandırır. Mossbell evden ayrılırsa olgun ürünler oyuncu dönene kadar dalında kalır. Böylece en sevilen yaratığı yanında götürmenin anlaşılır bir bedeli olur.
@@ -70,7 +70,7 @@ Kalıcı özellik artışı istenirse her türün **ilk kez** sevdiği tarifi ye
 - Oyuncu en son temizlediği güvenli kata tekrar seferi kurabilir. İlk kez geçilecek katları kendi başlatır. Çevrimdışıyken yeni hikâye sahneleri otomatik geçilmez.
 - Deneme için çevrimdışı üretim üst sınırı 8 saat. Yeterli yem, ekili tarh, menü stoğu veya ayrılmış süre daha erken biterse ilgili iş o noktada durur. Buna rağmen kalan işleri ayrı ayrı hesapla.
 
-**Örnek dönüş ekranı** — Oyuncu dört Sunroot ile bir yaratığı eğitime bırakıp altı saat sonra gelir. “Toastuft trained for 2h, then took a nap.” Altında petin seviyesi, tarlanın durumu ve “Refill” ile “Send on a run” seçenekleri görünür.
+**Örnek dönüş ekranı** — Oyuncu dört Sunroot ile bir yaratığı eğitime bırakıp altı saat sonra gelir. “Toastuft finished the morning feeding round.” Altında petin seviyesi, tarlanın durumu ve “Refill” ile “Send on a run” seçenekleri görünür.
 
 ## Çiftlikte karakter kontrolü
 
@@ -84,7 +84,7 @@ Kalıcı özellik artışı istenirse her türün **ilk kez** sevdiği tarifi ye
 | Olgun ürün | Karakter tarha gider ve ürünü toplar. | Oyuncu tarha yaklaşır ve “Harvest” düğmesine basar. |
 | Kuru tarh | Karakter tarha gider ve sular. | Oyuncu tarha yaklaşır ve “Water” düğmesine basar. |
 | Boş tarh | Karakter yaklaşır. Tohum seçiliyse eker, aksi hâlde tohum listesini açar. | Yakında “Plant” aynı ekim kuralını uygular. |
-| Han | Karakter kapıya yürür ve içeri girer. | Oyuncu kapıya yaklaşır ve “Enter” düğmesine basar. |
+| Han | Karakter kapıya yürür ve içeri girer. | Oyuncu kapıya yaklaşır ve “Inn” düğmesine basar. |
 
 İki modda da yürüme hızı, iş süresi ve kazanç aynı olsun. Oyuncu hedefe varmadan mod değiştirirse yürüyüş iptal edilsin, malzeme harcanmasın. Başlamış bir iş yalnızca bir kez tamamlansın. Tercih sonraki açılışta korunsun. Bu seçim yaratıkların otomatik görevlerinden ve zindandaki savaş ayarlarından bağımsız kalsın.
 
@@ -98,7 +98,7 @@ Kalıcı özellik artışı istenirse her türün **ilk kez** sevdiği tarifi ye
 | --- | --- | --- |
 | 1 · Root Cellar | Kahraman tek başına temel savaşı gösterir. | Altın ve ekipman malzemesi |
 | 2 · Glowcap Grotto | İlk Mooncap garantili gelir. | Çorba malzemesi |
-| 3 · The Old Road | Yol bekçisi geçilir, han açılır. | Ekipman geliştirmesi için malzeme |
+| 3 · The Old Road | Yol bekçisi geçilir. | Ekipman geliştirmesi için malzeme |
 | 4 · Mist Hollow | Zehir simgesi ve iki çözüm görünür. | Yeni tarif ipucu |
 | 5 · The Hollow Crown | İlk bölüm sonu karşılaşması ekibin uyumunu sınar. | İleride yeni rota ve gezgin için bağlantı |
 

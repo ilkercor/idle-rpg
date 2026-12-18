@@ -106,7 +106,29 @@ func run() -> void:
 	saved.path = path+"/missing"
 	check(not saved.pet_action(1,"give",Progress.ROOT_SEED) and saved.counts.sunroot_seed==1 and saved.nest.pets[1].bag.is_empty(),"Rollback seed")
 	check(saved.inventory_items("",["crop"])[0]==Progress.ROOT,"Context sorts crops first")
-	check(not saved.pet_action(1,"toggle") and saved.worker(elephant)==1,"Rollback assignment")
+	saved.path = path
+	check(not saved.pet_action(1,"toggle") and saved.worker(elephant)==1,"Manual pause is unavailable")
+	saved.nest.pets[1].working = false
+	check(saved.save(),"Save previously paused Pippo")
+	var reopened := Progress.new(path)
+	reopened.restore()
+	check(reopened.awake_worker(elephant)==1 and reopened.nest.pets[1].working and reopened.counts==saved.counts,"Restore paused pet as automatic without stock loss")
+	var paused := Progress.new(path)
+	paused.dawn = 1000
+	paused.income.first_steps = 100
+	paused.add_pet(elephant)
+	paused.add_pet(bun)
+	paused.nest.active = 0
+	for helper in paused.nest.pets:
+		helper.working = false
+		helper.fed_day = 1
+	paused.nest.pets[0].bag[Progress.ROOT_SEED] = 1
+	paused.remove_stock(Progress.ROOT_SEED)
+	check(paused.save(),"Save paused field helpers")
+	paused.restore(1010)
+	check(paused.planted[0]==1010 and paused.watered[0]>0 and paused.nest.pets[0].bag.is_empty(),"Resume planting and watering without manual input")
+	paused.restore(1011)
+	check(paused.planted[0]==1010 and paused.crops.count(Progress.ROOT)==1,"Reload does not replant")
 	s.nest_action("start",Progress.MONKEY,100)
 	s.nest_action("hatch","",131)
 	s.nest_action("feed")

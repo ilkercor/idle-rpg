@@ -38,6 +38,16 @@ func patch(points: Array, sample: Vector2) -> void:
 		uv.append((point+sample)/MEADOW.get_size())
 	draw_colored_polygon(vertices,Color.WHITE,uv,MEADOW)
 
+func _ready() -> void:
+	# The clinic's eaves occlude the inn path and guests, below the player.
+	var clinic := Sprite2D.new()
+	clinic.name = "PetCenter"
+	clinic.texture = CLINIC
+	clinic.position = Paths.CENTER.get_center()
+	clinic.scale = Paths.CENTER.size / CLINIC.get_size()
+	clinic.z_index = 1
+	add_child(clinic)
+
 func _draw() -> void:
 	# Continue the canopy into the strip behind the top controls.
 	draw_set_transform(Vector2.ZERO,0,Vector2(1,-1))
@@ -49,4 +59,3 @@ func _draw() -> void:
 	patch(STUMP,Vector2(-180,-170))
 	draw_texture_rect(YARD,Paths.TRAINING,false)
 	Yard.bench(self)
-	draw_texture_rect(CLINIC,Paths.CENTER,false)

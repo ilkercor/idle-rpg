@@ -3,6 +3,7 @@ extends SceneTree
 const Scene = preload("res://farm.tscn")
 const Progress = preload("res://progress.gd")
 const Economy = preload("res://economy.gd")
+const Paths = preload("res://paths.gd")
 const Art = preload("res://item_art.gd")
 var failures := 0
 var totals := 0
@@ -50,7 +51,7 @@ func run() -> void:
 	tap(h.pets_link().get_center())
 	tap(ui.job_card(0).get_center())
 	tap(ui.feed_button().get_center())
-	check(not s.fed(s.companion()) and s.watering_percent()==Economy.water_percent(s.levels[Progress.CAN],0),"Needs food")
+	check(not s.fed(s.companion()) and s.watering_percent()==Economy.water_percent(),"Needs food")
 	s.trade(Progress.FOOD,2)
 	tap(ui.feed_button().get_center())
 	check(not s.companion().has("grown") and s.counts.pet_food==1 and s.fed(s.companion()),"Feed activates work")
@@ -92,7 +93,7 @@ func run() -> void:
 	check(r.hatch_left(330)==0 and r.nest_action("hatch","",330)=="","Offline hatch")
 	check(r.nest_action("hatch","",331)!="" and r.nest.pets.size()==2,"Only one cub")
 	check(r.companion().kind==cub and r.watering_percent()==10,"Browsing keeps feeding bonus")
-	check(r.nest_action("feed")=="" and r.incubation_time()==24,"All species use food")
+	check(r.nest_action("feed")=="" and r.incubation_time()==30,"All species use food")
 	check(r.nest_action("start",cub,400)!="" and r.gold()==41,"No repeat purchases")
 	check(r.nest.pets[0].name==Progress.SPECIES[r.nest.pets[0].kind],"Retain species name after another hatch")
 	r.nest.active=0
@@ -126,21 +127,32 @@ func run() -> void:
 	ui_farm.state=again
 	root.add_child(ui_farm)
 	await process_frame
-	again.income.gear_up=100
 	var menu = ui_farm.hud
 	ui = menu.management
 	tap(ui.button().get_center())
 	tap(ui.job_card(0).get_center())
 	tap(ui.train_button().get_center())
+	tap(ui.upgrade_choice(true).get_center())
+	check(ui.confirming=="upgrade" and again.gold()==21 and again.companion().training==1,"Block unaffordable upgrade")
+	tap(menu.close_button().get_center())
+	check(ui.page=="bag" and ui.search.visible,"Outside tap only closes preview")
+	again.income.gear_up=100
+	tap(ui.train_button().get_center())
 	await process_frame
 	check(again.gold()==121 and ui.confirming=="upgrade","Training preview does not spend")
+	check(not ui.search.visible,"Hide inventory search behind preview")
+	tap(ui.upgrade_choice(false).get_center())
+	check(ui.search.visible and again.gold()==121 and ui.confirming=="","Cancel restores inventory")
 	tap(ui.train_button().get_center())
+	tap(ui.upgrade_choice(true).get_center())
 	check(again.gold()==81 and again.companion().training==2,"UI confirms once")
 	again.income.sunroot=500
 	for i in 2:
 		check(again.nest_action("upgrade")=="","Paid tier")
 	var limit := again.gold()
 	check(again.pet_level(again.companion())==5 and again.training_cost(again.companion())==0 and again.nest_action("upgrade")!="" and again.gold()==limit,"Training cap")
+	tap(ui.train_button().get_center())
+	check(ui.confirming=="" and again.gold()==limit,"Max level has no preview")
 	var meal_day := again.day_number(Time.get_unix_time_from_system())
 	check(again.fed(again.companion(),again.dawn+meal_day*720-0.01) and not again.fed(again.companion(),again.dawn+meal_day*720),"Exact 06:00 reset")
 	tap(menu.close_button().get_center())
@@ -154,43 +166,94 @@ func run() -> void:
 		check(ui.job_card(i).end.y < nest_box.position.y,"Pet cards above shortcuts")
 		check(menu.gear_area().encloses(ui.job_card(i)) and not ui.job_card(i).intersects(ui.feed_all_button()),"Job card fits")
 	tap(menu.close_button().get_center())
+	ui.open("bag",again.pet_index(cub))
+	await process_frame
+	check(ui.editing(cub) and not ui.search.visible,"Feeding schedule replaces unused inventory")
+	ui.close()
 	ui_farm.enter_center()
-	var garden: Vector2 = ui_farm.clinic.ZONES["Helper"].get_center()
+	var garden: Vector2 = Vector2(351,270)
 	ui_farm.frame_camera()
 	await process_frame
-	check(again.worker(cub)==1 and again.incubation_time()==24,"Incubation assignment")
+	check(again.worker(cub)==1 and again.incubation_time()==30,"Normal incubation")
 	tap(ui_farm.get_canvas_transform()*garden)
-	check(ui.page=="bag" and ui.index==1,"Open Toastuft in the Pet Center")
+	check(menu.nest_open,"No attendant in the incubator area")
 	tap(menu.close_button().get_center())
 	ui_farm.free()
 
-	var heat := Progress.new(path)
-	heat.dawn = 1000
-	heat.income.first_steps=100
-	heat.income.gear_up=100
-	heat._add(Progress.FOOD,3)
-	heat.nest_action("start",cub,1000)
-	check(heat.incubation_time(1000)==30,"Sleeping cub has no effect")
-	heat.nest_action("start",bun,1000)
-	heat.nest_action("feed","",1010)
-	check(heat.hatch_left(1010)==16,"Waking boosts remaining work only")
-	check(heat.hatch_left(1014)==12,"Reassign cannot stack bonuses")
-	var resume := Progress.new(path)
-	resume.restore(1025)
-	check(resume.hatch_left(1025)==1 and resume.nest_action("hatch","",1026)=="","Heated timer persists offline")
-	check(resume.pet_level(resume.nest.pets[0])==1,"Heating never levels up the cub")
-	resume.nest_action("start",Progress.ELEPHANT,1712)
-	check(resume.hatch_left(1712)==28 and resume.hatch_left(1720)==20,"Heat ends at dawn")
-	resume.nest_action("feed","",1720,0)
-	check(resume.hatch_left(1720)==16,"Feeding resumes heat")
-	resume.nest_action("upgrade","",1720,0)
-	check(resume.nest_heat(1720)==30 and is_equal_approx(resume.nest.pods[0].ready,1720+20.0/1.3),"Training affects current incubation")
-	var due := float(resume.nest.pods[0].ready)
-	resume.path=path+"/missing"
-	check(resume.nest.pods[0].ready==due and resume.worker(cub)==0,"Active Toastuft assignment")
-	resume.path=path
-	resume.indoors=true
-	check(resume.sleep_to_dawn(1722) and resume.hatch_left(1722)==0 and resume.nest_heat(1722)==0,"Sleep skips time and stops heat")
+	var s2 := Progress.new(path)
+	s2.dawn = 1000
+	s2.income.first_steps = 100
+	s2.income.gear_up = 100
+	s2.nest_action("start",cub,1000)
+	s2.nest_action("start",bun,1000)
+	check(s2.awake_worker(cub,1000)==0 and not s2.fed(s2.companion(),1000),"Toastuft stays awake without eating")
+	s2.nest_action("feed","",1010,0,2)
+	s2.nest_action("upgrade","",1011,0)
+	check(s2.hatch_left(1011)==19,"Feeding and upgrading never change hatch time")
+	s2.nest_action("hatch","",1030)
+	s2.nest_action("start",Progress.ELEPHANT,1030)
+	s2.nest_action("hatch","",1060)
+	s2._add(Progress.FOOD,1)
+	var coins := s2.gold()
+	check(s2.feeder.advance(s2,1720) and s2.nest.breakfast.target=="shop","Leave at 6 AM")
+	check(s2.gold()==coins and s2.hungry(1720).size()==3,"No early charge")
+	var shop_time := float(s2.nest.breakfast.due)
+	var mid: Vector2 = s2.feeder.position(s2.nest.breakfast,(1720+shop_time)/2)
+	check(mid!=s2.feeder.HOME and mid!=s2.feeder.SHOP,"Walk to the stall")
+	s2.path = path+"/bad"
+	check(not s2.feeder.advance(s2,shop_time) and s2.gold()==coins and s2.counts[Progress.FOOD]==1 and s2.nest.breakfast.target=="shop","Failed save rolls back food, payment and route")
+	s2.path = path
+	check(s2.feeder.advance(s2,shop_time) and s2.gold()==coins-4 and s2.counts[Progress.FOOD]==3,"Buy only two missing meals")
+	var round_state := Progress.new(path)
+	round_state.restore(shop_time)
+	check(round_state.gold()==coins-4 and round_state.hungry(shop_time).size()==3,"Reload after purchase cannot buy twice")
+	for i in 3:
+		var due := float(round_state.nest.breakfast.due)
+		check(round_state.feeder.advance(round_state,due) and round_state.hungry(due).size()==2-i,"One meal per stop")
+		check(round_state.fed(round_state.nest.pets[0],due)==(i==2),"Feeder eats last")
+	check(round_state.feeder.advance(round_state,1850) and round_state.nest.breakfast.target=="done","Return to the farm")
+	check(not round_state.feeder.advance(round_state,1900) and round_state.gold()==coins-4,"No second round")
+	var offline := Progress.new(path)
+	offline.restore(4000)
+	check(offline.hungry(4000).is_empty() and offline.gold()==coins-10,"Only current day charged after extended absence")
+	offline.restore(4001)
+	check(offline.gold()==coins-10,"No duplicate offline charge")
+	offline.indoors = true
+	check(offline.sleep_to_dawn(4002) and offline.feeder.advance(offline,4002) and offline.nest.breakfast.target=="shop","Sleep starts next round")
+	var poor := Progress.new(path)
+	poor.dawn = 1000
+	poor.income.sunroot = 2
+	poor.hatch(cub)
+	poor.hatch(bun)
+	poor.feeder.advance(poor,1000)
+	poor.feeder.advance(poor,1060)
+	check(poor.gold()==0 and poor.fed(poor.nest.pets[1],1060) and not poor.fed(poor.nest.pets[0],1060),"Limited Gold goes to other pets first")
+	check(poor.awake_worker(cub,1060)==0 and not poor.feeder.advance(poor,1061),"Wait without sleeping or repeating transactions")
+	poor.income.sunroot += 2
+	poor.feeder.advance(poor,1070)
+	poor.feeder.advance(poor,1100)
+	check(poor.gold()==0 and poor.hungry(1100).is_empty(),"Resume when more Gold arrives")
+	var all := Progress.new(path)
+	all.dawn = 2000
+	all.income.sunroot = 500
+	for kind in Progress.EGGS + Progress.Battle.SPECIAL + [Progress.MEDIC]:
+		all.hatch(kind)
+	all.dungeon.shards[Progress.MEDIC] = 0
+	for kind in [Progress.DONKEY,Progress.NIBBY,Progress.ROCCO]:
+		all.nest.pets[all.pet_index(kind)].travel = 0.55
+	all.feeder.advance(all,2000)
+	var stall := float(all.nest.breakfast.due)
+	all.nest_action("feed","",2001,all.pet_index(bun),2)
+	all.feeder.advance(all,stall)
+	check(all.counts[Progress.FOOD]==all.nest.pets.size()-1,"Skip manually fed pets when purchasing")
+	for kind in [Progress.DONKEY,Progress.NIBBY,Progress.ROCCO]:
+		var pet: Dictionary = all.nest.pets[all.pet_index(kind)]
+		var point := Paths.delivery_point(pet) if kind==Progress.DONKEY else Paths.market_point(pet,kind==Progress.ROCCO)
+		var stop: Vector2 = all.feeder.destination(all,kind,stall)
+		check(all.feeder.paths.can_step(stop) and point.distance_to(stop)<=48,"Reach sleeping courier "+kind)
+	all.feeder.advance(all,2200)
+	check(all.hungry(2200).is_empty() and all.nest.breakfast.target=="done" and all.counts[Progress.FOOD]==0,"Feed farm, battle and infirmary pets")
+	check(all.gold()==500-2*all.nest.pets.size(),"Charge once per pet including Toastuft")
 	for file in [path,path+".backup"]:
 		DirAccess.remove_absolute(file)
 	print("NEST TESTS: %d checks, %d failures" % [totals,failures])

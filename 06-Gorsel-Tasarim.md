@@ -3,6 +3,27 @@
 **Kesin yön** — Kaliteli 2D pixel art. Tüm görsel ve animasyon üretimi AI ile yapılacak.  
 **İlk sanat yönetimi önerisi** — Sıcak bir çiftlik, serin bir yeraltı dünyası ve ikisini bağlayan kehribar renkli fenerler. Bu belge bir görsel üretim planıdır.
 
+## Menü tasarım dili · 18 Aralık 2026
+
+Dungeon, bundan sonra yenilenecek ekranlar için ilk uygulama. [Onaylanan konsept çizimine bak](docs/dungeon-concept.png). Yeni bir menüye geçerken o mekâna ait bir nesne seç. Dungeon’da takım listesi bir gezginin defterinde, savaş düzeni ise mağaranın içinde görünür. Mağazada fiyatlar tezgâha asılı etiketlerde, handa masa yükseltmeleri bir kat planında gösterilebilir.
+
+- **Yerleşim.** Yatay ekranda sol üçte biri seçime, kalan alanı seçimin sonucuna ayır. Defterdeki satırları ince kesik çizgilerle ayır. Ekran adını, altını ve ilgisiz kısayolları tepede tekrarlama.
+- **Malzeme ve renk.** Sıcak parşömen üzerinde koyu kahverengi mürekkep (`#372225`), serin mağara üzerinde gölgeli krem yazı kullan. Hareketli veya açık renkli zeminde kısa metinlerin arkasını lacivertle koyulaştır. Kehribar ışığı fenerler ve dikkat isteyen küçük ayrıntılar için sakla.
+- **Eylemler.** Sağ alttaki yapraklı yeşil düğme oyuncunun sıradaki işini söyler. Sayfa, kat, geri dönüş ve kapatma için ahşap düğmeler kullan. Renkle verilen bilgiyi simge, sayı veya kısa bir fiille de anlat.
+- **Yazı.** Etiketleri görsele gömme. Ad, seviye, maliyet ve sayaçlar oyun verisinden çizilir. [Piksel yazı tipi](game/pixel_type.gd) küçük harfleri korur. Eksik karakterlerde satırın tamamı Godot yazı tipine geçer. Başlık en büyük, eylem ikinci, açıklama en küçük ölçüde okunmalı.
+- **İlk kullanım.** Hazır takım yoksa ilk uygun peti vurgula ve boş platformları artı işaretiyle göster. Yumurta, yem veya iyileşme gerekiyorsa yalnızca sıradaki adımı açıkla. Dokunarak seçim ve sürükleyerek yerleştirme aynı sırayı üretmeli.
+- **Hareket.** Fener ışığı, su akışı ve küçük ışık parçacıkları sahneyi canlı tutar. Yazılar, düğmeler ve bırakma hedefleri sabit kalır.
+
+### Dungeon uygulama notları
+
+![Takım yerleşiminin oyun çizim komutlarından oluşturulan önizlemesi](docs/dungeon-preview.png)
+
+[Menü kodu](game/dungeon_menu.gd) 968 × 536 birimlik alanda [defteri](game/art/dungeon/journal.png), [bölge çizimlerini](game/art/dungeon/regions.png) ve [düğmeleri](game/art/dungeon/controls.png) birleştirir. Petler, düşman, can ve sıra bilgisi ayrı çizilir. Yeni görsel hazırlarken üç petin ayak noktalarını ve düşmanın platformunu koru. Bırakma alanları aynı ayak noktalarından hesaplanır.
+
+[Bölge sırası](game/expedition.gd) görselde soldan sağa, yukarıdan aşağıya Mossy Caverns, Sunken Ruins, Crystal Depths, Ember Hollow, Frozen Abyss ve Forgotten Kingdom şeklindedir. Her 50 katta sahne değişir. Altı bölge tamamlanınca döngü yeniden başlar.
+
+Her güncellemede küçük yatay ekranda ilk açılışı, tam takımı, sürüklemeyi, en uzun bölge adını, savaş sırasındaki can değerlerini ve dönüş raporunu kontrol et. Yeni ekranlara geçtikçe bu belgeye uygulama örneklerini ekle.
+
 ## Dikey ve yatay ekran karşılaştırması
 
 **12 Aralık 2026 · K08 · Yatay ekran (Landscape).** İlk Android sürümünde çiftlik, han, zindan ve menüler yatay tasarlanacak. Tap to Move ve Joystick aynı yatay düzeni kullanacak. İki başparmak alt köşelerdeyken tarhlar, yaratıklar ve gidilecek bina görünür kalmalı.

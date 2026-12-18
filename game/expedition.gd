@@ -17,7 +17,6 @@ const REGIONS := ["Mossy Caverns","Sunken Ruins","Crystal Depths","Ember Hollow"
 const FOES := ["Bramble Slime","Reef Wisp","Quartz Imp","Ember Bat","Frost Puff","Dusk Shade"]
 const BOSSES := ["Root King","Tide Keeper","Crystal Golem","Cinder Lord","Ice Warden","Crown Phantom"]
 const WALK := 8
-const DAY_LIMIT := 720
 
 static func slot(kind: String) -> int:
 	var zone := SPECIAL.find(kind)
@@ -29,8 +28,16 @@ static func skill(kind: String) -> String:
 static func chance(stage: int) -> int:
 	return CHANCE[region(stage)]*(4 if stage%10==0 else 1)
 
+const REGION_SIZE := 50
+
+static func region_start(stage: int) -> int:
+	return stage-(stage-1)%REGION_SIZE
+
+static func region_end(stage: int,best: int) -> int:
+	return mini(best,region_start(stage)+REGION_SIZE-1)
+
 static func region(floor_id: int) -> int:
-	return floori((floor_id-1)/50.0)%REGIONS.size()
+	return floori((floor_id-1)/float(REGION_SIZE))%REGIONS.size()
 
 static func enemy(floor_id: int) -> String:
 	return (BOSSES if floor_id%10==0 else FOES)[region(floor_id)]
@@ -48,12 +55,12 @@ static func attack(slot: int,level: int) -> int:
 static func defense(slot: int,level: int) -> int:
 	return int([5,2,1][slot])+level-1
 
-static func start(levels: Array,mode: String,stage: int,now: float,sunrise: float, team: Array=TEAM) -> Dictionary:
+static func start(levels: Array,mode: String,stage: int,now: float,team: Array=TEAM) -> Dictionary:
 	var hp := []
 	for i in TEAM.size():
 		hp.append(max_hp(i,levels[i]) if levels[i]>0 else 0)
 	return {"team":team.duplicate(),"shards":{},"levels":levels,"hp":hp,"mode":mode,"start":stage,"floor":stage,"wins":0,"gold":0,
-		"started":now,"until":sunrise,"tick":0,"round":0,"enemy_hp":enemy_hp(stage)}
+		"started":now,"tick":0,"round":0,"enemy_hp":enemy_hp(stage)}
 
 # One shared second-by-second timeline for watching, background play and offline catch-up.
 # Slots always resolve in team order, so reopening the game cannot reroll a fight.
@@ -63,9 +70,10 @@ static func turn(run: Dictionary) -> Dictionary:
 	var t := int(run.round)
 	var hp: Array = run.hp
 	var team: Array = run.team
+	var order: Array = run.get("order",[0,1,2])
 	var hits := [0,0,0]
 	var event := {"hits":hits,"target":-1,"damage":0,"heal":-1,"amount":0,"stage":stage,"gold":0}
-	for i in TEAM.size():
+	for i in order:
 		if hp[i]<=0:
 			continue
 		var level := int(run.levels[i])
@@ -95,7 +103,12 @@ static func turn(run: Dictionary) -> Dictionary:
 		run.enemy_hp -= damage
 		if run.enemy_hp<=0:
 			break
-	if run.enemy_hp>0 and t%2==0 and hp[0]>0 and team[0]=="briaruff":
+	var front := -1
+	for i in order:
+		if hp[i]>0:
+			front = i
+			break
+	if run.enemy_hp>0 and t%2==0 and front==0 and team[0]=="briaruff":
 		var reflected := ceili(incoming(run,stage,0,t)*0.5)
 		run.enemy_hp -= reflected
 		hits[0] += reflected
@@ -105,20 +118,19 @@ static func turn(run: Dictionary) -> Dictionary:
 		run.wins += 1
 		if run.mode=="push":
 			run.floor += 1
+		elif run.has("last"):
+			run.floor = run.start if stage>=run.last else stage+1
 		run.round = 0
 		run.enemy_hp = enemy_hp(run.floor)
 		for i in TEAM.size():
 			if hp[i]>0:
 				var cap := max_hp(i,run.levels[i])
 				hp[i] = mini(cap,hp[i]+ceili(cap*0.10))
-	elif t%2==0:
-		for i in TEAM.size():
-			if hp[i]<=0: continue
-			var damage := incoming(run,stage,i,t)
-			hp[i] = maxi(0,hp[i]-damage)
-			event.target = i
-			event.damage = damage
-			break
+	elif t%2==0 and front>=0:
+		var damage := incoming(run,stage,front,t)
+		hp[front] = maxi(0,hp[front]-damage)
+		event.target = front
+		event.damage = damage
 	return event
 
 static func incoming(run: Dictionary, stage: int, i: int, t: int) -> int:
@@ -129,28 +141,21 @@ static func incoming(run: Dictionary, stage: int, i: int, t: int) -> int:
 		damage = ceili(damage*0.3)
 	return damage
 
-static func finish(data: Dictionary,reason: String,now: float) -> void:
+static func finish(data: Dictionary,now: float,boost: Dictionary={}) -> void:
 	var run: Dictionary = data.run
-	var fallen := 0
-	for i in TEAM.size():
-		if run.levels[i]>0 and run.hp[i]==0:
-			fallen += 1
-	var recovery := 0
-	if reason=="Defeat":
-		recovery = 300 if run.floor%10==0 else 180
-	elif fallen>0:
-		recovery = 60
+	if run.hp.max()>0: return
+	var recovery: int = Care.RECOVERY[1] if run.floor%10==0 else Care.RECOVERY[0]
 	Care.discharge(data.ward,now)
 	for i in TEAM.size():
 		if run.levels[i]>0 and run.hp[i]==0:
-			Care.admit(data.ward,run.team[i],now,recovery)
-	data.report = {"shards":run.shards,"reason":reason,"mode":run.mode,"start":run.start,"floor":run.floor,"wins":run.wins,
+			Care.admit(data.ward,run.team[i],now,recovery,boost)
+	data.report = {"shards":run.shards,"reason":"Defeat","mode":run.mode,"start":run.start,"floor":run.floor,"wins":run.wins,
 		"gold":run.gold,"elapsed":maxi(0,floori(now-run.started)),"recovery":recovery}
 	data.run = {}
 
-static func advance(data: Dictionary,now: float) -> Dictionary:
+static func advance(data: Dictionary,now: float,boost: Dictionary={}) -> Dictionary:
 	var run: Dictionary = data.run
-	var elapsed := floori(minf(now,run.until)-run.started)
+	var elapsed := floori(now-run.started)
 	var event := {}
 	while run.tick<elapsed:
 		run.tick += 1
@@ -168,10 +173,8 @@ static func advance(data: Dictionary,now: float) -> Dictionary:
 					wallet[kind] = int(wallet.get(kind,0))+1
 			data.best = maxi(data.best,event.stage)
 		if run.hp.max()==0:
-			finish(data,"Defeat",run.started+run.tick)
+			finish(data,run.started+run.tick,boost)
 			return event
-	if now>=run.until:
-		finish(data,"Dawn",run.until)
 	return event
 
 static func fresh() -> Dictionary:
@@ -196,6 +199,7 @@ static func valid(data: Variant) -> bool:
 		var wallet = record.get("shards",{})
 		if not wallet is Dictionary or not valid_numbers(wallet,wallet.keys()): return false
 		for kind in wallet:
+			if kind==Care.MEDIC and is_same(record,data) and int(wallet[kind]) in [0,COST]: continue
 			if kind not in SPECIAL: return false
 	var until = data.get("heal_until",0)
 	if not (until is float or until is int) or not is_finite(until) or until<0:
@@ -208,12 +212,20 @@ static func valid(data: Variant) -> bool:
 	if r.is_empty(): return true
 	if r.get("mode") not in ["push","farm"] or not valid_numbers(r,["floor","start","tick","round","enemy_hp","wins","gold"]):
 		return false
-	for key in ["started","until"]:
-		if not (r.get(key) is float or r.get(key) is int) or not is_finite(r[key]) or r[key]<0: return false
-	if r.until<=r.started or r.until-r.started>DAY_LIMIT+0.01 or r.tick>DAY_LIMIT or r.floor<1 or r.enemy_hp<1:
+	var started = r.get("started")
+	if not (started is float or started is int) or not is_finite(started) or started<0: return false
+	if r.floor<1 or r.enemy_hp<1:
 		return false
 	if r.mode=="push" and (r.floor!=data.best+1 or r.start+r.wins!=r.floor): return false
-	if r.mode=="farm" and (r.floor>data.best or r.start!=r.floor): return false
+	if r.mode=="farm":
+		var last = r.get("last",r.start)
+		if r.has("last") and not valid_numbers(r,["last"]): return false
+		if r.start<1 or last<r.start or last>region_end(r.start,data.best): return false
+		if r.floor!=r.start+int(r.wins)%int(last-r.start+1): return false
+	if r.has("order"):
+		if not r.order is Array or r.order.size()!=3: return false
+		for i in 3:
+			if not r.order.has(i) and not r.order.has(float(i)): return false
 	for key in ["levels","hp"]:
 		if not r.get(key) is Array or r[key].size()!=3: return false
 		for n in r[key]:

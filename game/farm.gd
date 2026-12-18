@@ -9,6 +9,8 @@ const Progress = preload("res://progress.gd")
 const Beds = preload("res://beds.gd")
 const Hand = preload("res://hand.gd")
 const Cabin = preload("res://cabin.gd")
+const INN_DOOR := Vector2(504,360)
+var inn_room = preload("res://inn_room.gd").new()
 const HOME := Vector2(248,376)
 var cabin := Cabin.new()
 var clinic := CenterArt.new()
@@ -18,7 +20,7 @@ const SPEED := 245.0
 const REACH := 124.0
 const INTEREST := [
 	[Rect2(122,155,185,173), Vector2(248,376), "home"],
-	[Rect2(308,130,355,193), Vector2(504,360), "Inn closed  ·  The road is blocked"],
+	[Rect2(308,130,355,193), INN_DOOR, "inn"],
 	[Paths.TRAINING, Paths.TRAINING_GATE, "Training grounds  ·  Feed your team to wake them up"],
 	[Rect2(1365,70,255,216), Vector2(1480,312), "dungeon"],
 	[Rect2(590,358,111,147), Vector2(648,552), "Well  ·  Fresh spring water"]
@@ -42,8 +44,26 @@ var note_left := 0.0
 var last_bed_tick := -1
 
 func _ready() -> void:
+	state.feeder.paths = field
 	state.restore()
+	if state.load_failed:
+		process_mode = Node.PROCESS_MODE_DISABLED
+		var warning := AcceptDialog.new()
+		warning.process_mode = Node.PROCESS_MODE_ALWAYS
+		warning.title = "Unable to load game"
+		warning.dialog_text = "Neither save could be loaded. Your files have been preserved."
+		warning.confirmed.connect(get_tree().quit)
+		warning.canceled.connect(get_tree().quit)
+		add_child(warning)
+		warning.popup_centered()
+		return
 	add_child(lighting)
+	inn_room.state = state
+	inn_room.z_index = -1
+	add_child(inn_room)
+	move_child(inn_room,1)
+	hud.inn_enter.connect(enter_inn)
+	hud.inn_exit.connect(func(): set_room(false))
 	clinic.state = state
 	clinic.z_index = -1
 	add_child(clinic)
@@ -72,7 +92,8 @@ func _ready() -> void:
 	hud.use_action.connect(near_action)
 	hud.ground.connect(walk_to)
 	hud.manual = state.manual
-	set_room(state.indoors,false,state.in_center)
+	set_room(state.indoors,false,state.in_center,state.in_inn)
+	if state.welcome_gold>0 and not state.in_inn: tell("Inn earned %d Gold while away"%state.welcome_gold)
 	if state.new_reward > 0 or not FileAccess.file_exists(state.path):
 		persist()
 	update_prompt()
@@ -91,6 +112,18 @@ func frame_camera() -> void:
 	var zoom := maxf(0.92, maxf(view.x / 1672.0, view.y / 941.0))
 	camera.zoom = Vector2.ONE * zoom
 	var half := view / (2.0 * zoom)
+	if state.in_inn:
+		# Pan between the wall sign and the rug, accounting for both HUD rows.
+		var top: float = inn_room.ROOM.position.y+24+(view.y/2-hud.message_area().end.y-6)/zoom
+		var bottom: float = inn_room.EXIT.end.y-(hud.bar_rect().position.y-8-view.y/2)/zoom
+		var center: Vector2 = inn_room.ROOM.get_center()
+		if bottom>top:
+			center.y = lerpf(top,bottom,smoothstep(300,inn_room.ENTRY.y,hero.position.y))
+		var travel: float = maxf(0,inn_room.ROOM.size.x/2-half.x)
+		center.x = clampf(hero.position.x,center.x-travel,center.x+travel)
+		camera.position = center
+		camera.force_update_scroll()
+		return
 	# Leave room for the rooftop plaques below the fixed HUD near the north road.
 	var focus := hero.position.clamp(half, Vector2(1672,941) - half)
 	var margin := clampf((hud.message_area().end.y+9)/zoom-Signs.face(Signs.INN).position.y,0,96)
@@ -168,6 +201,15 @@ func near_dungeon() -> bool:
 func near_center() -> bool:
 	return hero.position.distance_to(Paths.CENTER_DOOR)<82
 
+func near_inn() -> bool:
+	return hero.position.distance_to(INN_DOOR)<85
+
+func enter_inn() -> void:
+	if state.inn.level==0:
+		hud.management.inn.open(hud,true)
+	else:
+		set_room(false,true,false,true)
+
 func enter_center() -> void:
 	if not state.in_center: set_room(false,true,true)
 
@@ -177,7 +219,11 @@ func use_station(key: String) -> void:
 		"Exit": set_room(false)
 		"Eggs": hud.show_nest(true)
 		"Shards": hud.management.open("collection")
-		"Helper": hud.management.open("bag",state.pet_index(Progress.CUB))
+		"Medic":
+			if state.medic_level()>0:
+				hud.management.open("bag",state.pet_index(Progress.MEDIC))
+			else:
+				hud.management.open_support()
 		"Basket","Ward","Forge":
 			hud.management.center.enter(key.to_lower())
 			hud.management.open("center")
@@ -185,6 +231,10 @@ func use_station(key: String) -> void:
 
 func near_action() -> void:
 	cancel()
+	if state.in_inn:
+		if inn_room.EXIT.has_point(hero.position): set_room(false)
+		else: hud.management.inn.open(hud)
+		return
 	if state.in_center:
 		use_station(clinic.nearby(hero.position))
 		return
@@ -193,6 +243,9 @@ func near_action() -> void:
 			"Sleep": hud.show_sleep(true)
 			"Exit": set_room(false)
 			_: tell("Move closer to the bed or the door")
+		return
+	if near_inn():
+		enter_inn()
 		return
 	if hero.position.distance_to(HOME)<85:
 		set_room(true)
@@ -209,6 +262,10 @@ func near_action() -> void:
 
 func walk_to(screen_point: Vector2) -> void:
 	var world := get_canvas_transform().affine_inverse() * screen_point
+	if state.in_inn:
+		if inn_room.ROOM.has_point(world) and (not state.manual or inn_room.EXIT.has_point(world)):
+			request_target(world)
+		return
 	if state.in_center:
 		var key := clinic.station(world)
 		if key!="" and key!="Exit": use_station(key)
@@ -216,9 +273,16 @@ func walk_to(screen_point: Vector2) -> void:
 		return
 	if not state.indoors:
 		match Signs.hit(world):
+			Signs.FARM:
+				hud.management.open("farm")
+				return
 			Signs.CENTER: world = Paths.CENTER.get_center()
 			Signs.DUNGEON: world = INTEREST[3][0].get_center()
 			Signs.SHOP: world = Paths.MARKET.get_center()
+			Signs.INN_UPGRADE:
+				cancel()
+				hud.management.inn.open(hud)
+				return
 			Signs.INN:
 				request_target(INTEREST[1][0].get_center())
 				return
@@ -241,6 +305,12 @@ func walk_to(screen_point: Vector2) -> void:
 
 func request_target(world: Vector2) -> void:
 	cancel()
+	if state.in_inn:
+		if inn_room.EXIT.has_point(world):
+			destination_text = "exit"
+			world = inn_room.EXIT.get_center()
+		route = inn_room.steps(hero.position,world)
+		return
 	note_left = 0
 	if state.in_center:
 		var key := clinic.station(world)
@@ -342,6 +412,7 @@ func _physics_process(delta: float) -> void:
 			var next: Vector2 = hero.position+part
 			var allowed := Cabin.FLOOR.has_point(next) if state.indoors else field.can_step(next)
 			if state.in_center: allowed = clinic.can_walk(next)
+			if state.in_inn: allowed = inn_room.can_walk(next)
 			if allowed:
 				hero.position += part
 	elif not route.is_empty():
@@ -351,6 +422,9 @@ func _physics_process(delta: float) -> void:
 			if route.is_empty():
 				if state.in_center and destination_text!="":
 					use_station(destination_text)
+					return
+				if destination_text=="inn":
+					enter_inn()
 					return
 				if destination_text=="clinic":
 					enter_center()
@@ -394,6 +468,9 @@ func animate(motion: Vector2, delta: float) -> void:
 	hand.update_pose(hero.position,direction,(hero.offset.y + 130.0)*hero.scale.y,delta)
 
 func update_prompt() -> void:
+	if state.in_inn:
+		hud.prompt(hud.management.inn.service_hint(hud),"Exit" if inn_room.EXIT.has_point(hero.position) else "Manage")
+		return
 	if state.in_center:
 		var guide := "Eggs left  ·  Forge above  ·  Care right  ·  Rug to exit"
 		hud.prompt(note if note_left>0 else guide,clinic.nearby(hero.position))
@@ -445,6 +522,9 @@ func update_prompt() -> void:
 	if state.manual and hero.position.distance_to(HOME)<85:
 		action = "Enter"
 		hint = "Enter your home"
+	if state.manual and near_inn():
+		action = "Enter" if state.inn.level>0 else "Restore"
+		hint = "Enter the inn" if state.inn.level>0 else "Restore the inn"
 	if state.manual and near_dungeon():
 		action = "Dungeon"
 		hint = "Manage expeditions"
@@ -472,25 +552,31 @@ func room_action() -> String:
 		return "Exit"
 	return "Use"
 
-func set_room(inside: bool, change: bool=true, center: bool=false) -> void:
+func set_room(inside: bool, change: bool=true, center: bool=false, inn: bool=false) -> void:
 	cancel()
 	hud.reset_inputs()
 	note_left = 0
 	var leaving_center := state.in_center
+	var leaving_inn := state.in_inn
+	state.in_inn = inn
+	inn_room.visible = not inside and not center
+	inn_room.queue_redraw()
 	state.indoors = inside
 	state.in_center = center
 	cabin.visible = inside
 	clinic.visible = center
-	var outside := not inside and not center
+	var outside := not inside and not center and not inn
 	$Meadow.visible = outside
 	beds.visible = outside
 	stations.visible = outside
-	if center:
+	if inn:
+		hero.position = inn_room.ENTRY
+	elif center:
 		hero.position = Vector2(640,501)
 	elif inside:
 		hero.position = Cabin.ENTRY-Vector2(0,80)
 	elif change:
-		hero.position = Paths.CENTER_DOOR if leaving_center else HOME
+		hero.position = Paths.CENTER_DOOR if leaving_center else (INN_DOOR if leaving_inn else HOME)
 	direction = 0
 	animate(Vector2.ZERO,0)
 	frame_camera()
@@ -516,6 +602,10 @@ var harvest_delay := 0.0
 func _process(delta: float) -> void:
 	var now := Time.get_unix_time_from_system()
 	update_time(now)
+	var payments := 0 if inn_room.traffic.customer.is_empty() else state.advance_inn(now)
+	if payments>0:
+		inn_room.traffic.paid(payments)
+		refresh()
 	var previous: int = state.nest.pets.size()
 	if state.advance_center(now):
 		if state.nest.pets.size()>previous:
@@ -527,7 +617,10 @@ func _process(delta: float) -> void:
 		refresh()
 	if state.advance_dungeon(now):
 		if state.dungeon.run.is_empty():
-			tell("Team home  ·  Open Dungeon for the report")
+			tell("Into the Depths complete!  ·  6 Mendingpaw shards  ·  Open Dungeon" if state.dungeon.report.get("medic_reward",false) else "Team home  ·  Open Dungeon for the report")
+		refresh()
+	if state.feeder.advance(state,now):
+		if state.new_reward>0: tell(state.reward_notice())
 		refresh()
 	if state.advance_delivery(delta):
 		refresh()
@@ -561,8 +654,9 @@ func update_time(now: float) -> void:
 	hud.time_minutes = m
 	hud.queue_redraw()
 	var sun := smoothstep(4.8,8.0,h)*(1.0-smoothstep(17.0,20.5,h))
+	$Meadow/StreetLamps.set_daylight(sun)
 	var amber := 4.0*sun*(1-sun)
-	var night := Color("ffce9b") if state.indoors or state.in_center else Color("526197")
+	var night := Color("ffce9b") if state.indoors or state.in_center or state.in_inn else Color("526197")
 	lighting.color = night.lerp(Color.WHITE,sun).lerp(Color("ffb179"),amber*0.48)
 	if state.indoors:
 		cabin.daylight = sun

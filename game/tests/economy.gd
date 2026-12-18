@@ -99,15 +99,16 @@ func run() -> void:
 	await process_frame
 	check(hud.gear_open and not farm.is_physics_processing() and farm.route.is_empty(),"Modal does not walk")
 	tap(hud.buy_button(0).get_center())
-	check(farm.state.gold()==100 and hud.confirming=="watering_can","Preview only")
+	check(farm.state.gold()==100 and hud.confirming==Progress.SWORD,"Preview only")
 	tap(hud.close_button().get_center())
 	check(not hud.gear_open and farm.state.gold()==100 and hud.confirming=="","Cancel upgrade")
 	tap(hud.wallet().get_center())
-	for i in [0,2,3]:
+	for part in [Progress.HELMET,Progress.GLOVES,Progress.BOOTS]:
+		var i := Progress.GEAR.find(part)
 		tap(hud.buy_button(i).get_center())
 		tap(hud.buy_button(i).get_center())
-	check(farm.state.gold()==10 and farm.state.levels.helmet==2 and farm.state.power("watering_can")==7 and farm.state.defense()==7,"Upgrade different items")
-	tap(hud.buy_button(1).get_center())
+	check(farm.state.gold()==10 and farm.state.levels.helmet==2 and farm.state.watering_percent()==5 and farm.state.defense()==8,"Upgrade different items")
+	tap(hud.buy_button(0).get_center())
 	check(hud.feedback=="Not enough Gold." and farm.state.levels.sword==1,"Unaffordable purchase")
 	tap(hud.close_button().get_center())
 	farm.hero.position = Vector2(840,384)
@@ -132,7 +133,7 @@ func run() -> void:
 	check(farm.hand.item==Progress.SWORD and farm.hand.side<0,"Future action override")
 	farm.animate(Vector2.ZERO,0.4)
 	check(farm.hand.item==Progress.BERRY_SEED,"Restore after override")
-	check(farm.state.tilled[0]==3 and is_equal_approx(farm.state.watered[0],1.89),"Upgraded tools through joystick")
+	check(farm.state.tilled[0]==3 and is_equal_approx(farm.state.watered[0],1.35),"Fixed tools through joystick")
 	farm.free()
 	var final_state := Progress.new(save)
 	final_state.restore()
@@ -148,13 +149,13 @@ func run() -> void:
 	var partial := Progress.new(path)
 	check(partial._load_data(data) and partial.gold()==0 and partial.slots.slice(4,7)==data.slots.slice(4,7),"Custom layout and incomplete goals")
 	check(Progress.GEAR.all(func(tool): return not partial.slots.has(tool) and partial.levels.has(tool)),"No lost tools on occupied slots")
-	check(Economy.water_percent(1)==5 and Economy.water_percent(2)==7 and Economy.water_percent(3)==9,"Gradual upgrades")
-	check(Economy.water_percent(1,4)==9 and Economy.water_percent(1000,999)==Economy.WATER_TOTAL_CAP,"Future helper bonus")
-	check(Economy.water_percent(1000)==Economy.WATER_TOOL_CAP,"Can cap")
+	check(Economy.water_percent()==5 and not Progress.GEAR.has(Progress.CAN),"Fixed watering outside Gear")
+	check(Economy.water_percent(4)==9 and Economy.water_percent(999)==Economy.WATER_TOTAL_CAP,"Helper bonus")
+	check(not restored.upgrade(Progress.CAN) and restored.price(Progress.CAN)==0,"Can cannot be bought")
 	check(not partial.upgrade(Progress.HOE) and partial.price(Progress.HOE)==0,"Hoe cannot be bought")
-	check(final_state.tilled[0]==3 and is_equal_approx(final_state.watered[0],1.89),"Keep growth bonuses")
+	check(final_state.tilled[0]==3 and is_equal_approx(final_state.watered[0],1.35),"Keep growth bonuses")
 	var armor := Progress.new(path)
-	armor.income.first_steps = 200
+	armor.income.sunroot = 200
 	check(armor.defense()==5,"Starting defense")
 	for part in Progress.ARMOR_PARTS:
 		var prior := armor.defense()

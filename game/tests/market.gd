@@ -76,7 +76,9 @@ func run() -> void:
 			s.nest_action("hatch","",s.nest.pods[0].ready+1)
 		check(s.pet_index(kind)>=0,"Unlock "+kind)
 	check(s.gold()==215,"Unlock prices")
-	s.nest_action("feed_all")
+	# Keep Pippo hungry until the supply test so Nibby cannot order early.
+	for trader in [0,1]:
+		check(s.nest_action("feed","",Time.get_unix_time_from_system(),trader)=="","Feed trader")
 	tap(h.close_button().get_center())
 	tap(ui.button().get_center())
 	tap(ui.job_card(5).get_center())
@@ -92,8 +94,10 @@ func run() -> void:
 	f._process(LEG)
 	check(s.counts.sunroot==8 and s.nest.pets[0].bag.is_empty(),"No pickup while editing")
 	check(s.nest.pets[0].get("sunroot")==3,"Keep three roots")
-	tap(ui.rect(320,14,150,52).get_center())
+	tap(ui.trade_tab().get_center())
 	check(ui.search.visible and ui.items().size()>0,"Market inventory")
+	tap(ui.trade_tab().get_center())
+	check(ui.settings_open and not ui.search.visible,"Back to market settings")
 	tap(ui.rect(24,14,138,52).get_center())
 	tap(ui.job_card(6).get_center())
 	check(ui.editing(N) and not ui.search.visible,"Nibby settings")
@@ -107,24 +111,25 @@ func run() -> void:
 	s.advance_market(R,LEG/2)
 	var at: Vector2 = f.stations.market_point(s.nest.pets[0])
 	check(f.stations.pet_at(at-Vector2(0,24))==0,"Tap traveling Tallywhisk")
-	check(s.advance_market(R,LEG) and s.nest.pets[0].travel==0.0,"Tallywhisk remains active")
+	check(s.nest.pets[0].travel==0.5 and s.nest.pets[0].bag.get(Progress.ROOT)==5 and s.gold()==215,"Cargo still in transit halfway to market")
 	var saved := Progress.new(path)
 	saved.restore()
-	check(saved.nest.pets.size()==3 and saved.nest.pets[0].bag.sunroot==5,"Restore cart")
+	check(saved.nest.pets.size()==3 and saved.nest.pets[0].bag.get(Progress.ROOT)==5,"Restore cart")
 	saved.path=path+"/bad"
-	check(not saved.advance_market(R,LEG) and saved.gold()==215 and saved.nest.pets[0].bag.sunroot==5,"Sale rollback")
+	check(not saved.advance_market(R,LEG) and saved.gold()==215 and saved.nest.pets[0].bag.get(Progress.ROOT)==5,"Sale rollback")
 	saved.path=path
 	check(saved.advance_market(R,LEG) and saved.gold()==235,"Sell once")
 	check(not saved.advance_market(R,LEG) and saved.gold()==235,"Return empty")
 	f._process(LEG)
 	check(f.stations.sale_time>0,"Coin effect")
-	check(not s.advance_market(N,LEG),"Requires working Pippo")
+	check(not s.advance_market(N,LEG) and s.nest.pets[1].bag.is_empty(),"No orders while Pippo is hungry")
+	check(s.nest_action("feed_all")=="" and s.awake_worker(Progress.ELEPHANT)==2,"Feeding Pippo enables orders")
 	check(s.configure_trade(N,"reserve",231),"Gold reserve")
 	check(not s.configure_trade(N,"seed",Progress.FOOD),"Reject nonseed")
 	s.path=path+"/bad"
 	check(not s.advance_market(N,LEG) and s.gold()==235 and s.counts.berrybean_seed==3,"Failed purchase restores stock")
 	s.path=path
-	check(s.advance_market(N,LEG) and s.nest.pets[1].bag.berrybean_seed==4 and s.gold()==231 and s.counts.berrybean_seed==0,"Stock before spending, partial order")
+	check(s.advance_market(N,LEG) and s.nest.pets[1].bag.get(Progress.BERRY_SEED)==4 and s.gold()==231 and s.counts.berrybean_seed==0,"Stock before spending, partial order")
 	check(not s.slots.has(Progress.BERRY_SEED),"Clear empty shortcut")
 	s.dawn -= Progress.DAY_SECONDS
 	await process_frame

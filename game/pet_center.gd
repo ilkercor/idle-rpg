@@ -77,7 +77,6 @@ func availability(s: Progress,key: String,now: float) -> String:
 	if s.pet_index(key)<0: return "Locked"
 	if s.deployed(key): return "Away"
 	if not s.patient(key,now).is_empty(): return "In care"
-	if s.worker(key)<0: return "Paused"
 	return "Ready" if s.awake_worker(key,now)>=0 else "Hungry"
 
 func timer(seconds: float) -> String:
@@ -121,8 +120,15 @@ func patients(s: Progress,now: float) -> Array:
 		if p.end>now: ids.append(p.kind)
 	return ids
 
+func medic_button(ui) -> Rect2:
+	return ui.rect(193,15,183,52)
+
 func press_ward(ui,pos: Vector2,now: float) -> void:
 	var s: Progress = ui.state
+	if medic_button(ui).has_point(pos):
+		if s.medic_level()>0: ui.open("bag",s.pet_index(Progress.MEDIC))
+		else: ui.open_support()
+		return
 	var ids := patients(s,now)
 	var bulk := action(ui).has_point(pos)
 	var chosen := []
@@ -156,7 +162,13 @@ func draw_ward(ui,top: Vector2,now: float) -> void:
 	if not pending_heal.is_empty() and ((pending_bulk and pending_heal!=ids) or pending_heal[0] not in ids):
 		pending_heal = []
 	h.label("%d Gold" % s.gold(),top+Vector2(772,41),20,h.GOLD)
-	h.label("Five beds  ·  Free automatic recovery  ·  Waiting pets take the next available bed",top+Vector2(484,83),17,MUTED)
+	var medic_status := "Complete Into the Depths to unlock Mendingpaw."
+	if s.medic_level()>0:
+		medic_status = "Recovery time −%d%%" % (s.medic_percent()) if s.awake_worker(Progress.MEDIC,now)>=0 else "Feed Mendingpaw to shorten recovery."
+	elif s.quest_done("into_depths"):
+		medic_status = "6 shards ready! Unlock Mendingpaw in Collection."
+	h.shop_choice(medic_button(ui),"Mendingpaw",s.dungeon.shards.get(Progress.MEDIC,0)>0)
+	h.label("5 beds  ·  Free recovery  ·  "+medic_status,top+Vector2(484,83),17,MUTED)
 	if ids.is_empty():
 		h.label("All pets are healthy",top+Vector2(484,266),24,h.GREEN)
 	for i in ids.size():
@@ -229,5 +241,5 @@ func draw_forge(ui,top: Vector2,now: float) -> void:
 	h.label(note if note!="" else "Assigned pets cannot fight. Feed daily to keep producing.",top+Vector2(301,501),16,h.GOLD)
 
 func forge_time(s: Progress,now: float) -> String:
-	if s.awake_worker(s.nest.forge.worker,now)<0: return "Hungry · Paused"
+	if s.awake_worker(s.nest.forge.worker,now)<0: return "Hungry · Feed to resume"
 	return timer(Care.CYCLE-s.forge_work(now))

@@ -51,9 +51,9 @@ func run() -> void:
 	for key in Progress.EGGS:
 		if key!=Progress.CUB: mixed.nest_action("start",key,1000)
 	mixed.nest_action("feed","",1010,0)
-	check(mixed.nest.pods.all(func(p): return p.ready==1026),"Toastuft accelerates all five pods")
-	mixed.advance_center(1026)
-	check(mixed.nest.pods.size()==4 and mixed.nest.pods[3].ready==1050,"Full boost for next wave")
+	check(mixed.nest.pods.all(func(p): return p.ready==1030),"Feeding never changes pod timers")
+	mixed.advance_center(1030)
+	check(mixed.nest.pods.size()==4 and mixed.nest.pods[3].ready==1060,"Normal timer for next wave")
 	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	old.nest.pets=old.nest.pets.slice(0,1)
 	old.nest.active=0
@@ -83,7 +83,7 @@ func run() -> void:
 		for key in team: next.select_member(key)
 		check(next.expedition_action("push",0,now)=="","Fresh lineup can deploy")
 		next.dungeon.run.hp=[0,0,0]
-		Battle.finish(next.dungeon,"Defeat",now)
+		Battle.finish(next.dungeon,now)
 	check(next.dungeon.ward.size()==6 and next.dungeon.ward[5].start==now+180,"Second group queues")
 	check(next.assign_forge("briaruff","briaruff",now)!="","Patient cannot work")
 	next.save()
@@ -172,7 +172,7 @@ func run() -> void:
 	tap(center.action(ui).get_center())
 	await process_frame
 	check(s.producing("flaruffin") and s.party(now)==[0,0,0],"Assignment removes fighter")
-	check(s.assign_forge("rimepuff","briaruff",now)!="" and not s.pet_action(s.pet_index("flaruffin"),"toggle"),"Only one worker")
+	check(s.assign_forge("rimepuff","briaruff",now)!="" and s.producing("flaruffin"),"Only one worker")
 	tap(tr*Art.ZONES["Forge"].get_center())
 	await process_frame
 	s.path=path+"/bad"

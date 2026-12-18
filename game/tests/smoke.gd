@@ -119,6 +119,13 @@ func run() -> void:
 	var backup := Progress.new(path)
 	backup.restore()
 	check(backup.counts[Progress.ROOT]==2 and backup.counts[Progress.ROOT_SEED]==1, "Restore backup")
+	file = FileAccess.open(path+".backup",FileAccess.WRITE)
+	file.store_string("[]")
+	file.close()
+	var broken := Progress.new(path)
+	broken.restore()
+	check(broken.load_failed and not broken.save(),"Block saving over unreadable progress")
+	check(FileAccess.get_file_as_string(path)=="{}" and FileAccess.get_file_as_string(path+".backup")=="[]","Preserve both files")
 	for name in [path,path+".backup"]:
 		DirAccess.remove_absolute(name)
 	print("FARM TESTS: %d checks, %d failures" % [totals,failures])

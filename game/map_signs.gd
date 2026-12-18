@@ -10,7 +10,11 @@ const INN := "inn"
 const CENTER := "center"
 const SHOP := "shop"
 const DUNGEON := "dungeon"
+const INN_UPGRADE := "inn_upgrade"
+const FARM := "farm"
 const PLACEMENTS := {
+	INN_UPGRADE: Rect2(318,246,150,76),
+	FARM: Rect2(1032,404,164,76),
 	INN: Rect2(445,42,120,72),
 	CENTER: Rect2(Paths.CENTER.position+Vector2(126,9),Vector2(210,82)),
 	SHOP: Rect2(Paths.MARKET.position+Vector2(17,-74),Vector2(142,78)),
@@ -32,6 +36,8 @@ func caption(key: String) -> String:
 		INN: return tr("INN")
 		CENTER: return tr("PET CENTER")
 		SHOP: return tr("SHOP")
+		INN_UPGRADE: return tr("INN ↑")
+		FARM: return tr("FARM ↑")
 		DUNGEON: return tr("DUNGEON")
 	return ""
 

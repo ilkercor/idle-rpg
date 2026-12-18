@@ -39,6 +39,15 @@ func run() -> void:
 	await process_frame
 	var h=f.hud
 	var base := s.dawn
+	var lamps = f.get_node("Meadow/StreetLamps")
+	f.update_time(base+180)
+	check(not lamps.lights[0].enabled and not lamps.halos[0].visible,"Daytime lamps off")
+	f.update_time(base+381)
+	var dusk: float = lamps.lights[0].energy
+	f.update_time(base+540)
+	check(dusk>0 and dusk<lamps.lights[0].energy,"Lamp intensity rises at dusk")
+	check(lamps.lights.size()==5 and lamps.halos[0].visible,"Nighttime lamps on")
+	f.update_time(base)
 	check(s.day_number(base)==1 and s.hour(base)==6,"First morning")
 	check(s.day_number(base+540)==1 and s.hour(base+540)==0,"Midnight")
 	check(s.day_number(base+720)==2 and s.hour(base+720)==6,"Next morning")
@@ -50,11 +59,15 @@ func run() -> void:
 	for screen in [Vector2i(1280,720),Vector2i(1600,720)]:
 		root.size=screen
 		await process_frame
+		var build: Rect2 = h.management.build_button()
+		var width := ThemeDB.fallback_font.get_string_size("Management",HORIZONTAL_ALIGNMENT_LEFT,-1,17).x
+		check(build.size.x-122>width/2+5 and 122-width/2>56,"Build icon and label fit")
 		check(not h.clock_area().intersects(h.message_area()) and not h.clock_area().intersects(h.task_header()),"Clock fits")
 	tap(f.get_canvas_transform()*Vector2(221,250))
 	walk(f)
 	await process_frame
 	check(s.indoors and f.cabin.visible and not f.beds.visible,"Enter home")
+	check(not lamps.lights[0].is_visible_in_tree(),"Street lights stay outside")
 	tap(f.get_canvas_transform()*Vector2(405,311))
 	walk(f)
 	await process_frame

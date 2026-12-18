@@ -36,16 +36,11 @@ func run() -> void:
 	check(state.tasks_open and h.quest_page=="first_steps","Farm quest first")
 	tap(h.quest_action().get_center())
 	check(not state.tasks_open and not h.gear_open,"Back to farm")
-	state.levels.watering_can=4
-	state.income.sunroot=64
-	state.income.berrybean=70
-	state.spending.watering_can=180
-	state.spending.berrybean_seed=12
-	state.spending.sunroot_seed=2
+	state.spending.berrybean_seed=60
 	for goal in Progress.GOALS:
 		state.mark(goal)
 	farm.persist()
-	check(state.gold()==40 and state.gear_progress()==1,"Existing watering can counts")
+	check(state.gold()==40 and state.gear_progress()==0,"No armor upgrades yet")
 	tap(h.task_header().get_center())
 	await process_frame
 	check(h.quest_page=="first_helper" and state.active_quest()=="first_helper","Pet tutorial after First Steps")
@@ -61,7 +56,7 @@ func run() -> void:
 		tap(at)
 		tap(at)
 		if item==Progress.CHEST:
-			check(state.gear_progress()==2 and state.gold()==30,"Partial upgrades")
+			check(state.gear_progress()==1 and state.gold()==30,"Partial upgrades")
 	check(state.gold()==100 and state.active_quest()=="first_helper" and state.income.gear_up==100,"Completion reward")
 	check(h.feedback.contains("100 Gold"),"Completion shown")
 	tap(h.close_button().get_center())
@@ -101,9 +96,10 @@ func run() -> void:
 	tap(h.close_button().get_center())
 	tap(h.task_header().get_center())
 	for key in Progress.QUEST_NAMES:
+		if not state.available_quest(key): continue
 		check(h.gear_area().encloses(h.quest_card(key)),"Completed card fits")
 		for other in Progress.QUEST_NAMES:
-			if other!=key:
+			if other!=key and state.available_quest(other):
 				check(not h.quest_card(key).intersects(h.quest_card(other)),"Quest cards do not overlap")
 	farm.free()
 	var saved := Progress.new(path)
@@ -111,7 +107,6 @@ func run() -> void:
 	check(saved.new_reward==0 and saved.gold()==113 and saved.active_quest()=="","No repeat after reload")
 	var prior := Progress.new(path)
 	prior.income.first_steps=100
-	prior.levels.watering_can=3
 	prior.levels.chestplate=2
 	prior.levels.helmet=2
 	prior.save()
@@ -120,11 +115,9 @@ func run() -> void:
 	check(resumed.new_reward==100 and resumed.gold()==200,"Previously upgraded gear triggers payout")
 	var missing := Progress.new(path+"/missing")
 	missing.income.first_steps=100
-	missing.levels.watering_can=3
 	missing.levels.helmet=2
 	check(not missing.upgrade("chestplate") and not missing.income.has("gear_up") and missing.gold()==100 and missing.new_reward==0,"Failed write rolls reward back")
 	var early := Progress.new(path)
-	early.levels.watering_can=4
 	early.levels.chestplate=3
 	early.levels.helmet=2
 	early.settle_tasks()

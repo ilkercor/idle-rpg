@@ -1,6 +1,9 @@
 extends RefCounted
 
+const Economy = preload("res://economy.gd")
+const BUILDINGS := ["inn","farm"]
 const Battle = preload("res://expedition.gd")
+var inn = preload("res://inn_menu.gd").new()
 var center = preload("res://pet_center.gd").new()
 var collection = preload("res://collection.gd").new()
 var expedition = preload("res://dungeon_menu.gd").new()
@@ -11,6 +14,25 @@ const MUTED := Color("c7b6b3")
 const EDGE := Color("835d5c")
 const CARD := Color("403043")
 const ROWS := 5
+const HOUSE := [
+	".......##...###..",
+	"......#hh#..#b#..",
+	".....#hRRR###b#..",
+	"....#hRRRrr#bb#..",
+	"...#hRRrRRrr#b#..",
+	"..#hRRrrrRRrr##..",
+	".#hRRr#hh#rRrr##.",
+	"#hRRr#wwww#rRrrr#",
+	"####BBBBBBBBB####",
+	"..#BwwwwwwwwwB#..",
+	"..#B###ww####B#..",
+	"..#B#h#wB#hh#B#..",
+	"..#B###wB#bb#B#..",
+	"..#BwwwwB#bh#B#..",
+	".#BBBBBBB#bb#BB#.",
+	".###############."]
+const HOUSE_INK := {"#":"382133","h":"ffca58","R":"fe7740","r":"b63c30",
+	"B":"b96c39","b":"744034","w":"ffe4a0"}
 
 var hud
 var state: Progress
@@ -43,7 +65,19 @@ func rect(x: int,y: int,w: int,h: int) -> Rect2:
 func button() -> Rect2:
 	return Rect2(hud.inset+Vector2(0,73),Vector2(198,58))
 
+func build_button() -> Rect2:
+	var pets := button()
+	return Rect2(pets.position+Vector2(0,pets.size.y+8),pets.size)
+
+func build_tab(i: int) -> Rect2:
+	return rect(305+155*i,14,144,54)
+
 func draw_button() -> void:
+	hud.panel(build_button(),Color("275c54"))
+	var build := build_button()
+	Pet.pixels(hud,HOUSE,HOUSE_INK,build.position+Vector2(13,9),2.5)
+	hud.label("Build",build.position+Vector2(122,18),20)
+	hud.label("Management",build.position+Vector2(122,40),17,hud.GOLD)
 	hud.panel(button(),Color("275c54"))
 	Pet.portrait(hud,Progress.EGGS[0],button().position+Vector2(34,45),1.5,hud.nest_time)
 	var center := button().get_center()+Vector2(8,0)
@@ -57,6 +91,10 @@ func draw_button() -> void:
 		hud.draw_circle(badge,16,Color("bd3841"))
 		hud.label(str(hungry),badge,18,Color.WHITE)
 
+func open_support() -> void:
+	open("collection")
+	collection.support = true
+
 func open(target: String, pet_index: int=-1) -> void:
 	state = hud.inventory
 	confirming = ""
@@ -67,7 +105,7 @@ func open(target: String, pet_index: int=-1) -> void:
 	offset = 0
 	notice = ""
 	search.clear()
-	search.visible = page in ["bag","chest"] and not settings_open
+	search.visible = page in ["bag","chest"] and not settings_open and not editing(Progress.MEDIC) and not editing(Progress.CUB)
 	if page=="dungeon":
 		expedition.enter(state)
 	if page=="collection": collection.enter(state)
@@ -78,6 +116,7 @@ func open(target: String, pet_index: int=-1) -> void:
 	hud.queue_redraw()
 
 func close() -> void:
+	confirming = ""
 	page = ""
 	index = -1
 	search.hide()
@@ -113,8 +152,78 @@ func card_kind(j: int) -> String:
 func feed_all_button() -> Rect2:
 	return rect(456,13,420,60)
 
+func trade_tab() -> Rect2:
+	return rect(176,14,150,52)
+
 func train_button() -> Rect2:
-	return rect(635,14,240,52)
+	return rect(270,202,58,58)
+
+func upgrade_box() -> Rect2:
+	return rect(244,81,480,378)
+
+func upgrade_choice(accept: bool) -> Rect2:
+	return rect(491 if accept else 270,374,207,60)
+
+func dismiss_upgrade() -> void:
+	confirming = ""
+	search.visible = not settings_open and not editing(Progress.MEDIC) and not editing(Progress.CUB)
+
+func upgrade_press(pos: Vector2) -> void:
+	if not upgrade_box().has_point(pos) or upgrade_choice(false).has_point(pos):
+		dismiss_upgrade()
+	elif upgrade_choice(true).has_point(pos):
+		var pet: Dictionary = state.nest.pets[index]
+		if state.gold()<state.training_cost(pet):
+			return
+		dismiss_upgrade()
+		notice = state.nest_action("upgrade","",Time.get_unix_time_from_system(),index)
+		if notice=="":
+			notice = state.reward_notice() if state.new_reward>0 else state.skill_text(pet)
+			hud.traded.emit()
+
+func draw_level(pet: Dictionary) -> void:
+	var box := train_button()
+	var at := box.get_center()
+	var top: Vector2 = hud.gear_area().position
+	hud.label(pet.name,top+Vector2(154,215),20,hud.GOLD)
+	hud.label("Lv. %d   ·   %s" % [state.pet_level(pet),Progress.JOBS[pet.kind]],top+Vector2(154,245),18)
+	if state.training_cost(pet)==0:
+		hud.label("MAX",at,18,hud.GOLD)
+		return
+	var locked := state.deployed(pet.kind)
+	hud.panel(box,hud.DARK if locked else Color("276049"),EDGE if locked else hud.GREEN)
+	var ink: Color = MUTED if locked else hud.GREEN
+	hud.draw_rect(Rect2(at+Vector2(-4,-3),Vector2(8,16)),ink)
+	for i in 4:
+		hud.draw_rect(Rect2(at+Vector2(-4-i*3,-15+i*3),Vector2(8+i*6,3)),ink)
+
+func draw_upgrade() -> void:
+	var pet: Dictionary = state.nest.pets[index]
+	var next := pet.duplicate()
+	next.training += 1
+	var cost := state.training_cost(pet)
+	var enough := state.gold()>=cost
+	var at := upgrade_box().get_center()
+	hud.draw_rect(Rect2(Vector2.ZERO,hud.size),Color("120b1bc9"))
+	hud.panel(upgrade_box())
+	hud.label("Upgrade " + pet.name,at+Vector2(0,-147),26,hud.GOLD)
+	for future in [false,true]:
+		var target: Dictionary = next if future else pet
+		var y := -36 if future else -111
+		var ink: Color = hud.GREEN if future else hud.CREAM
+		hud.panel(Rect2(at+Vector2(-214,y),Vector2(428,68)),CARD,hud.GREEN if future else EDGE)
+		hud.label(("Next" if future else "Current")+"  ·  Lv. %d" % state.pet_level(target),at+Vector2(0,y+19),17,ink)
+		hud.label(state.skill_text(target),at+Vector2(0,y+45),20,ink)
+	hud.label("Cost  ·  %d Gold" % cost,at+Vector2(0,59),21,hud.GOLD)
+	var balance := state.gold()
+	var hint := "%d Gold available" % balance if enough else "Need %d more Gold" % (cost-balance)
+	hud.label(hint,at+Vector2(0,83),16,MUTED if enough else Color("ff9185"))
+	hud.shop_choice(upgrade_choice(false),"Cancel",false)
+	if enough:
+		hud.shop_choice(upgrade_choice(true),"Upgrade",true)
+	else:
+		hud.panel(upgrade_choice(true),CARD,EDGE)
+		hud.label("Upgrade",upgrade_choice(true).get_center(),21,MUTED)
 
 func feed_button() -> Rect2:
 	return rect(146,426,182,64)
@@ -144,29 +253,30 @@ func detail_press(pos: Vector2) -> bool:
 	if feed_button().has_point(pos):
 		feed()
 		return true
-	if state.deployed(pet.kind) and train_button().has_point(pos):
-		notice = "Recall the team first"
-		return true
 	if train_button().has_point(pos) and state.training_cost(pet)>0:
-		if confirming=="upgrade":
-			confirming = ""
-			notice = state.nest_action("upgrade","",Time.get_unix_time_from_system(),index)
-			if notice=="":
-				notice = state.skill_text(pet)
-				hud.traded.emit()
+		confirming = ""
+		if state.deployed(pet.kind):
+			notice = "Wait for the team to return"
 		else:
+			notice = ""
+			search.release_focus()
+			search.hide()
 			confirming = "upgrade"
-			var next := pet.duplicate()
-			next.training += 1
-			notice = "Next level  ·  "+state.skill_text(next)
 		return true
 	confirming = ""
 	notice = ""
-	if pet.kind in Progress.TRADERS and rect(320,14,150,52).has_point(pos):
+	if pet.kind in Progress.TRADERS and trade_tab().has_point(pos):
 		settings_open = not settings_open
 		search.visible = not settings_open
 	elif rect(36,426,101,64).has_point(pos):
 		heart_until = hud.nest_time+1.2
+	elif pet.kind==Progress.MEDIC:
+		if trade_tab().has_point(pos): open_support()
+		elif state.in_center and rect(344,14,163,52).has_point(pos):
+			center.enter("ward")
+			open("center")
+	elif pet.kind==Progress.CUB:
+		return true
 	elif settings_open:
 		market_controls(pos)
 	else:
@@ -189,8 +299,25 @@ func change(i: int, action: String, item: String="") -> void:
 	hud.traded.emit()
 
 func press(pos: Vector2) -> void:
+	if confirming=="upgrade":
+		upgrade_press(pos)
+		return
 	if hud.close_button().has_point(pos) or not hud.gear_area().has_point(pos):
 		close()
+		return
+	if page in BUILDINGS:
+		for i in BUILDINGS.size():
+			if build_tab(i).has_point(pos):
+				if page!=BUILDINGS[i]:
+					page = BUILDINGS[i]
+					confirming = ""
+					notice = ""
+					inn.enter_after_restore = false
+				return
+		if page=="inn":
+			inn.press(self,pos)
+		else:
+			field_press(pos)
 		return
 	if page=="dungeon":
 		expedition.press(self,pos)
@@ -260,12 +387,27 @@ func press(pos: Vector2) -> void:
 		offset += ROWS
 
 func draw() -> void:
+	draw_page()
+	if confirming=="upgrade":
+		draw_upgrade()
+
+func draw_page() -> void:
 	hud.draw_rect(Rect2(Vector2.ZERO,hud.size),Color("120b1bbd"))
+	if page=="dungeon":
+		expedition.draw(self)
+		return
 	hud.panel(hud.gear_area())
 	hud.shop_choice(hud.close_button(),"×",false)
 	var top: Vector2 = hud.gear_area().position
-	if page=="dungeon":
-		expedition.draw(self)
+	if page in BUILDINGS:
+		hud.journal_line("Build Management",top+Vector2(26,49),hud.GOLD,25)
+		for i in BUILDINGS.size():
+			hud.shop_choice(build_tab(i),BUILDINGS[i].capitalize(),page==BUILDINGS[i])
+		hud.label("%d Gold"%state.gold(),top+Vector2(748,42),23,hud.GOLD)
+		if page=="inn":
+			inn.draw(self,top)
+		else:
+			draw_fields(top)
 		return
 	if page=="collection":
 		collection.draw(self)
@@ -279,11 +421,11 @@ func draw() -> void:
 	hud.shop_choice(rect(24,14,138,52),"Pets",false)
 	if index<0:
 		hud.label("Global Inventory",top+Vector2(484,40),28,hud.GOLD)
-	else:
-		var current: Dictionary = state.nest.pets[index]
-		var price := state.training_cost(current)
-		var caption := "Max level" if price==0 else ("Confirm" if confirming=="upgrade" else "Upgrade")+"  ·  %d G" % price
-		hud.shop_choice(train_button(),caption,price>0 and state.gold()>=price)
+	elif editing(Progress.MEDIC):
+		hud.shop_choice(trade_tab(),"Collection",false)
+		if state.in_center: hud.shop_choice(rect(344,14,163,52),"Infirmary",false)
+	elif state.nest.pets[index].kind in Progress.TRADERS:
+		hud.shop_choice(trade_tab(),"Inventory" if settings_open else "Settings",false)
 	hud.panel(rect(22,87,320,429),CARD,EDGE)
 	if index<0:
 		Pet.pixels(hud,Pet.BOX,Pet.WOOD,top+Vector2(118,134),8)
@@ -295,8 +437,7 @@ func draw() -> void:
 	else:
 		var pet: Dictionary = state.nest.pets[index]
 		Pet.pet_pose(hud,pet,top+Vector2(182,191),4,hud.nest_time,not state.fed(pet))
-		hud.label(pet.name,top+Vector2(182,215),20,hud.GOLD)
-		hud.label("Lv. %d   ·   %s" % [state.pet_level(pet),Progress.JOBS[pet.kind]],top+Vector2(182,249),18)
+		draw_level(pet)
 		for j in pet.bag.size():
 			var key: String = pet.bag.keys()[j]
 			var slot := cargo(j)
@@ -306,6 +447,10 @@ func draw() -> void:
 		if Battle.slot(pet.kind)>=0:
 			hud.label(job_status(pet),top+Vector2(182,320),19,hud.GREEN)
 			hud.label(Battle.skill(pet.kind),top+Vector2(182,363),14,MUTED)
+		elif pet.kind==Progress.MEDIC:
+			hud.label("On duty" if state.fed(pet) else "Hungry",top+Vector2(182,334),22,hud.GREEN if state.fed(pet) else hud.GOLD)
+		elif pet.kind==Progress.CUB:
+			hud.label(job_status(pet),top+Vector2(182,334),20,hud.GREEN)
 		elif pet.bag.is_empty():
 			hud.label("Empty",top+Vector2(182,334),22,MUTED)
 		hud.shop_choice(rect(36,426,101,64),"Pet",false)
@@ -318,6 +463,12 @@ func draw() -> void:
 			var at := top+Vector2(222,115+30*(heart_until-hud.nest_time))
 			Pet.pixels(hud,[".##.##.","#######","#######",".#####.","..###..","...#..."],{"#":"ff7798"},at,4)
 		hud.label(state.skill_text(pet),top+Vector2(182,273),15,MUTED)
+		if pet.kind==Progress.CUB:
+			draw_feeder(top)
+			return
+		if pet.kind==Progress.MEDIC:
+			draw_medic(top)
+			return
 		if settings_open:
 			market_controls()
 			hud.label(notice,top+Vector2(654,491),17,hud.GOLD)
@@ -345,11 +496,35 @@ func draw() -> void:
 		hud.shop_choice(rect(848,466,90,51),">",false)
 	hud.label(notice if notice!="" else "%d items" % list.size(),top+Vector2(654,491),17,hud.GOLD)
 
+func draw_feeder(top: Vector2) -> void:
+	hud.panel(rect(366,87,572,368),CARD,EDGE)
+	var c := top+Vector2(652,0)
+	hud.label("Daily feeding  ·  6 AM",c+Vector2(0,133),25,hud.GOLD)
+	Art.icon(hud,Progress.FOOD,c+Vector2(0,202),4)
+	hud.label("Pet Food  ×%d    ·    %d hungry" % [state.counts[Progress.FOOD],state.hungry().size()],c+Vector2(0,267),21)
+	hud.label("Uses stored food first, then buys the rest",c+Vector2(0,312),18,MUTED)
+	hud.label("for %d Gold each at the market." % Economy.BUY[Progress.FOOD],c+Vector2(0,338),18,MUTED)
+	hud.label("Eats last and stays awake even when hungry.",c+Vector2(0,402),18,hud.GREEN)
+	hud.label(notice if notice!="" else "%d Gold" % state.gold(),c+Vector2(0,486),18,hud.GOLD)
+
+func draw_medic(top: Vector2) -> void:
+	hud.panel(rect(366,87,572,368),CARD,EDGE)
+	var c := top+Vector2(652,0)
+	hud.label("Infirmary",c+Vector2(0,133),26,hud.GOLD)
+	hud.label("Treatment times while fed",c+Vector2(0,176),19)
+	for i in 2:
+		var y := 246+i*65
+		var seconds: int = Progress.Care.RECOVERY[i]
+		hud.journal_line(["Defeat","Boss defeat"][i],top+Vector2(408,y+7),hud.CREAM,19)
+		hud.label(expedition.duration(seconds),c+Vector2(47,y),20,MUTED)
+		hud.label("→",c+Vector2(112,y),21,hud.CREAM)
+		hud.label(expedition.duration(roundi(seconds*(1.0-state.medic_percent()/100.0))),c+Vector2(180,y),21,hud.GREEN)
+	hud.label("Feed daily to shorten ongoing and new treatments.",c+Vector2(0,410),17,MUTED)
+	hud.label(notice if notice!="" else "%d Gold" % state.gold(),c+Vector2(0,486),18,hud.GOLD)
+
 func delivery_status(pet: Dictionary) -> String:
 	if not state.fed(pet):
 		return "Sleeping"
-	if not pet.working:
-		return "Off duty"
 	if not pet.bag.is_empty():
 		return "To chest"
 	var source := state.awake_worker(Progress.MONKEY)
@@ -397,7 +572,7 @@ func draw_pets(top: Vector2) -> void:
 		hud.label(title_text,center+Vector2(0,9),px)
 		hud.label(Progress.JOBS[kind],center+Vector2(0,33),16,MUTED)
 		hud.label(status,center+Vector2(0,55),15,ink)
-	var ready := 0
+	var ready := int(state.dungeon.shards.get(Progress.MEDIC,0)>=Battle.COST)
 	for key in Battle.SPECIAL:
 		if state.pet_index(key)<0 and state.dungeon.shards.get(key,0)>=Battle.COST: ready += 1
 	var book := collection_button()
@@ -418,6 +593,7 @@ func draw_pets(top: Vector2) -> void:
 	hud.label(notice if notice!="" else "Tap a pet to manage it. Meals reset at 6 AM.",top+Vector2(484,502),18,hud.GOLD if notice else MUTED)
 
 func job_status(pet: Dictionary) -> String:
+	if pet.kind==Progress.CUB: return state.feeder.status(state.nest.get("breakfast",{}))
 	if state.deployed(pet.kind): return "On expedition"
 	if not state.patient(pet.kind).is_empty(): return "Recovering"
 	if state.producing(pet.kind): return "Shard forge" if state.fed(pet) else "Forge · Hungry"
@@ -427,7 +603,6 @@ func job_status(pet: Dictionary) -> String:
 		Progress.ELEPHANT:
 			if pet.bag.is_empty(): return "No seeds"
 		Progress.DONKEY: return delivery_status(pet)
-		Progress.CUB: return "Warming egg" if hud.last_timer>0 else "Keeping warm"
 		Progress.ROCCO:
 			if not pet.bag.is_empty(): return "To market"
 			if pet.get("travel",0)>0: return "Returning"
@@ -479,3 +654,48 @@ func market_controls(pos: Variant=null) -> bool:
 func set_option(kind: String,key: String,value: Variant) -> bool:
 	notice = "" if state.configure_trade(kind,key,value) else "Could not save settings"
 	return true
+
+func field_button() -> Rect2:
+	return rect(284,416,400,68)
+
+func field_press(pos: Vector2) -> void:
+	if not field_button().has_point(pos) or state.at_limit(Economy.FIELD):
+		confirming = ""
+		return
+	if state.gold()<state.price(Economy.FIELD):
+		notice = "Not enough Gold"
+	elif confirming!=Economy.FIELD:
+		confirming = Economy.FIELD
+		return
+	elif state.upgrade(Economy.FIELD):
+		notice = "All four beds upgraded to level %d" % state.levels.field
+		hud.traded.emit()
+	else:
+		notice = "Could not save. No Gold spent."
+	confirming = ""
+
+func draw_fields(top: Vector2) -> void:
+	var level := int(state.levels.field)
+	Art.icon(hud,Progress.ROOT,top+Vector2(77,122),4)
+	Art.icon(hud,Progress.BERRY,top+Vector2(891,122),4)
+	hud.label("Field level %d   ·   All four beds" % level,top+Vector2(484,106),25,hud.GOLD)
+	hud.label("Each harvest gives one crop or a larger yield. Figgy’s bonus stacks.",top+Vector2(484,143),18)
+	var columns := [146,362,585,799]
+	var headers := ["Level","Multi-crop chance","Total if triggered","Cost"]
+	for i in columns.size():
+		hud.label(headers[i],top+Vector2(columns[i],186),18,hud.GOLD)
+	for tier in range(1,Economy.FIELD_MAX+1):
+		var row := rect(48,204+(tier-1)*40,872,37)
+		hud.panel(row,Color("22594f") if tier==level else hud.DARK,hud.GREEN if tier==level else Color("644b50"))
+		var amount := "—" if tier==1 else "2" if tier==2 else "2–%d" % tier
+		var price := "Owned" if tier<=level else "%d Gold" % Economy.cost(Economy.FIELD,tier-1)
+		var values := [str(tier)+"  ·  Current" if tier==level else str(tier),"%d%%" % Economy.extra_chance(tier),amount,price]
+		for i in columns.size():
+			hud.label(values[i],Vector2(top.x+columns[i],row.get_center().y),18,hud.GREEN if tier==level else hud.CREAM)
+	var maxed := state.at_limit(Economy.FIELD)
+	var caption := "Max field level"
+	if not maxed:
+		var action := "Confirm" if confirming==Economy.FIELD else "Upgrade"
+		caption = "%s to Lv. %d   ·   %d Gold" % [action,level+1,state.price(Economy.FIELD)]
+	hud.shop_choice(field_button(),caption,not maxed and state.gold()>=state.price(Economy.FIELD))
+	hud.label(notice if notice!="" else "Applies to hand picking and automatic harvesting.",top+Vector2(484,508),18,hud.GOLD if notice else hud.CREAM)

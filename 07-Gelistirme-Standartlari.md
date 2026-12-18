@@ -1,6 +1,6 @@
 # Geliştirme ve üretim standartları
 
-**14 Aralık 2026 · IdleRPG v0.21.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
+**14 Aralık 2026 · IdleRPG v0.22.0.** K11 ile Godot 4.8 Stable, GDScript ve Compatibility seçildi. Çalıştırma yönergeleri [README](README.md) içinde.
 
 ## Motor karşılaştırması · 12 Aralık 2026
 
@@ -23,7 +23,7 @@
 - **Eylemler** — game/hand.gd içinde `play_action` eldeki görüntüyü geçici olarak değiştirir. Çapa sapından döner, sulama kabı eğilir ve damla bırakır. Ekimde paket, hasatta ürün gösterilir. Yeni eylem önceki gösterimi devralır. Bitince son seçili yuvaya dönülür. Eylem envanteri değiştirmez. Kılıç için aynı gösterim yolu hazırdır. Savaş henüz uygulanmadı.
 - **Görevler** — Quests her açılışta etkin görevi seçer. Menü oyun açıldığında kapalıdır. First Helper ve Gear Up, First Steps ödendiğinde birlikte açılır. Pippo’nun ilk ekimi pippo_planted olarak kaydedilir. TARGETS eşikleri kayıt yüklenirken ve seviye değişirken kontrol edilir. Ödül ve son yükseltme aynı kayda yazılır. First Steps dört bağımsız hedefi gösterir. İki ekim, Berrybean seçimi ve her iki türün hasadı ayrı ayrı izlenir. Aynı türü iki kere toplamak son görevi bitirmez. Panel ve çubuk üzerindeki dokunuşlar dünyaya hareket komutu göndermez.
 - **Ekonomi** — [game/economy.gd](game/economy.gd) etkin tutarları ve güç artışlarını tanımlar. [Ekonomi belgesi](04-Han-ve-Ekonomi.md) gelir ve gider kaynaklarını açıklar. Görev grubuna verilen sabit kimlik aynı zamanda ödeme anahtarıdır. Görevlerin sırasını değiştirmek ödeme anahtarını değiştirmez. Yeni gruplar eski grubun koşullarını genişletmemelidir.
-- **Ekipman** — Oyuncu bir ekipmanın tek örneğine sahiptir. Gear yükseltilebilen yedi eşyayı gösterir. Çapanın etkisi sabittir ve Gear listesi dışındadır. Kask, göğüslük, eldiven ve bot sürekli kuşanılır. Savunma, kalkan ve dört zırh parçasının katkılarından hesaplanır. Onaydan sonra bakiye ve seviye birlikte yazılır. Kayıt başarısızsa yükseltme geri alınır.
+- **Ekipman** — Oyuncu bir ekipmanın tek örneğine sahiptir. Gear yükseltilebilen altı eşyayı gösterir. Çapa ve sulama kabı sabit araçlardır ve Gear dışında kalır. Kask, göğüslük, eldiven ve bot sürekli kuşanılır. Savunma, kalkan ve dört zırh parçasının katkılarından hesaplanır. Onaydan sonra bakiye ve seviye birlikte yazılır. Kayıt başarısızsa yükseltme geri alınır.
 - **Yuva** — game/progress.gd içindeki nest_action açma, günlük beslenme ve eğitim işlemlerini stok ve Gold ile birlikte kaydeder. fed_day son beslenme gününü tutar. Sıfır henüz beslenmediği anlamına gelir. worker atamayı, awake_worker o gün çalışan peti bulur. Çanta ve konum uyurken korunur. game/companion.gd karakterleri, görev efektlerini ve uyku animasyonunu çizer.
 - **Kayıt** Geliştirme aşamasında yalnızca güncel kayıt biçimini destekle. Önce user://farm-v12.json, sonra aynı dosyanın .backup yedeği okunur. Sürüm ve veri doğrulaması yüklemeden önce yapılır. Yayına kadar eski test kayıtlarına özel dönüşüm veya iade kodu ekleme.
 - **Görseller** — İlk sabah konseptinden AI ile türetilen game/art/meadow.png arka planda oyuncuyu ve tarhları içermez. game/art/ranger.png şeffaf 4 × 4 atlasında aşağı, sol, sağ ve yukarı yürüyüş için dörder kare bulunur. Kare sınırları farm.gd içinde belirlenir.
@@ -33,6 +33,10 @@
 Ev çizimi game/art/cabin.png dosyasında tutulur. Çizim değişirse cabin.gd içindeki yatak ve paspas alanlarını, cabin.gdshader içindeki pencere ve ışık konumlarını birlikte güncelle.
 
 ### Test kaydı
+
+14 Aralık 2026 · v0.22.0. Godot 4.8 headless ile 16 grupta 1.078 kontrol geçti. `game/tests/inn.gd` içindeki 117 kontrol, salonda yürümeyi, masa ve tezgâh engellerini, iki giriş yöntemini, onay ve kayıt hatalarını, seviye sınırlarını, çevrimdışı ödemeleri ve dokuz seviyedeki müşteri akışını kapsar. `game/inn.gd` ödemeyi zaman damgası ve tamamlanmış servis oranıyla hesaplar. `game/inn_traffic.gd` yalnızca görsel trafiği yönetir. Han çalışanları çiftlik peti listesine eklenmez.
+
+14 Aralık 2026 · Mendingpaw. Godot 4.8 ile 15 test grubunda 961 kontrol geçti. `game/tests/medic.gd` içindeki 43 kontrol ilk dönüşü, rapordan Support Pets ekranına geçişi, görev ödüllerini, geri yüklemeyi ve kayıt hatalarını kapsar. Revir süreleri `game/care.gd` içinde kalan tedavi miktarından hesaplanır. Besleme ve yükseltme sonrasında geçen süre korunur, bekleyenlerin yatak sırası yeniden hesaplanır. Mendingpaw shard bakiyesinin sıfır olması ödülün harcandığını gösterir. Kayıtta bu anahtarı silme.
 
 14 Aralık 2026 · v0.21.0. Godot headless ile 908 kontrol geçti. Revirde tekli ve toplu tedavi, ücret onayı, hasta listesinin değişmesi ve kayıt hatasında geri alma sınandı. 29 tabela kontrolü iki ekran genişliğinde konumu, dokunmayı ve uzun çevirilere uyumu doğrular. Sahanın 50 kontrolü bir ila dokuz petin paylaşımını, tribünü, dönüşümlü ve eşli çalışmayı kapsar. Antrenman sahası için minderler, hareketli seçim, görev ve sefer durumları sınandı. Eski yumurta alanında serbest yürüyüş ve dışarıdaki yuva etkileşiminin kaldırılması sınandı. Yeni merkez girişine ve taşınan antrenman sahasına erişim de doğrulandı. Merkezin 66 kontrolü arasında beşli kuluçka, sıra, Toastuft hız bonusu, iki seferden altı yaralı, çevrimdışı ilerleme, kayıt hatası ve üretim sırasında sefer kısıtı var. Kapıya yürüyüş, bağımsız oda kaydı, koridorda hareket, paspastan çıkış ve joystick ile revir erişimi de sınanır.
 

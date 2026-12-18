@@ -27,7 +27,7 @@ const Battle = preload("res://expedition.gd")
 func sample_turn(kind: String, stage: int, turn: int) -> Dictionary:
 	var team := Battle.TEAM.duplicate()
 	team[Battle.slot(kind)] = kind
-	var fight := Battle.start([1,1,1],"push",stage,0,720,team)
+	var fight := Battle.start([1,1,1],"push",stage,0,team)
 	fight.hp[0] = 60
 	fight.round = turn-1
 	fight.tick = Battle.WALK+turn
@@ -41,7 +41,7 @@ func run() -> void:
 	check(sample_turn("rimepuff",12,4).damage==5,"Frost extended shield")
 	check(sample_turn("crowndusk",12,6).amount==32,"Crown doubled healing")
 	var online := Battle.fresh()
-	online.run = Battle.start([3000,3000,3000],"push",1,0,720)
+	online.run = Battle.start([3000,3000,3000],"push",1,0)
 	var offline := online.duplicate(true)
 	for tick in range(1,320):
 		Battle.advance(online,tick)
@@ -52,9 +52,9 @@ func run() -> void:
 		check(online.shards.get(kind,0)>=5,"First clears guarantee shards for "+kind)
 		var farm := Battle.fresh()
 		farm.best=300
-		farm.run=Battle.start([3000,3000,3000],"farm",10+zone*50,0,720)
+		farm.run=Battle.start([3000,3000,3000],"farm",10+zone*50,0)
 		Battle.advance(farm,720)
-		check(farm.shards.keys()==[kind] and farm.report.shards==farm.shards,"Farm region and payout")
+		check(farm.shards.keys()==[kind] and farm.report.is_empty() and farm.run.shards==farm.shards,"Farm region and payout")
 	var f = Scene.instantiate()
 	var s := Progress.new(path)
 	f.state=s

@@ -17,7 +17,6 @@ const BED := [
 	"#L#WAAAAAAAAAAAAAAAW#L#","#M#TTTTTTTTTTTTTTTTT#M#","##LLLLLLLLLLLLLLLLLLL##",
 	".#MMDDDDDDDDDDDDDDDMM#.",".###...............###."]
 const BASKET := ["#####################","#YYYYYYYYYYYYYYYYYYY#",".#LMMMLMMMLMMMLMMML#.",".#MLLLMLLLMLLLMLLLM#.","..#MMMLMMMLMMMLMMM#..","..#LLLMLLLMLLLMLLL#..","...#MMMMMMMMMMMMM#...","....#############...."]
-const CAP := ["..##########..",".#WWRRWWRRWW#.","#WWRRRRRRRRWW#","#WWWRRRRRRWWW#","#WWWWRRRRWWWW#",".#WWWWRRWWWW#.",".#PPPPPPPPPP#.","..##########.."]
 const STONE := ["....##....","...#WW#...","..#WAVV#..",".#WAAVVU#.","#WAAVVVUU#","#AAVVVVUU#",".#AVVVUU#.","..#VVUU#..","...#UU#...","....##...."]
 const PLINTH := ["...##############...","..#YYYYYYYYYYYYYY#..",".#LUUUVVVVVVVVUUUL#.",".#MYMMUUUUUUUUMMYM#.",".#MDMMDDDDDDDDMMDM#.","#LLLLLLLLLLLLLLLLLL#","####################"]
 
@@ -39,20 +38,19 @@ const ZONES := {
 	"Exit":EXIT,
 	"Basket":Rect2(410,407,106,114),
 	"Shards":Rect2(201,223,98,82),
-	"Helper":Rect2(302,235,98,71),
 	"Eggs":Rect2(191,198,326,320),
 	"Forge":Rect2(531,206,218,161),
+	"Medic":Rect2(884,227,90,72),
 	"Ward":Rect2(762,197,330,324)
 }
 const STOPS := {"Exit":Vector2(640,564),"Eggs":Vector2(345,543),"Basket":Vector2(461,543),
-	"Forge":Vector2(640,387),"Ward":Vector2(894,543),"Shards":Vector2(241,543),"Helper":Vector2(345,543)}
+	"Forge":Vector2(640,387),"Medic":Vector2(894,543),"Ward":Vector2(894,543),"Shards":Vector2(241,543)}
 var state: Progress
 var clock := 0.0
 
 func station(p: Vector2) -> String:
 	for key in ZONES:
 		if ZONES[key].has_point(p):
-			if key=="Helper" and state.pet_index(Progress.CUB)<0: return "Eggs"
 			return key
 	return ""
 
@@ -137,18 +135,11 @@ static func furniture(c: CanvasItem,s: Progress,origin: Vector2,t: float,now: fl
 	placard(c,Vector2(175,60),"Egg shop")
 	placard(c,Vector2(753,60),"Infirmary")
 	placard(c,Vector2(860,310),"%d waiting" % maxi(0,s.dungeon.ward.size()-5))
-	var cub := s.pet_index(Progress.CUB)
-	if cub>=0:
-		var helper: Dictionary = s.nest.pets[cub]
-		Pet.pet_pose(c,helper,Vector2(175,147),2.6,t,not s.fed(helper,now) or not helper.working)
+	var nurse := s.pet_index(Progress.MEDIC)
+	if nurse<0:
+		Pet.pixels(c,["...####...","..#YYYY#..",".#Y#..#Y#.",".#Y#..#Y#.","##########","#YYYYYYYY#","#YYY##YYY#","#YYY##YYY#","#YYYYYYYY#","##########"],INK,Vector2(733,92),4)
 	else:
-		Pet.pixels(c,Pet.FIRE,Pet.PALETTE[1],Vector2(155,96),5)
-	# The resident medic is an NPC and never takes a party slot.
-	var fur := {"#":"49243f","L":"fff3db","M":"e4b49c","D":"97556b","W":"ffffff","P":"fc8796"}
-	for x in [724,758]: Pet.pixels(c,Pet.EAR,fur,Vector2(x,93),3)
-	Pet.pixels(c,Pet.BODY,fur,Vector2(723,93),3,false,fmod(t,3.0)>2.8)
-	Pet.pixels(c,CAP,INK,Vector2(732,82),3)
-	Pet.pixels(c,["RRRRRRRRRR",".PPRYYRPP."],INK,Vector2(738,131),3)
+		Pet.pet_pose(c,s.nest.pets[nurse],Vector2(753,147),3,t,s.awake_worker(Progress.MEDIC,now)<0)
 	var job: Dictionary = s.nest.forge
 	Pet.pixels(c,PLINTH,INK,Vector2(404,145),6)
 	Pet.pixels(c,STONE,INK,Vector2(434,79+sin(t*3)*5),6)

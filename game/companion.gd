@@ -179,26 +179,14 @@ func play_work(events: Array) -> void:
 
 
 # Follow the path south of the well and beds, from the chest to Figgy.
-const DELIVERY_PATH := [Vector2(425,423),Vector2(507,541),Vector2(733,655),Vector2(843,680)]
-
 func delivery_point(pet: Dictionary) -> Vector2:
-	var distance: float = pet.get("travel",0)*delivery_length
-	for i in range(1,DELIVERY_PATH.size()):
-		var start: Vector2 = DELIVERY_PATH[i-1]
-		var end: Vector2 = DELIVERY_PATH[i]
-		var segment := start.distance_to(end)
-		if distance<=segment:
-			return start.lerp(end,distance/segment)
-		distance -= segment
-	return DELIVERY_PATH.back()
-
-var delivery_length := 0.0
-
-func _init() -> void:
-	for i in range(1,DELIVERY_PATH.size()):
-		delivery_length += DELIVERY_PATH[i-1].distance_to(DELIVERY_PATH[i])
+	return Paths.delivery_point(pet)
 
 func pet_at(point: Vector2) -> int:
+	var feeder := state.worker(Progress.CUB)
+	if feeder>=0:
+		var at: Vector2 = state.feeder.position(state.nest.get("breakfast",{}),Time.get_unix_time_from_system())
+		if point.distance_to(at-Vector2(0,24))<=30: return feeder
 	var nearest := -1
 	var best := INF
 	for pose in yard_layout(Time.get_unix_time_from_system()):
@@ -297,6 +285,38 @@ func _draw() -> void:
 				var pos := bed.lerp(feet-Vector2(0,24),t)-Vector2(0,80*sin(t*PI))
 				Art.icon(self,effect.crop,pos,2.2*(1-smoothstep(0.8,1,t)))
 
+	draw_feeder()
+
+func draw_feeder() -> void:
+	if state.pet_index(Progress.CUB)<0: return
+	var now := Time.get_unix_time_from_system()
+	var job: Dictionary = state.nest.get("breakfast",{})
+	var feet: Vector2 = state.feeder.position(job,now)
+	var left := float(job.get("due",0))-now
+	var walking: bool = left>state.feeder.PAUSE
+	var bob := absf(sin(clock*(11 if walking else 3)))*(6 if walking else 2)
+	draw_rect(Rect2(feet-Vector2(22,5),Vector2(44,8)),Color("321c3466"))
+	portrait(self,Progress.CUB,feet-Vector2(0,bob),2.4,clock)
+	var target: String = job.get("target","")
+	if target=="wait":
+		Art.icon(self,Progress.FOOD,feet-Vector2(0,75),2)
+		return
+	if target not in Progress.SPECIES: return
+	pixels(self,SACK,MARKET_INK,feet+Vector2(-36,-31-bob),2.5)
+	if walking or left<=0: return
+	var pet: Dictionary = state.nest.pets[state.pet_index(target)]
+	if state.fed(pet,now): return
+	var end := feet-Vector2(0,26)
+	if POSTS.has(target): end = POSTS[target]-Vector2(0,20)
+	elif target in Progress.TRADERS: end = market_point(pet)-Vector2(0,20)
+	elif target==Progress.DONKEY: end = delivery_point(pet)-Vector2(0,20)
+	elif Battle.slot(target)>=0:
+		for pose in yard_layout(now):
+			if state.nest.pets[pose.index].kind==target: end = pose.at-Vector2(0,14)
+	var t: float = clampf(1-left/state.feeder.PAUSE,0,1)
+	var bowl := (feet-Vector2(20,32)).lerp(end,t)
+	Art.icon(self,Progress.FOOD,bowl-Vector2(0,52*sin(t*PI)),2.2)
+
 func droplet(start: Vector2, target: Vector2, t: float, water: bool) -> void:
 	var point := start.lerp(target,t)
 	point.y -= 310*t*(1-t)
@@ -380,8 +400,22 @@ static func rest_pose(c: CanvasItem, kind: String, feet: Vector2, px: float, t: 
 		Progress.MONKEY:
 			pixels(c,["ggg.","gGGg",".gGG","..gg"],ink,head+Vector2(14,9)*px,px)
 
+const CAP := ["..##########..",".#WWRRWWRRWW#.","#WWRRRRRRRRWW#","#WWWRRRRRRWWW#","#WWWWRRRRWWWW#",".#WWWWRRWWWW#.",".#PPPPPPPPPP#.","..##########.."]
+const MEDIC_INK := {"#":"49243f","L":"fff3db","M":"e4b49c","D":"97556b","W":"ffffff","P":"fc8796","R":"db4669","Y":"ffcd62"}
+
+static func medic(c: CanvasItem,feet: Vector2,px: float,t: float,asleep: bool=false) -> void:
+	var at := (feet-Vector2(10,18)*px).round()
+	for x in [0,11]: pixels(c,EAR,MEDIC_INK,at+Vector2(x,0)*px,px)
+	pixels(c,BODY,MEDIC_INK,at,px,false,asleep or fmod(t,3.0)>2.8)
+	pixels(c,CAP,MEDIC_INK,at+Vector2(3,-4)*px,px)
+	pixels(c,["RRRRRRRRRR",".PPRYYRPP."],MEDIC_INK,at+Vector2(5,13)*px,px)
+
 static func pet_pose(c: CanvasItem, pet: Dictionary, feet: Vector2, px: float, t: float, asleep: bool) -> void:
-	if not asleep:
+	if pet.kind==Progress.MEDIC:
+		medic(c,feet,px,t,asleep)
+		if asleep: zzz(c,feet+Vector2(-10,-14)*px,t)
+		return
+	if not asleep or pet.kind==Progress.CUB:
 		portrait(c,pet.kind,feet,px,t)
 		return
 	rest_pose(c,pet.kind,feet,px,t,not pet.bag.is_empty())
@@ -449,16 +483,10 @@ static func trader(c: CanvasItem,kind: String,feet: Vector2,px: float,t: float) 
 		pixels(c,PACK,ink,at+Vector2(14,10)*px,px)
 		pixels(c,[".Y..Y.","YWWWWY",".Y..Y."],ink,at+Vector2(7,10)*px,px)
 
-const ROUTES := {
-	Progress.ROCCO:[Vector2(339,478),Vector2(375,542),Vector2(358,609),Vector2(342,677),Vector2(341,743),Vector2(294,786),Vector2(227,795),MARKET.position+Vector2(55,202)],
-	Progress.NIBBY:[Vector2(1074,646),Vector2(985,742),Vector2(752,746),Vector2(540,767),Vector2(379,790),MARKET.position+Vector2(166,196)]}
 var sale_time := 0.0
 
 func market_point(pet: Dictionary) -> Vector2:
-	var route: Array = ROUTES[pet.kind]
-	var step := float(pet.get("travel",0))*(route.size()-1)
-	var i := mini(floori(step),route.size()-2)
-	return route[i].lerp(route[i+1],step-i)
+	return Paths.market_point(pet,pet.kind==Progress.ROCCO)
 
 func draw_market_pet(pet: Dictionary) -> void:
 	var at := market_point(pet)
@@ -658,6 +686,7 @@ const DIADEM := ["#....#....#","#Y#.#W#.#Y#","#YY#YYY#YY#",".#YYWYYYY#.",".#####
 const PLATE := ["##.....","#L##...","#WLL##.","#LLLMM#",".#MMMD#","..#DD#.","...##.."]
 
 static func special_ink(kind: String) -> Dictionary:
+	if kind==Progress.MEDIC: return {"#":"542236","W":"fffced","L":"ff91aa","M":"d84670"}
 	var colors: Array = COATS[Battle.SPECIAL.find(kind)]
 	return {"#":"25203e","L":colors[0],"M":colors[1],"D":colors[2],"Y":colors[3],"P":"ff8c94","W":"fff7e6"}
 

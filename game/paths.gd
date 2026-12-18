@@ -73,3 +73,29 @@ func route(start: Vector2, goal: Vector2) -> PackedVector2Array:
 	if best == INF:
 		return PackedVector2Array()
 	return grid.get_point_path(cell(start),choice)
+
+const DELIVERY_PATH := [Vector2(425,423),Vector2(507,541),Vector2(733,655),Vector2(843,680)]
+
+static func delivery_point(pet: Dictionary) -> Vector2:
+	var delivery_length := 0.0
+	for i in range(1,DELIVERY_PATH.size()):
+		delivery_length += DELIVERY_PATH[i-1].distance_to(DELIVERY_PATH[i])
+	var distance: float = pet.get("travel",0)*delivery_length
+	for i in range(1,DELIVERY_PATH.size()):
+		var start: Vector2 = DELIVERY_PATH[i-1]
+		var end: Vector2 = DELIVERY_PATH[i]
+		var segment := start.distance_to(end)
+		if distance<=segment:
+			return start.lerp(end,distance/segment)
+		distance -= segment
+	return DELIVERY_PATH.back()
+
+const ROUTES := [
+	[Vector2(339,478),Vector2(375,542),Vector2(358,609),Vector2(342,677),Vector2(341,743),Vector2(294,786),Vector2(227,795),MARKET.position+Vector2(55,202)],
+	[Vector2(1074,646),Vector2(985,742),Vector2(752,746),Vector2(540,767),Vector2(379,790),MARKET.position+Vector2(166,196)]]
+
+static func market_point(pet: Dictionary,seller: bool) -> Vector2:
+	var route: Array = ROUTES[0 if seller else 1]
+	var step := float(pet.get("travel",0))*(route.size()-1)
+	var i := mini(floori(step),route.size()-2)
+	return route[i].lerp(route[i+1],step-i)

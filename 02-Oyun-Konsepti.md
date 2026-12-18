@@ -1,5 +1,13 @@
 # Bir çiftlik, bir ekip, eski bir han
 
+**14 Aralık 2026 · Güncel han kararı**
+
+Han bağımsız bir pasif gelir kaynağıdır. Büyük kapı 1.000 Gold ile açılır. Çalışanlar otomatik gelir. Her yeni han seviyesi bir masa onarır. Şef, garson ve kasiyer kendi menüsünden geliştirilir. Özel petler için zindan, görevler ve Pet Center kullanılır. [Oynanabilir sürüm](README.md#han) ve [gelir hesabı](04-Han-ve-Ekonomi.md#han-geliri) güncel kuralları içerir.
+
+## Arşiv · İlk konsept
+
+Aşağıdaki 12 Aralık taslağındaki geçit, müşteri siparişleri, tarifler ve handan shard kazanma fikirleri K43 ile kaldırıldı.
+
 **Tartışma taslağı · 12 Aralık 2026**  
 Oyuncu vaadi önerisi — *Raise tiny monsters, grow their favorite food, and reopen an inn where travelers bring rare eggs.*
 
@@ -73,7 +81,7 @@ Süreler ve miktarlar deneme değerleri. Aşağıdaki sıra önce çiftliğe yö
 | 8–12 dk | İkinci kattan Mooncap getirir. Üçüncü katta yol bekçisini geçer. | Ticaret yolu açılır. Hanın salonu aydınlanır ve mutfak kullanılabilir hâle gelir. |
 | 12–15 dk | İlk siparişi tamamlar. | Mara bir shard verir. Sonraki hedef, oyuncunun verdiği bir karar olur. |
 
-**Başlangıç sandığı önerisi** — 6 Sunroot ve 3 Berrybean tohumu, 4 tarh, sabit çapa, seviye 1 sulama kabı, kılıç, kalkan, kask, göğüslük, eldiven ve bot. v0.5 sıfır Gold ile başlar. Dört tarım görevini tamamlayan oyuncu tek seferde 100 Gold alır. İlk üç katta tekrar gerektirmeden han açılabilsin. İlk özel pet için shard toplama önerisi [ekonomi örneğinde](04-Han-ve-Ekonomi.md) gösteriliyor.
+**Başlangıç sandığı önerisi** — 6 Sunroot ve 3 Berrybean tohumu, 4 tarh, sabit çapa ve sulama kabı, kılıç, kalkan, kask, göğüslük, eldiven ve bot. v0.5 sıfır Gold ile başlar. Dört tarım görevini tamamlayan oyuncu tek seferde 100 Gold alır. İlk üç katta tekrar gerektirmeden han açılabilsin. İlk özel pet için shard toplama önerisi [ekonomi örneğinde](04-Han-ve-Ekonomi.md) gösteriliyor.
 
 ## İlk denemede ne yeterli?
 
