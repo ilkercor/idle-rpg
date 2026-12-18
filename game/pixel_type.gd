@@ -59,7 +59,9 @@ func write(h,text: String,center: Vector2,scale: float,ink: Color,limit: float,s
 		else:
 			var px := roundi(scale*8)
 			while px>10 and ThemeDB.fallback_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>limit: px-=1
-			h.label(text,center,px,ink)
+			var font := ThemeDB.fallback_font
+			var span := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+			h.draw_string(font,(center+Vector2(-span/2,px*0.34)).round(),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,ink)
 			return
 	var unit := minf(scale*0.5,limit/maxf(1,width))
 	var at := (center-Vector2(width/2,7)*unit).round()

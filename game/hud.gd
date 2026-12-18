@@ -356,7 +356,44 @@ func drag_stick(pos: Vector2) -> void:
 	stick = ((pos - base())/59.0).limit_length()
 	queue_redraw()
 
+# Keep the illustrated corners at a fixed scale as the window grows.
+const MenuArt = preload("res://dungeon_menu.gd")
+var menu_drawing := false
+
+func menu_window(box: Rect2) -> void:
+	var dst := box.grow(9)
+	var xs := [62,194,1514,1646]
+	var ys := [567,665,789,887]
+	var dx := [dst.position.x,dst.position.x+29,dst.end.x-29,dst.end.x]
+	var dy := [dst.position.y,dst.position.y+22,dst.end.y-22,dst.end.y]
+	for y in 3:
+		for x in 3:
+			var patch := Rect2(dx[x],dy[y],dx[x+1]-dx[x],dy[y+1]-dy[y])
+			var source := Rect2(xs[x],ys[y],xs[x+1]-xs[x],ys[y+1]-ys[y])
+			draw_texture_rect_region(MenuArt.BUTTONS,patch,source)
+	draw_rect(box.grow(-6),Color("27151bd4"))
+	draw_rect(box.grow(-6),Color("d28a49"),false,2)
+
+func menu_card(r: Rect2, background: Color, edge: Color) -> void:
+	var accent := edge==GOLD or edge==GREEN
+	var rim := edge if accent else Color("976040")
+	var fill := background.lerp(Color("593525"),0.48)
+	if background.g>background.r: fill = Color("305340")
+	draw_rect(Rect2(r.position+Vector2(0,3),r.size),Color("1f101890"))
+	draw_rect(r,Color("24131a"))
+	draw_rect(r.grow(-2),rim)
+	draw_rect(r.grow(-4),fill)
+	draw_rect(Rect2(r.position+Vector2(5,4),Vector2(r.size.x-10,2)),Color("ffcc7733"))
+	for corner in [r.position+Vector2(3,3),r.end-Vector2(6,6)]:
+		draw_rect(Rect2(corner,Vector2(3,3)),Color("f0b865"))
+
 func panel(r: Rect2, background: Color = FILL, border: Color = GOLD) -> void:
+	if menu_drawing:
+		if background==FILL and r.size.x>=400:
+			menu_window(r)
+		else:
+			menu_card(r,background,border)
+		return
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
 	style.border_color = border
@@ -370,6 +407,9 @@ func panel(r: Rect2, background: Color = FILL, border: Color = GOLD) -> void:
 func label(text: String, center: Vector2, px: int, ink: Color = CREAM) -> void:
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+	if menu_drawing and px>=20 and text.length()<=26 and not text.contains("→"):
+		management.expedition.word(self,text,center,px/8.0,width+5,ink)
+		return
 	draw_string(font,(center+Vector2(-width/2.0,px*0.34)).round(),text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,ink)
 
 func draw_journal() -> void:
@@ -475,6 +515,10 @@ func open_helper_step() -> void:
 		"seeds": management.open("bag",inventory.pet_index(Progress.ELEPHANT))
 
 func journal_line(text: String, point: Vector2, ink: Color = CREAM, px: int = 21) -> void:
+	if menu_drawing and px>=24:
+		var width := ThemeDB.fallback_font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+		management.expedition.word(self,text,point+Vector2(width/2,-px*0.35),px/8.0,width,ink)
+		return
 	draw_string(ThemeDB.fallback_font,point,text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,ink)
 
 func draw_quests() -> void:
@@ -705,6 +749,7 @@ func _draw() -> void:
 		draw_line(cog+ray*9,cog+ray*14,GOLD,5)
 	draw_arc(cog,8,0,TAU,24,GOLD,5)
 	draw_controls()
+	menu_drawing = true
 	if settings:
 		draw_rect(Rect2(Vector2.ZERO,size),Color("130f20a0"))
 		panel(Rect2(size/2-Vector2(220,145),Vector2(440,290)))
@@ -722,9 +767,11 @@ func _draw() -> void:
 	if nest_open:
 		draw_nest()
 	if management.page!="":
+		menu_drawing = management.page!="dungeon"
 		management.draw()
 	if sleep_prompt:
 		draw_sleep()
+	menu_drawing = false
 	if fade>0:
 		draw_rect(Rect2(Vector2.ZERO,size),Color(0.04,0.025,0.09,sin(PI*fade)))
 
@@ -739,6 +786,9 @@ func show_shop(value: bool) -> void:
 	queue_redraw()
 
 func shop_choice(box: Rect2, title: String, selected: bool) -> void:
+	if menu_drawing:
+		management.expedition.button(self,box,title.replace("<","‹").replace(">","›"),selected)
+		return
 	panel(box,GOLD if selected else DARK,GOLD if selected else Color("786276"))
 	label(title,box.get_center(),21,DARK if selected else CREAM)
 
