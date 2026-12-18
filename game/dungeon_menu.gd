@@ -467,24 +467,24 @@ func draw_report(ui,top: Vector2,now: float) -> void:
 	var r: Dictionary = s.dungeon.report
 	var lost: bool = r.reason=="Defeat"
 	h.draw_rect(ui.rect(26,78,916,325),Color("0d2134f5"))
-	report_line(h,MODES[r.mode]+"   /   Expedition report",top+Vector2(484,133),25,h.GOLD)
+	report_line(h,"Last Result",top+Vector2(484,138),26,h.GOLD)
 	var reason := "Returned at dawn" if r.reason=="Dawn" else "Team recalled"
 	if lost: reason = "Defeated by %s on floor %d" % [Battle.enemy(r.floor),r.floor]
-	report_line(h,reason,top+Vector2(484,181),24,RED if lost else h.GREEN)
+	report_line(h,reason,top+Vector2(484,188),24,RED if lost else h.GREEN)
 	var values := [str(int(r.start)),str(int(r.wins)),"+%d" % r.gold,duration(r.elapsed)]
 	for i in 4:
-		report_line(h,["Start floor","Clears","Gold","Time"][i],top+Vector2(160+215*i,238),17,MUTED)
-		report_line(h,values[i],top+Vector2(160+215*i,275),28,h.GOLD)
+		report_line(h,["Start floor","Clears","Gold","Time"][i],top+Vector2(160+215*i,252),17,MUTED)
+		report_line(h,values[i],top+Vector2(160+215*i,292),28,h.GOLD)
 	var first: bool = r.get("medic_reward",false)
-	if first:
-		report_line(h,"Into the Depths complete!   +6 Mendingpaw shards",top+Vector2(484,322),21,h.GOLD)
-		button(h,reward_button(ui),"Open Collection")
-	else:
-		report_line(h,"Best cleared  ·  %d      Next floor  ·  %d" % [s.dungeon.best,s.dungeon.best+1],top+Vector2(484,322),19)
 	var loot := PackedStringArray()
 	for key in r.shards:
 		loot.append("%s +%d" % [Progress.SPECIES[key],r.shards[key]])
-	report_line(h,"Shards   ·   "+"    ".join(loot) if not loot.is_empty() else ("Combine six matching shards to unlock a pet." if first else "No shards this run"),top+Vector2(484,363),17,h.GREEN if not loot.is_empty() else MUTED)
+	if first:
+		report_line(h,"Into the Depths complete!   +6 Mendingpaw shards",top+Vector2(484,342),20,h.GOLD)
+		report_line(h,"Combine six matching shards to unlock a pet.",top+Vector2(484,372),16,MUTED)
+		button(h,reward_button(ui),"Open Collection")
+	elif not loot.is_empty():
+		report_line(h,"Shards   ·   "+"    ".join(loot),top+Vector2(484,352),18,h.GREEN)
 	var rest := s.recovery_left(now)
 	var status := "Recovering "+duration(rest) if rest>0 else "Team recovered"
 	if first:

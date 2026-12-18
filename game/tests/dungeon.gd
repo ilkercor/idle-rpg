@@ -134,9 +134,9 @@ func run() -> void:
 		check(not s.nest.pets[i].has("grown") and not s.fed(s.nest.pets[i]),"Adult and hungry at hatch")
 		tap(h.pets_link().get_center())
 		await process_frame
-		tap(ui.dungeon_button().get_center())
+		ui.open("dungeon")
 		await process_frame
-	check(ui.page=="dungeon" and s.gold()==415,"Team cost and dungeon shortcut")
+	check(ui.page=="dungeon" and s.gold()==415,"Team cost and dungeon menu")
 	for i in 3:
 		var pillow := Companion.Yard.feet(i,false,0)
 		check(f.stations.pet_at(pillow-Vector2(0,14))==i,"Select sleeping teammate")
@@ -161,7 +161,7 @@ func run() -> void:
 	preload("res://care.gd").admit(s.dungeon.ward,Battle.HEALER,now_yard,180)
 	check(not f.stations.yard_layout(now_yard).any(func(p): return p.index==2),"No training during recovery")
 	s.dungeon.ward.clear()
-	tap(ui.dungeon_button().get_center())
+	ui.open("dungeon")
 	drag(menu.member_box(ui,1).get_center(),menu.field_box(ui,0).get_center())
 	drag(menu.member_box(ui,0).get_center(),menu.field_box(ui,1).get_center())
 	check(menu.lineup==[Battle.FIGHTER,Battle.TANK],"Custom front line")
@@ -237,7 +237,7 @@ func run() -> void:
 	tap(ui.upgrade_choice(true).get_center())
 	check(s.nest.pets[1].training==1 and s.gold()==coins-cost-15,"Upgrade fighter")
 	tap(ui.rect(24,14,138,52).get_center())
-	tap(ui.dungeon_button().get_center())
+	ui.open("dungeon")
 	check(ui.page=="dungeon" and not menu.report,"Return from upgrade via Pets to team")
 	if menu.lineup.is_empty(): tap(menu.action_box(ui).get_center())
 	tap(menu.action_box(ui).get_center())

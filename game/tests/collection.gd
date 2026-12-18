@@ -75,8 +75,7 @@ func run() -> void:
 	check(s.unlock_special("briaruff")!="" and s.dungeon.shards.briaruff==6 and s.nest==pending,"Failed unlock rolls back")
 	s.path=path
 	var coins := s.gold()
-	ui.open("pets")
-	tap(ui.collection_button().get_center())
+	ui.open("collection")
 	check(ui.page=="collection" and book.selected==3,"Focus available unlock")
 	await process_frame
 	for zone in 6:

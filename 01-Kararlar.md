@@ -50,6 +50,7 @@
 | K42 | Tüm boşta olan savaş petleri sağ alttaki sahada uyur, tribünden izler veya dönüşümlü çalışır. Saha yükseltilmez ve güç kazandırmaz. | 14 Aralık 2026 · K09 güncellendi. |
 | K43 | Han 1.000 Gold ile açılır. Şef, garson ve kasiyer otomatik gelir ve yalnızca Inn Management üzerinden gelişir. | 14 Aralık 2026 · K38 ve K40 güncellendi. Hanın dokuz seviyesi, dokuz masası ve sekiz saatlik çevrimdışı kazanç sınırı var. |
 | K44 | Toastuft 06.00’da pazara gidip eksik mamayı alır, diğer petleri ve son olarak kendini besler. Açken uyumaz. | 18 Aralık 2026 · K33 ve K34 güncellendi. Kuluçka süresi ilk yumurtadan sonra 30 saniyedir. |
+| K45 | Pets menüsü sadeleştirildi; alt sıradaki Pet Center, Dungeon ve Collection kısayol düğmeleri kaldırıldı. | 18 Aralık 2026 · K38 güncellendi. Bu ekranlara harita/bina girişlerinden, kısayol tuşlarından (N, K) veya ilgili menülerden erişilir. |
 
 K07 ile çiftlikteki kontrol seçimi kesinleşti. [Oynanış](03-Yaratiklar-ve-Oynanis.md) ve [mobil arayüz](06-Gorsel-Tasarim.md) belgelerinde iki modun ayrıntıları yer alıyor. Varsayılan mod hâlâ açık.
 

@@ -134,16 +134,9 @@ func cargo(i: int) -> Rect2:
 	return rect(36,288+i*67,291,58)
 
 func job_card(j: int) -> Rect2:
-	return rect(24+(j%5)*186,85+floori(j/5.0)*155,176,145)
-
-func nest_button() -> Rect2:
-	return rect(24,404,304,72)
-
-func dungeon_button() -> Rect2:
-	return rect(338,404,304,72)
-
-func collection_button() -> Rect2:
-	return rect(652,404,292,72)
+	if j<7:
+		return rect(24+j*132,116,124,145)
+	return rect(24+(j-7)*186,312,176,145)
 
 func card_kind(j: int) -> String:
 	var key: String = Progress.PET_ORDER[j]
@@ -329,16 +322,6 @@ func press(pos: Vector2) -> void:
 		center.press(self,pos)
 		return
 	if page=="pets":
-		if collection_button().has_point(pos):
-			open("collection")
-			return
-		if nest_button().has_point(pos):
-			close()
-			hud.center_requested.emit()
-			return
-		if dungeon_button().has_point(pos):
-			open("dungeon")
-			return
 		if feed_all_button().has_point(pos):
 			feed()
 			return
@@ -544,6 +527,8 @@ func draw_pets(top: Vector2) -> void:
 		if confirming.begins_with("feed"):
 			title = "Confirm & feed  ·  %s Gold" % confirming.trim_prefix("feed")
 	hud.shop_choice(feed_all_button(),title,count>0)
+	hud.journal_line("Helpers",top+Vector2(28,100),hud.GOLD,20)
+	hud.journal_line("Fighters",top+Vector2(28,296),hud.GOLD,20)
 	for j in Progress.PET_ORDER.size():
 		var kind: String = card_kind(j)
 		var i := state.pet_index(kind)
@@ -566,31 +551,14 @@ func draw_pets(top: Vector2) -> void:
 			elif state.pending_egg(kind):
 				status = "Hatching  ·  %ds" % maxi(0,ceili(state.pod_for(kind).ready-Time.get_unix_time_from_system()))
 		var font := ThemeDB.fallback_font
-		var px := 17
-		while px>10 and font.get_string_size(title_text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>158:
+		var px := 16 if j<7 else 17
+		while px>9 and font.get_string_size(title_text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>box.size.x-12:
 			px -= 1
 		hud.label(title_text,center+Vector2(0,9),px)
-		hud.label(Progress.JOBS[kind],center+Vector2(0,33),16,MUTED)
-		hud.label(status,center+Vector2(0,55),15,ink)
-	var ready := int(state.dungeon.shards.get(Progress.MEDIC,0)>=Battle.COST)
-	for key in Battle.SPECIAL:
-		if state.pet_index(key)<0 and state.dungeon.shards.get(key,0)>=Battle.COST: ready += 1
-	var book := collection_button()
-	hud.panel(book,Color("512e52"),hud.GREEN if ready else hud.GOLD)
-	collection.gem(hud,Battle.SPECIAL[2],book.get_center()-Vector2(99,0),7,true)
-	hud.label("Collection",book.get_center()+Vector2(19,-12),21,hud.GOLD)
-	hud.label("%d ready to unlock" % ready if ready else "Shards & team",book.get_center()+Vector2(19,14),16,hud.CREAM)
-	var nest := nest_button()
-	hud.panel(nest,Color("22594f"),hud.GREEN)
-	Art.icon(hud,state.nest.pods[0].kind if not state.nest.pods.is_empty() else Progress.EGGS[0],nest.get_center()-Vector2(90,0),3.5)
-	hud.label("Pet Center",nest.get_center()+Vector2(26,-12),21,hud.GOLD)
-	hud.label("Eggs & care",nest.get_center()+Vector2(26,14),16,hud.CREAM)
-	var cave := dungeon_button()
-	hud.panel(cave,Color("38355e"),hud.GOLD)
-	Art.icon(hud,"dungeon",cave.get_center()-Vector2(90,0),3.0)
-	hud.label("Dungeon",cave.get_center()+Vector2(26,-12),21,hud.GOLD)
-	hud.label("Watch battle" if not state.dungeon.run.is_empty() else "Send team",cave.get_center()+Vector2(26,14),16,hud.CREAM)
-	hud.label(notice if notice!="" else "Tap a pet to manage it. Meals reset at 6 AM.",top+Vector2(484,502),18,hud.GOLD if notice else MUTED)
+		hud.label(Progress.JOBS[kind],center+Vector2(0,33),14 if j<7 else 16,MUTED)
+		hud.label(status,center+Vector2(0,55),13 if j<7 else 15,ink)
+	if notice!="":
+		hud.label(notice,top+Vector2(484,486),18,hud.GOLD)
 
 func job_status(pet: Dictionary) -> String:
 	if pet.kind==Progress.CUB: return state.feeder.status(state.nest.get("breakfast",{}))

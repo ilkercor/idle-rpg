@@ -26,7 +26,7 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Süresi dolan yumurtala
 
 ## İlk petini çıkar
 
-1. **Pets → Pet Center → Egg shop** yolunu kullan, N tuşuna bas veya Pet Center’ın solundaki kuluçka bölümüne git. Kuluçka süresi Pets düğmesinde görünür.
+1. **Pet Center**’ın solundaki kuluçka bölümüne git veya **N** tuşuna basıp **Egg shop**’u aç. Kuluçka süresi Pets düğmesinde görünür.
 2. **Egg shop** ekranında bir temel türü seçip Gold tutarını onayla. Her tür bir kez açılır. İlk yumurta hemen çatlar. Sonrakiler normalde 30 saniye sonra kendiliğinden açılır.
 3. Pet yumurtadan çıkınca görev yerine gider. **Pets → Feed All** her aç pete bir mama verir. Eksik mama varsa kaç adet alınacağını ve toplam bedeli gösterir. Onaylayınca yalnızca eksik miktar tanesi 2 Gold’dan alınır. Tüm petler yetişkin çıkar. Mama onları o gün çalışmaları veya sefere çıkmaları için uyandırır.
 4. Saat 06.00’da yeni oyun günü başlayınca tüm petler acıkır. Bir gün 12 gerçek dakikadır. Yatakta uyursan sabaha geçilir. Toastuft dışındaki aç petler görev yerlerinde yan yatar, nefes alır ve üzerlerinde Zzz görünür. Besleyince görevleri, çantaları ve taşımadaki konumları korunarak devam ederler.
@@ -46,7 +46,7 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Süresi dolan yumurtala
 
 ## Pet Center
 
-Hanın sağındaki turkuaz çatılı, pati armalı binaya dokun. Karakter kapıya yürür ve merkeze girer. **Pets → Pet Center** doğrudan aynı odayı açar. Zemin üzerinde yürüyebilir, istasyonlara dokunabilir ve alttaki pati desenli paspastan çiftliğe dönebilirsin. Joystick ile istasyona yaklaş ve etkileşim düğmesine bas. Eski yuva ve N tuşu yumurta mağazasını açar.
+Hanın sağındaki turkuaz çatılı, pati armalı binaya dokun. Karakter kapıya yürür ve merkeze girer. Zemin üzerinde yürüyebilir, istasyonlara dokunabilir ve alttaki pati desenli paspastan çiftliğe dönebilirsin. Joystick ile istasyona yaklaş ve etkileşim düğmesine bas. Eski yuva ve N tuşu yumurta mağazasını açar.
 
 - **Solda** beş cihaz aynı anda çalışır. **Egg shop** üzerinden alınan yumurta boş cihaza gider. Tüm cihazlar doluysa sepete girer. Sırayı görmek için sepete dokun. Soldaki küçük kristale dokunarak koleksiyona geç.
 - **Üst ortada** büyük kristale dokunarak tok bir savaş peti ve daha önce keşfettiğin özel bir shard seç. **Start** üretimi başlatır. Her 5 gerçek dakikada 1 shard otomatik eklenir. Pet o sırada sefere çıkamaz. Şafakta acıkınca ilerleme korunur. **Manage pet** ile besleyince kaldığı yerden devam eder. **Release pet** tamamlanmamış shard ilerlemesini siler.
@@ -64,7 +64,7 @@ Hanın sağındaki turkuaz çatılı, pati armalı binaya dokun. Karakter kapıy
 - Aynı anda en fazla üç tok pet çalışır. Kalanlar tribünden izler. Her 24 saniyede sıradakiler sahaya geçer. Bazı hareketleri iki pet karşılıklı yapar.
 - Uyuyan, çalışan veya tribünde oturan bir pete dokunarak kartını açabilirsin. Sıra değişimi zindan takımını etkilemez.
 
-**Pets → Dungeon** ekranını aç, haritada mağara girişine dokun veya **K** tuşuna bas. Karttan bir yumurta seç, peti çıkar ve **Pets → Feed All** ile besle. **Send team** ile 1–3 tok savaş petini gönder. Kahraman çiftlikte kalır.
+Haritada mağara girişine dokun veya **K** tuşuna basarak **Dungeon** ekranını aç. Karttan bir yumurta seç, peti çıkar ve **Pets → Feed All** ile besle. **Send team** ile 1–3 tok savaş petini gönder. Kahraman çiftlikte kalır.
 
 | Pet | Yumurta | Yetenek |
 | --- | ---: | --- |
@@ -83,11 +83,11 @@ Hanın sağındaki turkuaz çatılı, pati armalı binaya dokun. Karakter kapıy
 2. Raporda **Open Collection** ile **Support Pets** sekmesine geç. **Unlock** ile altı shardı birleştir. **Piece by Piece** shard ile açılan ilk pet için 50 Gold verir. Başka bir özel peti daha önce açtıysan o da sayılır.
 3. **Manage pet** ile Mendingpaw’ı besle. Seviyenin yanındaki oka dokunup **Upgrade** ile yükselt. **A Helping Paw** 3. seviyede 100 Gold verir. Her ödül yalnızca bir kez verilir.
 
-Mendingpaw’a revirdeki simgesinden veya **Pets → Collection → Support Pets** yoluyla ulaşabilirsin. Savaş takımına katılmaz. Shardları sadece görevden gelir. Beslendiğinde tedavi süresini seviyesine göre %10, %20, %30, %40 veya %50 kısaltır. Devam eden tedavilerde yalnızca kalan süre değişir. Saat 06.00’da yeniden besleyene kadar tedavi normal hızda sürer. **Feed All** Mendingpaw’ı da besler.
+Mendingpaw’a revirdeki simgesinden veya **Collection → Support Pets** ekranından ulaşabilirsin. Savaş takımına katılmaz. Shardları sadece görevden gelir. Beslendiğinde tedavi süresini seviyesine göre %10, %20, %30, %40 veya %50 kısaltır. Devam eden tedavilerde yalnızca kalan süre değişir. Saat 06.00’da yeniden besleyene kadar tedavi normal hızda sürer. **Feed All** Mendingpaw’ı da besler.
 
 ## Battle Pets
 
-**Pets → Collection → Battle Pets** ekranında her özel savaş petinin silueti, yeteneği ve shard sayısı görünür. Aynı türden 6 shard biriktirip **Unlock** düğmesine dokun. Pet doğrudan yetişkin olarak açılır. Gold harcamaz ve kuluçkayı etkilemez. Açılış animasyonundan sonra ekrana dokun.
+**Collection → Battle Pets** ekranında (Pet Center’daki küçük kristalden veya Dungeon’dan açılır) her özel savaş petinin silueti, yeteneği ve shard sayısı görünür. Aynı türden 6 shard biriktirip **Unlock** düğmesine dokun. Pet doğrudan yetişkin olarak açılır. Gold harcamaz ve kuluçkayı etkilemez. Açılış animasyonundan sonra ekrana dokun.
 
 **Manage pet** üzerinden besle ve yükselt. **Use as Tank**, **Use as Fighter** veya **Use as Healer** seçilen peti o role getirir. Önceki pet koleksiyonda kalır. Sefer sürerken takım değişmez. Standart petlere de Collection üzerinden dönebilirsin.
 

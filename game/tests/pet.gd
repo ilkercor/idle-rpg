@@ -145,8 +145,8 @@ func run() -> void:
 	await process_frame
 	f.stations._process(2)
 	check(f.stations.effects.is_empty(),"Effects expire")
-	tap(h.management.button().get_center())
-	tap(h.management.nest_button().get_center())
+	f.enter_center()
+	await process_frame
 	tap(f.get_canvas_transform()*Vector2(240,350))
 	tap(h.egg_button(4).get_center())
 	tap(h.egg_button(4).get_center())

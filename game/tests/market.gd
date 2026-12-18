@@ -65,8 +65,8 @@ func run() -> void:
 	h.show_shop(false)
 	s.income.sunroot=500
 	s._add(Progress.FOOD,3)
-	tap(h.management.button().get_center())
-	tap(h.management.nest_button().get_center())
+	f.enter_center()
+	await process_frame
 	tap(f.get_canvas_transform()*Vector2(240,350))
 	for i in [5,6,2]:
 		var kind: String = Progress.EGGS[i]

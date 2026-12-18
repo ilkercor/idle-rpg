@@ -36,8 +36,8 @@ func run() -> void:
 	var cub := "cindercub_egg"
 	check(s.nest_action("start",bun)=="Not enough Gold","Locked at start")
 	s.income.first_steps=100
-	tap(h.management.button().get_center())
-	tap(h.management.nest_button().get_center())
+	f.enter_center()
+	await process_frame
 	tap(f.get_canvas_transform()*Vector2(240,350))
 	await process_frame
 	check(h.nest_open and not f.is_physics_processing(),"Nest shortcut")
@@ -158,12 +158,7 @@ func run() -> void:
 	tap(menu.close_button().get_center())
 	tap(ui.button().get_center())
 	await process_frame
-	var nest_box: Rect2 = ui.nest_button()
-	var dungeon_box: Rect2 = ui.dungeon_button()
-	check(menu.gear_area().encloses(nest_box) and menu.gear_area().encloses(dungeon_box),"Shortcuts fit")
-	check(nest_box.end.x < dungeon_box.position.x and nest_box.position.y == dungeon_box.position.y,"Shortcuts side by side")
 	for i in Progress.PET_ORDER.size():
-		check(ui.job_card(i).end.y < nest_box.position.y,"Pet cards above shortcuts")
 		check(menu.gear_area().encloses(ui.job_card(i)) and not ui.job_card(i).intersects(ui.feed_all_button()),"Job card fits")
 	tap(menu.close_button().get_center())
 	ui.open("bag",again.pet_index(cub))
