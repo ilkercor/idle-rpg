@@ -70,6 +70,7 @@ func run() -> void:
 	s.dungeon.shards={"briaruff":5,"tidewhim":1}
 	check(s.unlock_special("briaruff")!="" and s.dungeon.shards.briaruff==5,"No pooling")
 	check(s.nest_action("start","briaruff")!="","No special egg")
+	check(s.assign_forge("briaruff",now)!="" and s.nest.forge.is_empty(),"Five shards cannot start production")
 	s.dungeon.shards.briaruff=6
 	s.path=path+"/bad"
 	check(s.unlock_special("briaruff")!="" and s.dungeon.shards.briaruff==6 and s.nest==pending,"Failed unlock rolls back")
@@ -101,7 +102,14 @@ func run() -> void:
 	ui.open("pets")
 	await process_frame
 	check(s.nest_action("feed_all","",now,-1,14)=="","Feed unlocked pets")
-	check(s.nest_action("upgrade","",now,s.pet_index("rimepuff"))=="","Train special")
+	var funds := s.gold()
+	var wallet: Dictionary = s.dungeon.shards.duplicate()
+	check(s.nest_action("upgrade","",now,s.pet_index("briaruff"))!="" and s.gold()==funds and s.dungeon.shards==wallet,"Other shards cannot pay for training")
+	s.path=path+"/bad"
+	check(s.nest_action("upgrade","",now,s.pet_index("rimepuff"))!="" and s.gold()==funds and s.dungeon.shards==wallet,"Failed upgrade restores Gold and shards")
+	s.path=path
+	wallet.rimepuff -= 1
+	check(s.nest_action("upgrade","",now,s.pet_index("rimepuff"))=="" and s.dungeon.shards==wallet,"Spend only the matching shard")
 	check(s.expedition_action("push",0,now)=="" and s.party(now)==[2,1,1],"Custom lineup")
 	check(s.select_member(Battle.TANK)!="" and s.deployed("rimepuff") and not s.deployed(Battle.TANK),"Team locked while away")
 	ui.open("dungeon")

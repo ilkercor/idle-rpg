@@ -135,14 +135,14 @@ func run() -> void:
 	tap(ui.upgrade_choice(true).get_center())
 	check(ui.confirming=="upgrade" and again.gold()==21 and again.companion().training==1,"Block unaffordable upgrade")
 	tap(menu.close_button().get_center())
-	check(ui.page=="bag" and ui.search.visible,"Outside tap only closes preview")
+	check(ui.page=="bag" and not ui.search.visible,"Outside tap only closes preview")
 	again.income.gear_up=100
 	tap(ui.train_button().get_center())
 	await process_frame
 	check(again.gold()==121 and ui.confirming=="upgrade","Training preview does not spend")
 	check(not ui.search.visible,"Hide inventory search behind preview")
 	tap(ui.upgrade_choice(false).get_center())
-	check(ui.search.visible and again.gold()==121 and ui.confirming=="","Cancel restores inventory")
+	check(not ui.search.visible and again.gold()==121 and ui.confirming=="","Cancel closes upgrade preview")
 	tap(ui.train_button().get_center())
 	tap(ui.upgrade_choice(true).get_center())
 	check(again.gold()==81 and again.companion().training==2,"UI confirms once")

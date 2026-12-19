@@ -85,7 +85,7 @@ func run() -> void:
 		next.dungeon.run.hp=[0,0,0]
 		Battle.finish(next.dungeon,now)
 	check(next.dungeon.ward.size()==6 and next.dungeon.ward[5].start==now+180,"Second group queues")
-	check(next.assign_forge("briaruff","briaruff",now)!="","Patient cannot work")
+	check(next.assign_forge("briaruff",now)!="","Patient cannot work")
 	next.save()
 	var f = Scene.instantiate()
 	s=Progress.new(path)
@@ -167,25 +167,25 @@ func run() -> void:
 	await process_frame
 	check(center.view=="forge","Open shard slot")
 	s.select_member("flaruffin")
-	tap(center.member(ui,6).get_center())
-	tap(center.recipe(ui,0).get_center())
+	tap(center.member(ui,3).get_center())
+	check(s.assign_forge(Battle.TANK,now)!="","Ordinary fighter cannot generate special shards")
 	tap(center.action(ui).get_center())
 	await process_frame
 	check(s.producing("flaruffin") and s.party(now)==[0,0,0],"Assignment removes fighter")
-	check(s.assign_forge("rimepuff","briaruff",now)!="" and s.producing("flaruffin"),"Only one worker")
+	check(s.assign_forge("rimepuff",now)!="" and s.producing("flaruffin"),"Only one worker")
 	tap(tr*Art.ZONES["Forge"].get_center())
 	await process_frame
 	s.path=path+"/bad"
-	check(not s.advance_center(now+350) and s.dungeon.shards.briaruff==0 and s.dungeon.ward.size()==6,"Center rollback on save error")
+	check(not s.advance_center(now+350) and s.dungeon.shards.flaruffin==0 and s.dungeon.ward.size()==6,"Center rollback on save error")
 	s.path=path
 	var saved := Progress.new(path)
 	saved.restore(now+750)
-	check(saved.dungeon.ward.is_empty() and saved.dungeon.shards.briaruff==2,"Offline hospital and forge stop at dawn")
-	check(not saved.advance_center(now+800) and saved.dungeon.shards.briaruff==2,"No replay")
+	check(saved.dungeon.ward.is_empty() and saved.dungeon.shards.flaruffin==2 and saved.dungeon.shards.briaruff==0,"Offline hospital and forge stop at dawn")
+	check(not saved.advance_center(now+800) and saved.dungeon.shards.flaruffin==2,"No replay")
 	saved.nest_action("feed_all","",now+800)
-	check(saved.advance_center(now+982) and saved.dungeon.shards.briaruff==3,"Feeding resumes partial shard")
+	check(saved.advance_center(now+982) and saved.dungeon.shards.flaruffin==3,"Feeding resumes partial shard")
 	check(saved.advance_center(now+983,true) and saved.party(now+983)==[1,1,1],"Release returns to lineup")
-	check(saved.expedition_action("push",0,now+984)=="" and saved.assign_forge("flaruffin","briaruff",now+984)!="","Away pet cannot work")
+	check(saved.expedition_action("push",0,now+984)=="" and saved.assign_forge("flaruffin",now+984)!="","Away pet cannot work")
 	# The original scene still has six patients, including one waiting.
 	ui.close()
 	f.use_station("Ward")

@@ -116,7 +116,7 @@ func open(target: String, pet_index: int=-1) -> void:
 	offset = 0
 	notice = ""
 	search.clear()
-	search.visible = page in ["bag","chest"] and not settings_open and not editing(Progress.MEDIC) and not editing(Progress.CUB)
+	search.visible = page=="chest"
 	if page=="dungeon":
 		expedition.enter(state)
 	if page=="collection": collection.enter(state)
@@ -170,14 +170,14 @@ func upgrade_choice(accept: bool) -> Rect2:
 
 func dismiss_upgrade() -> void:
 	confirming = ""
-	search.visible = not settings_open and not editing(Progress.MEDIC) and not editing(Progress.CUB)
+	search.visible = page=="chest"
 
 func upgrade_press(pos: Vector2) -> void:
 	if not upgrade_box().has_point(pos) or upgrade_choice(false).has_point(pos):
 		dismiss_upgrade()
 	elif upgrade_choice(true).has_point(pos):
 		var pet: Dictionary = state.nest.pets[index]
-		if state.gold()<state.training_cost(pet):
+		if not state.can_train(pet):
 			return
 		dismiss_upgrade()
 		notice = state.nest_action("upgrade","",Time.get_unix_time_from_system(),index)
@@ -209,14 +209,16 @@ func draw_profile(pet: Dictionary) -> void:
 	if cost==0 or state.deployed(pet.kind):
 		expedition.word(hud,"Max level" if cost==0 else "On expedition",train_button().get_center(),2.6,270,MUTED)
 	else:
-		expedition.button(hud,train_button(),"Upgrade · %d Gold"%cost,state.gold()>=cost)
+		var price := "%d Gold"%cost
+		if state.training_shards(pet)>0: price += " + 1 shard"
+		expedition.button(hud,train_button(),"Upgrade · "+price,state.can_train(pet))
 
 func draw_upgrade() -> void:
 	var pet: Dictionary = state.nest.pets[index]
 	var next := pet.duplicate()
 	next.training += 1
 	var cost := state.training_cost(pet)
-	var enough := state.gold()>=cost
+	var enough := state.can_train(pet)
 	var at := upgrade_box().get_center()
 	hud.draw_rect(Rect2(Vector2.ZERO,hud.size),Color("120b1bc9"))
 	hud.panel(upgrade_box())
@@ -228,9 +230,13 @@ func draw_upgrade() -> void:
 		hud.panel(Rect2(at+Vector2(-214,y),Vector2(428,68)),CARD,hud.GREEN if future else EDGE)
 		hud.label(("Next" if future else "Current")+"  ·  Lv. %d" % state.pet_level(target),at+Vector2(0,y+19),17,ink)
 		hud.label(state.skill_text(target),at+Vector2(0,y+45),20,ink)
-	hud.label("Cost  ·  %d Gold" % cost,at+Vector2(0,59),21,hud.GOLD)
+	var price := "%d Gold" % cost
+	if state.training_shards(pet)>0: price += " + 1 %s shard" % pet.name
+	hud.label(price,at+Vector2(0,59),19,hud.GOLD)
 	var balance := state.gold()
 	var hint := "%d Gold available" % balance if enough else "Need %d more Gold" % (cost-balance)
+	if state.training_shards(pet)>0:
+		hint = "Owned  ·  %d Gold  ·  %d %s shards" % [balance,state.dungeon.shards.get(pet.kind,0),pet.name]
 	hud.label(hint,at+Vector2(0,83),16,MUTED if enough else Color("ff9185"))
 	expedition.button(hud,upgrade_choice(false),"Cancel",false)
 	if enough:
@@ -281,12 +287,11 @@ func detail_press(pos: Vector2) -> bool:
 	notice = ""
 	if pet.kind in Progress.TRADERS and trade_tab().has_point(pos):
 		settings_open = not settings_open
-		search.visible = not settings_open
+		search.visible = false
 	elif rect(36,426,101,64).has_point(pos):
 		heart_until = hud.nest_time+1.2
 	elif pet.kind==Progress.MEDIC:
-		if trade_tab().has_point(pos): open_support()
-		elif state.in_center and rect(344,14,163,52).has_point(pos):
+		if state.in_center and rect(24,14,163,52).has_point(pos):
 			center.enter("ward")
 			open("center")
 	elif pet.kind==Progress.CUB:
@@ -317,7 +322,11 @@ func press(pos: Vector2) -> void:
 		upgrade_press(pos)
 		return
 	if hud.close_button().has_point(pos) or not hud.gear_area().has_point(pos):
-		close()
+		if page=="dungeon" and expedition.report:
+			expedition.report = false
+			hud.queue_redraw()
+		else:
+			close()
 		return
 	if page in BUILDINGS:
 		for i in BUILDINGS.size():
@@ -360,7 +369,7 @@ func press(pos: Vector2) -> void:
 				hud.show_nest(true,kind)
 			return
 		return
-	if rect(24,14,138,52).has_point(pos):
+	if not (index>=0 and editing(Progress.MEDIC)) and rect(24,14,138,52).has_point(pos):
 		open("pets")
 		return
 	if index>=0 and detail_press(pos):
@@ -422,12 +431,14 @@ func draw_page() -> void:
 	if page=="pets":
 		draw_pets(top)
 		return
-	hud.shop_choice(rect(24,14,138,52),"Pets",false)
+	if index>=0 and editing(Progress.MEDIC):
+		if state.in_center: hud.shop_choice(rect(24,14,163,52),"Infirmary",false)
+	else:
+		hud.shop_choice(rect(24,14,138,52),"Pets",false)
 	if index<0:
 		hud.label("Global Inventory",top+Vector2(484,40),28,hud.GOLD)
 	elif editing(Progress.MEDIC):
-		hud.shop_choice(trade_tab(),"Collection",false)
-		if state.in_center: hud.shop_choice(rect(344,14,163,52),"Infirmary",false)
+		pass
 	elif state.nest.pets[index].kind in Progress.TRADERS:
 		hud.shop_choice(trade_tab(),"Inventory" if settings_open else "Settings",false)
 	hud.panel(rect(22,87,320,429),CARD,EDGE)

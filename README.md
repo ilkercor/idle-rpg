@@ -49,7 +49,7 @@ Uyurken ekinler ve kuluçka atlanan süre kadar ilerler. Süresi dolan yumurtala
 Hanın sağındaki turkuaz çatılı, pati armalı binaya dokun. Karakter kapıya yürür ve merkeze girer. Zemin üzerinde yürüyebilir, istasyonlara dokunabilir ve alttaki pati desenli paspastan çiftliğe dönebilirsin. Joystick ile istasyona yaklaş ve etkileşim düğmesine bas. Eski yuva ve N tuşu yumurta mağazasını açar.
 
 - **Solda** beş cihaz aynı anda çalışır. **Egg shop** üzerinden alınan yumurta boş cihaza gider. Tüm cihazlar doluysa sepete girer. Sırayı görmek için sepete dokun. Soldaki küçük kristale dokunarak koleksiyona geç.
-- **Üst ortada** büyük kristale dokunarak tok bir savaş peti ve daha önce keşfettiğin özel bir shard seç. **Start** üretimi başlatır. Her 5 gerçek dakikada 1 shard otomatik eklenir. Pet o sırada sefere çıkamaz. Şafakta acıkınca ilerleme korunur. **Manage pet** ile besleyince kaldığı yerden devam eder. **Release pet** tamamlanmamış shard ilerlemesini siler.
+- **Üst ortada** büyük kristale dokunarak kilidini açtığın tok bir özel savaş petini seç. Pet yalnızca kendi shard’ını üretir. **Start** üretimi başlatır. Her 5 gerçek dakikada 1 shard otomatik eklenir. Pet o sırada sefere çıkamaz. Şafakta acıkınca ilerleme korunur. **Manage pet** ile besleyince kaldığı yerden devam eder. **Release pet** tamamlanmamış shard ilerlemesini siler.
 - **Sağda** beş yataklı revir bulunur. Mendingpaw kilitliyken de revir çalışır. Sıfır canla dönen petler otomatik tedaviye alınır. Yataklar doluysa önce gelen ilk boşalan yatağa geçer. Yataklara dokunarak **Infirmary** ekranını aç. Ücretsiz tedaviyi bekleyebilir veya petin altındaki **Heal** ile 5 Gold karşılığında hemen iyileştirebilirsin. Sağ alttaki **Heal All** sırada bekleyenler dahil tüm yaralıları kapsar. Ücreti kontrol edip aynı düğmeye tekrar dokunarak onayla. Sağlıklı petlerle yeni bir sefer başlatabilirsin.
 
 Üç bölüm de oyun kapalıyken ilerler. Yatakta sabaha atlamak yalnızca kuluçkayı ve tarlayı hızlandırır.
@@ -87,7 +87,7 @@ Mendingpaw’a revirdeki simgesinden veya **Collection → Support Pets** ekran�
 
 ## Battle Pets
 
-**Collection → Battle Pets** ekranında (Pet Center’daki küçük kristalden veya Dungeon’dan açılır) her özel savaş petinin silueti, yeteneği ve shard sayısı görünür. Aynı türden 6 shard biriktirip **Unlock** düğmesine dokun. Pet doğrudan yetişkin olarak açılır. Gold harcamaz ve kuluçkayı etkilemez. Açılış animasyonundan sonra ekrana dokun.
+**Collection → Battle Pets** ekranında (Pet Center’daki küçük kristalden veya Dungeon’dan açılır) her özel savaş petinin silueti, yeteneği ve shard sayısı görünür. Zindanda aynı türden 6 shard biriktirip **Unlock** düğmesine dokun. Pet doğrudan yetişkin olarak açılır. Gold harcamaz ve kuluçkayı etkilemez. Açılış animasyonundan sonra ekrana dokun.
 
 **Manage pet** üzerinden besle ve yükselt. **Use as Tank**, **Use as Fighter** veya **Use as Healer** seçilen peti o role getirir. Önceki pet koleksiyonda kalır. Sefer sürerken takım değişmez. Standart petlere de Collection üzerinden dönebilirsin.
 
@@ -100,7 +100,7 @@ Mendingpaw’a revirdeki simgesinden veya **Collection → Support Pets** ekran�
 | 201–250 | Frozen Abyss | Rimepuff | Tank | Her 8 saniyenin ilk 5 saniyesinde hasarı %70 azaltır | %3 / %12 |
 | 251–300 | Forgotten Kingdom | Crowndusk | Healer | İki kat iyileştirir | %2 / %8 |
 
-Bölgeler 300 katta bir tekrarlanır. Her yeni boss katını ilk geçişte 1 shard garanti. Diğer zaferlerde tabloda belirtilen olasılıkla 1 shard düşer. **Farm** ve çevrimdışı savaşlar da shard verir. **Last report** kazanılan shard’ları gösterir. Fazla shard’lar saklanır.
+Bölgeler 300 katta bir tekrarlanır. Her yeni boss katını ilk geçişte 1 shard garanti. Diğer zaferlerde tabloda belirtilen olasılıkla 1 shard düşer. **Farm** ve çevrimdışı savaşlar da shard verir. **Last report** kazanılan shard’ları gösterir. Fazla shard’lar saklanır. Özel savaş petlerinin her yükseltmesi Gold ücretine ek olarak o pete ait 1 shard tüketir.
 
 ## Tarla geliştirme
 

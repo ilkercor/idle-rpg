@@ -11,7 +11,6 @@ const EDGE := Color("916b73")
 const CARD := Color("44334e")
 var view := ""
 var worker := ""
-var target := ""
 var note := ""
 var confirm := false
 var pending_heal := []
@@ -22,20 +21,18 @@ func enter(page: String) -> void:
 	pending_bulk = false
 	view = page
 	worker = ""
-	target = ""
 	note = ""
 	confirm = false
 
 func eggs(ui) -> Rect2: return ui.rect(34,452,147,56)
 func shards(ui) -> Rect2: return ui.rect(191,452,155,56)
 func action(ui) -> Rect2: return ui.rect(620,447,315,60)
-func member(ui,i: int) -> Rect2: return ui.rect(28+174*(i%3),125+119*floori(i/3.0),164,110)
-func recipe(ui,i: int) -> Rect2: return ui.rect(566+191*(i%2),125+97*floori(i/2.0),180,88)
+func member(ui,i: int) -> Rect2: return ui.rect(28+305*(i%3),119+154*floori(i/3.0),294,143)
 
 func press(ui,pos: Vector2) -> void:
 	var s: Progress = ui.state
 	var now := Time.get_unix_time_from_system()
-	if ui.rect(23,15,156,52).has_point(pos):
+	if view!="ward" and ui.rect(23,15,156,52).has_point(pos):
 		ui.close()
 		return
 	if view=="ward":
@@ -51,21 +48,16 @@ func press(ui,pos: Vector2) -> void:
 			elif ui.rect(36,447,282,60).has_point(pos):
 				ui.open("bag",s.pet_index(s.nest.forge.worker))
 			return
-		for i in 9:
+		for i in Battle.SPECIAL.size():
 			if not member(ui,i).has_point(pos): continue
-			var key: String = (Battle.TEAM+Battle.SPECIAL)[i]
+			var key: String = Battle.SPECIAL[i]
 			note = availability(s,key,now)
 			worker = key if note=="Ready" else ""
 			if worker!="": note = ""
+			elif note=="Locked": note = "Unlock "+Progress.SPECIES[key]+" in Collection with 6 dungeon shards."
 			return
-		for i in 6:
-			if not recipe(ui,i).has_point(pos): continue
-			var key: String = Battle.SPECIAL[i]
-			target = key if s.discovered(key) else ""
-			note = "" if target!="" else "Find a "+Progress.SPECIES[key]+" shard in Dungeon first."
-			return
-		if action(ui).has_point(pos) and worker!="" and target!="":
-			note = s.assign_forge(worker,target,now)
+		if action(ui).has_point(pos) and worker!="":
+			note = s.assign_forge(worker,now)
 			if note=="": ui.close()
 		return
 	if view=="basket":
@@ -87,7 +79,8 @@ func draw(ui,top: Vector2) -> void:
 	var h = ui.hud
 	var s: Progress = ui.state
 	var now := Time.get_unix_time_from_system()
-	h.shop_choice(ui.rect(23,15,156,52),"Back",false)
+	if view!="ward":
+		h.shop_choice(ui.rect(23,15,156,52),"Back",false)
 	h.label({"basket":"Egg basket","ward":"Infirmary","forge":"Shard forge"}[view],top+Vector2(484,40),29,h.GOLD)
 	if view=="forge":
 		draw_forge(ui,top,now)
@@ -125,10 +118,6 @@ func medic_button(ui) -> Rect2:
 
 func press_ward(ui,pos: Vector2,now: float) -> void:
 	var s: Progress = ui.state
-	if medic_button(ui).has_point(pos):
-		if s.medic_level()>0: ui.open("bag",s.pet_index(Progress.MEDIC))
-		else: ui.open_support()
-		return
 	var ids := patients(s,now)
 	var bulk := action(ui).has_point(pos)
 	var chosen := []
@@ -167,7 +156,6 @@ func draw_ward(ui,top: Vector2,now: float) -> void:
 		medic_status = "Recovery time −%d%%" % (s.medic_percent()) if s.awake_worker(Progress.MEDIC,now)>=0 else "Feed Mendingpaw to shorten recovery."
 	elif s.quest_done("into_depths"):
 		medic_status = "6 shards ready! Unlock Mendingpaw in Collection."
-	h.shop_choice(medic_button(ui),"Mendingpaw",s.dungeon.shards.get(Progress.MEDIC,0)>0)
 	h.label("5 beds  ·  Free recovery  ·  "+medic_status,top+Vector2(484,83),17,MUTED)
 	if ids.is_empty():
 		h.label("All pets are healthy",top+Vector2(484,266),24,h.GREEN)
@@ -207,8 +195,8 @@ func draw_forge(ui,top: Vector2,now: float) -> void:
 		h.panel(ui.rect(32,96,904,280),CARD,EDGE)
 		Pet.pet_pose(h,pet,top+Vector2(236,255),5,h.nest_time,not s.fed(pet,now))
 		h.label(pet.name,top+Vector2(236,303),22)
-		ui.collection.gem(h,job.target,top+Vector2(732,203),14,true)
-		h.label(Progress.SPECIES[job.target]+" shard",top+Vector2(732,303),21,h.GOLD)
+		ui.collection.gem(h,job.worker,top+Vector2(732,203),14,true)
+		h.label(Progress.SPECIES[job.worker]+" shard",top+Vector2(732,303),21,h.GOLD)
 		h.label(forge_time(s,now),top+Vector2(484,194),21,h.GREEN)
 		ui.expedition.bar(h,top+Vector2(377,227),214,s.forge_work(now)/Care.CYCLE,h.GREEN)
 		h.label("1 shard every 5 min",top+Vector2(484,266),17)
@@ -217,28 +205,26 @@ func draw_forge(ui,top: Vector2,now: float) -> void:
 		h.shop_choice(action(ui),"Confirm release" if confirm else "Release pet",confirm)
 		if note!="": h.label(note,top+Vector2(470,474),15)
 		return
-	h.label("Choose a battle pet",top+Vector2(280,95),20,h.GOLD)
-	h.label("Choose a discovered shard",top+Vector2(749,95),19,h.GOLD)
-	for i in 9:
-		var key: String = (Battle.TEAM+Battle.SPECIAL)[i]
+	h.label("Each pet makes its own shards. Find the first 6 in the Dungeon.",top+Vector2(484,91),19,h.GOLD)
+	for i in Battle.SPECIAL.size():
+		var key: String = Battle.SPECIAL[i]
 		var box := member(ui,i)
 		var c := box.get_center()
 		var status := availability(s,key,now)
+		var count := int(s.dungeon.shards.get(key,0))
 		h.panel(box,CARD,h.GOLD if worker==key else EDGE)
-		if status=="Locked" and key in Battle.SPECIAL:
-			Pet.special_pose(h,key,c+Vector2(0,4),2,0,true)
-		else: Pet.battle_pet(h,key,c+Vector2(0,4),2,h.nest_time)
-		h.label(Progress.SPECIES[key],c+Vector2(0,18),16)
-		h.label(status,c+Vector2(0,39),14,h.GREEN if status=="Ready" else MUTED)
-	for i in 6:
-		var key: String = Battle.SPECIAL[i]
-		var box := recipe(ui,i)
-		h.panel(box,CARD,h.GOLD if target==key else EDGE)
-		ui.collection.gem(h,key,box.get_center()-Vector2(62,0),5,s.discovered(key))
-		h.label(Progress.SPECIES[key],box.get_center()+Vector2(18,-12),17)
-		h.label("×%d" % s.dungeon.shards.get(key,0) if s.discovered(key) else "Undiscovered",box.get_center()+Vector2(18,15),15,MUTED)
-	h.shop_choice(action(ui),"Start  ·  1 shard / 5 min",worker!="" and target!="")
-	h.label(note if note!="" else "Assigned pets cannot fight. Feed daily to keep producing.",top+Vector2(301,501),16,h.GOLD)
+		if status=="Locked":
+			Pet.special_pose(h,key,c+Vector2(-78,27),3,0,true)
+			if count>=Battle.COST: status = "Unlock in Collection"
+		else:
+			Pet.battle_pet(h,key,c+Vector2(-78,27),3,h.nest_time)
+		h.label(Progress.SPECIES[key],c+Vector2(49,-36),20,h.GOLD)
+		ui.collection.gem(h,key,c+Vector2(-6,1),4,s.discovered(key))
+		var amount := "%d / 6" % count if s.pet_index(key)<0 else "×%d" % count
+		h.label(amount,c+Vector2(56,1),18)
+		h.label(status,c+Vector2(49,38),16,h.GREEN if status=="Ready" else MUTED)
+	h.shop_choice(action(ui),"Start  ·  1 shard / 5 min",worker!="")
+	h.label(note if note!="" else "Assigned pets cannot fight. Feed daily to keep producing.",top+Vector2(303,477),16,h.GOLD)
 
 func forge_time(s: Progress,now: float) -> String:
 	if s.awake_worker(s.nest.forge.worker,now)<0: return "Hungry · Feed to resume"

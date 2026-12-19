@@ -151,6 +151,6 @@ static func furniture(c: CanvasItem,s: Progress,origin: Vector2,t: float,now: fl
 		Pet.pet_pose(c,worker,Vector2(555,181),2.6,t,not s.fed(worker,now))
 	var title := "Shard forge"
 	if not job.is_empty():
-		title = Progress.SPECIES[job.target]+"  ·  "+("%ds" % ceili(Progress.Care.CYCLE-s.forge_work(now)) if s.awake_worker(job.worker,now)>=0 else "Hungry")
+		title = Progress.SPECIES[job.worker]+"  ·  "+("%ds" % ceili(Progress.Care.CYCLE-s.forge_work(now)) if s.awake_worker(job.worker,now)>=0 else "Hungry")
 	placard(c,Vector2(464,205),title)
 	c.draw_set_transform(Vector2.ZERO,0,Vector2.ONE)

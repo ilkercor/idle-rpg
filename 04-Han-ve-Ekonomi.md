@@ -127,7 +127,7 @@ Oyun kapalıyken en fazla 8 saat sayılır. Tamamlanan servisler eski oranla öd
 
 Her özel savaş peti için ayrı bir sayaç tutulur. Unlock aynı türden 6 shard tüketir. Shard’lar satılmaz ve türler arasında dönüştürülmez. Fazlası saklanır. [Katlar ve oranlar](README.md#battle-pets) ilk denge değerleridir. Altı özel petin tamamını beslemek günlük 6 mama daha gerektirir. 16 petin tamamı için günlük toplam 32 Gold gerekir.
 
-İlk shard zindandan gelir. Pet Center içinde tok bir savaş peti, keşfedilmiş bir tür için her 300 saniyede 1 shard üretebilir. Bu sırada sefere katılamaz.
+Her özel savaş petinin ilk 6 shard’ı zindandan gelir. Kilidi açılmış ve tok bir özel savaş peti Pet Center’da her 300 saniyede yalnızca kendi türünden 1 shard üretir. Her seviye yükseltmesi Gold ücretine ek olarak o petin 1 shard’ını tüketir. Bu sırada sefere katılamaz.
 
 ## Kaynakların dolaşımı
 

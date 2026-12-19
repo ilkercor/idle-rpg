@@ -477,7 +477,13 @@ func _load_data(data: Dictionary) -> bool:
 	if not Care.valid_ward(expedition.ward,fighters): return false
 	var forge: Dictionary = data.nest.forge
 	if not forge.is_empty():
-		if forge.get("worker") not in fighters or forge.get("target") not in Battle.SPECIAL: return false
+		if forge.get("worker") not in fighters: return false
+		# Release obsolete assignments without invalidating the rest of the save.
+		if forge.worker not in Battle.SPECIAL or forge.get("target",forge.worker)!=forge.worker:
+			forge.clear()
+		else:
+			forge.erase("target")
+	if not forge.is_empty():
 		if not _positive_or_zero(forge.get("since")) or not _positive_or_zero(forge.get("progress")) or forge.progress>=Care.CYCLE: return false
 		if not Care.patient(expedition.ward,forge.worker,0).is_empty(): return false
 	for member in team:
@@ -704,6 +710,12 @@ func load_limit(pet: Dictionary) -> int:
 		NIBBY: return Economy.SEED_LOAD[int(pet.training)]
 	return Economy.LOAD_LIMIT+int(pet.training)
 
+func training_shards(pet: Dictionary) -> int:
+	return 1 if pet.kind in Battle.SPECIAL else 0
+
+func can_train(pet: Dictionary) -> bool:
+	return training_cost(pet)>0 and not deployed(pet.kind) and gold()>=training_cost(pet) and dungeon.shards.get(pet.kind,0)>=training_shards(pet)
+
 func training_cost(pet: Dictionary) -> int:
 	if Battle.slot(pet.kind)>=0:
 		return Economy.BATTLE_UPGRADE*pet_level(pet)
@@ -806,6 +818,11 @@ func nest_action(action: String, value: String = "", now: float = Time.get_unix_
 			var cost := training_cost(pet)
 			if gold()<cost:
 				return "Not enough Gold"
+			var needed := training_shards(pet)
+			if needed>0:
+				if dungeon.shards.get(pet.kind,0)<needed: return "Need a matching shard"
+				before.dungeon = dungeon.duplicate(true)
+				dungeon.shards[pet.kind] -= needed
 			spending.pet_training = spending.get("pet_training",0)+cost
 			pet.training += 1
 		_:
@@ -871,7 +888,7 @@ func sleep_to_dawn(now: float) -> bool:
 	var old_nest := nest.duplicate(true)
 	if not nest.forge.is_empty():
 		var work := forge_work(now)
-		var target: String = nest.forge.target
+		var target: String = nest.forge.worker
 		dungeon.shards[target] = int(dungeon.shards.get(target,0))+floori(work/Care.CYCLE)
 		nest.forge.progress = fmod(work,Care.CYCLE)
 		nest.forge.since = now
@@ -1276,14 +1293,14 @@ func patient(kind: String,now: float=Time.get_unix_time_from_system()) -> Dictio
 func discovered(kind: String) -> bool:
 	return kind in Battle.SPECIAL and (pet_index(kind)>=0 or dungeon.shards.get(kind,0)>0)
 
-func assign_forge(kind: String,target: String,now: float=Time.get_unix_time_from_system()) -> String:
+func assign_forge(kind: String,now: float=Time.get_unix_time_from_system()) -> String:
 	if not nest.forge.is_empty(): return "Slot occupied"
-	if not discovered(target): return "Find a shard in the dungeon first"
-	if Battle.slot(kind)<0 or awake_worker(kind,now)<0: return "Feed a battle pet first"
+	if kind not in Battle.SPECIAL or pet_index(kind)<0: return "Unlock this pet with 6 dungeon shards first"
+	if awake_worker(kind,now)<0: return "Feed a battle pet first"
 	if deployed(kind) or not patient(kind,now).is_empty(): return "Pet unavailable"
 	var prior := dungeon.ward.duplicate(true) as Array
 	Care.discharge(dungeon.ward,now)
-	nest.forge = {"worker":kind,"target":target,"since":now,"progress":0.0}
+	nest.forge = {"worker":kind,"since":now,"progress":0.0}
 	if save(): return ""
 	nest.forge = {}
 	dungeon.ward = prior
@@ -1305,7 +1322,7 @@ func advance_center(now: float, release: bool=false) -> bool:
 	Care.discharge(dungeon.ward,now)
 	var job: Dictionary = nest.forge
 	if amount>0:
-		dungeon.shards[job.target] = int(dungeon.shards.get(job.target,0))+amount
+		dungeon.shards[job.worker] = int(dungeon.shards.get(job.worker,0))+amount
 		job.progress = work-amount*Care.CYCLE
 		job.since = now
 	if release: nest.forge = {}

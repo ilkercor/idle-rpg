@@ -50,7 +50,7 @@ func run() -> void:
 	check(s.worker(bun)==0,"Automatic watering")
 	tap(ui.job_card(1).get_center())
 	await process_frame
-	check(ui.page=="bag" and ui.index==1 and ui.search.visible,"Open planter bag")
+	check(ui.page=="bag" and ui.index==1 and not ui.search.visible,"Open planter bag")
 	check(ui.items()[0]==Progress.ROOT_SEED and ui.items()[1]==Progress.BERRY_SEED,"Seeds first")
 	ui.search.text="RoOt"
 	check(ui.items().size()==2,"Search insensitive")

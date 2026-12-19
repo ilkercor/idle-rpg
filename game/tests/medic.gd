@@ -113,7 +113,7 @@ func run() -> void:
 	f.use_station("Ward")
 	await process_frame
 	tap(ui.center.medic_button(ui).get_center())
-	check(ui.index==i and ui.page=="bag","Ward opens pet details")
+	check(ui.page=="center","Mendingpaw button removed from ward")
 	ui.close()
 	f.free()
 	var saved := Progress.new(path)
