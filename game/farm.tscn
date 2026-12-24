@@ -1,66 +1,63 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://dx1pnwdr0460o"]
 
-[ext_resource type="Script" path="res://farm.gd" id="1_farm"]
-[ext_resource type="Texture2D" path="res://art/meadow.png" id="2_bg"]
-[ext_resource type="Texture2D" path="res://art/ranger.png" id="3_hero"]
-[ext_resource type="Script" path="res://hud.gd" id="4_hud"]
+[ext_resource type="Script" uid="uid://cqkuwcsfq6tqt" path="res://farm.gd" id="1_farm"]
+[ext_resource type="Texture2D" uid="uid://c7o1p7nddcyap" path="res://art/meadow.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://d2837atydxvhp" path="res://art/ranger.png" id="3_hero"]
+[ext_resource type="Script" uid="uid://cursmphbldyrj" path="res://hud.gd" id="4_hud"]
+[ext_resource type="Script" uid="uid://dpmioei1814fk" path="res://market_path.gd" id="5_path"]
+[ext_resource type="Script" uid="uid://spr0yw7ctfqn" path="res://farm_landmarks.gd" id="6_landmarks"]
+[ext_resource type="Script" uid="uid://fbxcowl70of7" path="res://map_signs.gd" id="7_signs"]
+[ext_resource type="Script" uid="uid://1dbo3k3ijju" path="res://street_lamps.gd" id="8_lamps"]
 
-[ext_resource type="Script" path="res://market_path.gd" id="5_path"]
-
-[ext_resource type="Script" path="res://farm_landmarks.gd" id="6_landmarks"]
-
-[ext_resource type="Script" path="res://map_signs.gd" id="7_signs"]
-
-[ext_resource type="Script" path="res://street_lamps.gd" id="8_lamps"]
-
-[node name="Farm" type="Node2D"]
+[node name="Farm" type="Node2D" unique_id=77221545]
 script = ExtResource("1_farm")
 
-[node name="Meadow" type="Sprite2D" parent="."]
+[node name="Meadow" type="Sprite2D" parent="." unique_id=1449579595]
 z_index = -1
 texture = ExtResource("2_bg")
 centered = false
 
-[node name="MarketGrass" type="Polygon2D" parent="Meadow"]
+[node name="MarketGrass" type="Polygon2D" parent="Meadow" unique_id=2015915032]
 texture = ExtResource("2_bg")
 polygon = PackedVector2Array(106, 672, 205, 666, 253, 691, 353, 683, 368, 744, 346, 777, 244, 795, 166, 778, 109, 749)
 uv = PackedVector2Array(386, 642, 485, 636, 533, 661, 633, 653, 648, 714, 626, 747, 524, 765, 446, 748, 389, 719)
 
-[node name="SouthFence" type="Polygon2D" parent="Meadow"]
+[node name="SouthFence" type="Polygon2D" parent="Meadow" unique_id=1119920819]
 position = Vector2(27, 304)
 scale = Vector2(0.78, 0.78)
 texture = ExtResource("2_bg")
 polygon = PackedVector2Array(115, 724, 124, 683, 184, 677, 190, 691, 221, 689, 242, 714, 282, 717, 316, 709, 318, 696, 343, 694, 350, 758, 326, 766, 266, 781, 210, 784, 173, 759, 115, 742)
 uv = PackedVector2Array(115, 724, 124, 683, 184, 677, 190, 691, 221, 689, 242, 714, 282, 717, 316, 709, 318, 696, 343, 694, 350, 758, 326, 766, 266, 781, 210, 784, 173, 759, 115, 742)
 
-[node name="MarketPath" type="Node2D" parent="Meadow"]
+[node name="MarketPath" type="Node2D" parent="Meadow" unique_id=932155953]
 script = ExtResource("5_path")
 
-[node name="Landmarks" type="Node2D" parent="Meadow"]
+[node name="Landmarks" type="Node2D" parent="Meadow" unique_id=1377731470]
 script = ExtResource("6_landmarks")
 
-[node name="StreetLamps" type="Node2D" parent="Meadow"]
+[node name="StreetLamps" type="Node2D" parent="Meadow" unique_id=1251894530]
 script = ExtResource("8_lamps")
 
-[node name="Signs" type="Node2D" parent="Meadow"]
+[node name="Signs" type="Node2D" parent="Meadow" unique_id=606862067]
 z_index = 1
 script = ExtResource("7_signs")
 
-[node name="Ranger" type="Sprite2D" parent="."]
+[node name="Ranger" type="Sprite2D" parent="." unique_id=895858773]
 z_index = 1
-position = Vector2(264,392)
+position = Vector2(264, 392)
+scale = Vector2(0.36, 0.36)
 texture = ExtResource("3_hero")
-scale = Vector2(0.36,0.36)
+offset = Vector2(0, -130)
 region_enabled = true
-region_rect = Rect2(75,8,236,300)
-offset = Vector2(0,-130)
+region_rect = Rect2(75, 8, 236, 300)
 
-[node name="Camera" type="Camera2D" parent="."]
-position = Vector2(640,360)
+[node name="Camera" type="Camera2D" parent="." unique_id=1210052930]
+position = Vector2(640, 360)
 
-[node name="Overlay" type="CanvasLayer" parent="."]
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=2127835432]
 
-[node name="HUD" type="Control" parent="Overlay"]
+[node name="HUD" type="Control" parent="Overlay" unique_id=1199290730]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
